@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-11-30s">
+<meta name="amollang-build" content="2026-11-30u">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -53,7 +53,7 @@ button{font-family:inherit}
 .lbl.me .nm{background:rgba(255,210,90,.95);color:#4a3410;text-shadow:none}
 .lbl .bb{display:block;width:max-content;margin:0 auto 5px;background:#fff;color:#2a2f45;border-radius:14px;padding:5px 11px;font-weight:800;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.18);position:relative}
 .lbl .bb::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
-.lbl .bb.big{font-size:28px;padding:2px 9px;line-height:1.25}
+.lbl .bb.big{font-size:28px;padding:2px 9px;line-height:1.25}.lbl .bb.cz{text-align:center;line-height:1.3}.lbl .bb .bbp{display:block;font-size:11px;font-weight:800;color:#a0661c;margin-top:1px}
 .lbl .bb.pop{animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
 .hud{position:fixed;top:calc(var(--vvt,0px) + max(12px,env(safe-area-inset-top)));left:max(14px,env(safe-area-inset-left));pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.35);z-index:3}
 .hud .t{font-size:17px;font-weight:900;letter-spacing:.03em}
@@ -3393,6 +3393,7 @@ function updEffects(dt){
 
 /* ---------- labels ---------- */
 function makeLabel(isMe){const el=document.createElement('div');el.className='lbl'+(isMe?' me':'');const bb=document.createElement('div');bb.className='bb hidden';const nm=document.createElement('div');nm.className='nm';el.append(bb,nm);$('labels').appendChild(el);return{el,bb,nm,until:0};}
+function showCatchBubble(L,sp,size,dur){showBubble(L,'',false,dur);L.bb.classList.add('cz');const p=sizeTopTxt(sp,size);L.bb.innerHTML=`${sp.name} ${fmtSize(size)}${p?`<small class="bbp">(${p})</small>`:''}`;}
 function showBubble(L,text,big,dur){L.bb.textContent=text;L.bb.className='bb'+(big?' big':'');void L.bb.offsetWidth;L.bb.classList.add('pop');L.until=t+dur;}
 const _lv=new THREE.Vector3();
 function placeLabel(L,x,y,z){_lv.set(x,y,z);const dist=_lv.distanceTo(camera.position);_lv.project(camera);if(_lv.z>1||dist>70){L.el.style.display='none';return;}L.el.style.display='';
@@ -6535,7 +6536,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-11-30s';
+const BUILD='2026-11-30u';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -7387,10 +7388,10 @@ function hofSort(list){if(list.length&&list.every(s=>s.rare)){const ix=new Map(S
 /* 채팅창 알림 줄 */
 function sysChat(text,ts){chatAdd({ts:ts||Date.now(),pid:'sys',name:'📢 알림',text,sys:true});}
 /* v73: ★7·희귀종 낚시 알림 · 최장 기록 갱신 알림 (★6은 수수하게, ★7·희귀종은 🏆 최장 기록 갱신!을 붙여요) */
-function sysEntry(o){if(!o||!SP_BY[o.id])return null;const sp=SP_BY[o.id],n=String(o.n||'익명의 낚시꾼').slice(0,20),nm=`${sp.name} ${fmtSize(+o.s||0)}`,j=josa(sp.name,'을','를'),ts=+o.ts||Date.now();
- if(o.k==='lg')return{ts,pid:'sys',name:'📢 알림',text:`${o.rec?'🏆 최장 기록 갱신! ':''}🌈 ${n}님이 ★7 ${nm}${j} 낚았어요! 🎉 3분 동안 축하 무지개가 떠요`,sys:true};
- if(o.k==='rr')return{ts,pid:'sys',name:'📢 알림',text:`${o.rec?'🏆 최장 기록 갱신! ':''}✨ ${n}님이 희귀종 ${nm}${j} 낚았어요! 🎉`,sys:true};
- if(o.k==='rec'){const big=sp.rare||starOf(sp)>=7;return big?{ts,pid:'sys',name:'📢 알림',text:`🏆 최장 기록 갱신! ${n}님이 ${sp.rare?'희귀종':'★7'} ${nm}${j} 낚았어요!`,sys:true}
+function sysEntry(o){if(!o||!SP_BY[o.id])return null;const sp=SP_BY[o.id],n=String(o.n||'익명의 낚시꾼').slice(0,20),nm=`${sp.name} ${fmtSize(+o.s||0)}`,j=josa(sp.name,'을','를'),ts=+o.ts||Date.now(),pc=sizeTopTxt(sp,+o.s||0),pcT=pc?` (${pc})`:'';
+ if(o.k==='lg')return{ts,pid:'sys',name:'📢 알림',text:`${o.rec?'🏆 최장 기록 갱신! ':''}🌈 ${n}님이 ★7 ${nm}${j} 낚았어요!${pcT} 🎉 3분 동안 축하 무지개가 떠요`,sys:true};
+ if(o.k==='rr')return{ts,pid:'sys',name:'📢 알림',text:`${o.rec?'🏆 최장 기록 갱신! ':''}✨ ${n}님이 희귀종 ${nm}${j} 낚았어요!${pcT} 🎉`,sys:true};
+ if(o.k==='rec'){const big=sp.rare||starOf(sp)>=7;return big?{ts,pid:'sys',name:'📢 알림',text:`🏆 최장 기록 갱신! ${n}님이 ${sp.rare?'희귀종':'★7'} ${nm}${j} 낚았어요!${pcT}`,sys:true}
   :{ts,pid:'sys',name:'🏅 기록',text:`🏅 최장 기록 갱신! ${n}님이 ★${starOf(sp)} ${nm}${j} 낚았어요`,sys:true,sub:true};}
  return null;}
 function sysChatO(o){const e=sysEntry(o);if(e)chatAdd(e);}
@@ -8256,7 +8257,7 @@ function updateFight(dt){
  if(d<=0){landed();return;}
  rippleAcc+=dt;if(rippleAcc>0.3){rippleAcc=0;fishPos(_a);ripple(_a.x,_a.z,surge?1.2:0.7);}
 }
-function landed(){setF('caught');holding=false;myLine.visible=false;myFloat.visible=false;const rec=recordCatch(fish);sfx.catch();showBubble(P.label,`${fish.sp.name} ${fmtSize(fish.size)}`,false,6);
+function landed(){setF('caught');holding=false;myLine.visible=false;myFloat.visible=false;const rec=recordCatch(fish);sfx.catch();showCatchBubble(P.label,fish.sp,fish.size,6);
  ME.cid++;ME.cs=fish.sp.id;ME.cz=fish.size;P.hopT=t;markPresence();markSave();showCatch(fish,rec);happyStart(P);hofSubmit(fish.sp,fish.size);if(rec.isNew){colSync();newSpNote(fish.sp,fish.size);}legCatch(fish);}
 function press(){
  if(!entered||mode==='closet'||modalOpen())return;if(closeEmoPanel())return;initAudio();
@@ -8343,7 +8344,7 @@ function applyPeers(list){
   const f=Array.isArray(pr.f)?pr.f:[0,0];r.fx=num(f[0],0,-280,280);r.fz=num(f[1],0,-280,280);r.fd=num(pr.fd,1,0,1);r.ft=num(pr.ft,0,0,1);r.cd=num(pr.cd,10,1,40);
   if(!isNew&&prev!=='wait'&&r.st==='wait')splash(r.fx,r.fz,0.7);
   if((pr.eid|0)!==r.eid){r.eid=pr.eid|0;const e=String(pr.e||'');if(EMOJI_SET.has(e)){showBubble(r.label,e,true,2.8);r.hopT=t;}}
-  if((pr.cid|0)!==r.cid){r.cid=pr.cid|0;if(!isNew)happyStart(r);const sp=SPECIES.find(s=>s.id===pr.cs);const sz=+pr.cz;if(sp&&Number.isFinite(sz)){const txt=`${sp.name} ${fmtSize(clamp(sz,1,1000))}`;showBubble(r.label,txt,false,5);r.hopT=t;if(sp.r>=7&&entered)toast(`🌈 ${r.name} 님이 ★7 무지개 전설 ${txt}을(를) 낚았어요!`,5200);else if(sp.r>=4&&entered)toast(`🎣 ${r.name} 님이 ${txt}!`);}}
+  if((pr.cid|0)!==r.cid){r.cid=pr.cid|0;if(!isNew)happyStart(r);const sp=SPECIES.find(s=>s.id===pr.cs);const sz=+pr.cz;if(sp&&Number.isFinite(sz)){const txt=`${sp.name} ${fmtSize(clamp(sz,1,1000))}`;showCatchBubble(r.label,sp,clamp(sz,1,1000),5);r.hopT=t;if(sp.r>=7&&entered)toast(`🌈 ${r.name} 님이 ★7 무지개 전설 ${txt}을(를) 낚았어요!`,5200);else if(sp.r>=4&&entered)toast(`🎣 ${r.name} 님이 ${txt}!`);}}
   if((pr.an|0)!==r.an){r.an=pr.an|0;const A=ANIMS[pr.ai|0];if(A&&!isNew){const k=pr.ak===1?1:0;animalReact(A,k,false,r.tx,r.tz);if(r.char){r.char.actT=t;r.char.actK=k;try{r.char.actHy=aniHead(A).y;}catch(e){}}}}
   v2Peer(r,pr,isNew);
   if(isNew&&entered&&t-roomSince>3)toast(`${r.name} 님이 섬에 왔어요`);
