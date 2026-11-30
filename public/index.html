@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-11-30zo">
+<meta name="amollang-build" content="2026-11-30zq">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -1446,7 +1446,10 @@ const sfx={
  tick(){noise(0.025,0.07,'highpass',3200,0.7);},
  snap(){tone(1600,0,0.25,0.16,'triangle',300);noise(0.15,0.15,'highpass',2500);},
  catch(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*0.09,0.7,0.08));},
- pop(){tone(880,0,0.12,0.05,'sine',1320);}
+ pop(){tone(880,0,0.12,0.05,'sine',1320);},
+ ding90(){tone(2637,0,0.45,0.07);tone(5274,0,0.18,0.02);},
+ fishOn(){noise(0.2,0.05,'bandpass',500,1.4,0,2600);tone(660,0.1,0.09,0.05,'triangle',990);tone(990,0.17,0.16,0.045,'triangle',1320);},
+ fishOff(){noise(0.18,0.045,'bandpass',2400,1.4,0,600);tone(990,0.06,0.16,0.045,'triangle',587);}
 };
 
 
@@ -6550,7 +6553,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-11-30zo';
+const BUILD='2026-11-30zq';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -8233,6 +8236,7 @@ function refreshAct(){const b=$('actBtn');let want='';if(entered&&mode==='fish')
  const key=isTouch||!want?'':(want==='fish'?'F':'R');const sig=want+'|'+key;
  if(b.dataset.m===sig)return;b.dataset.m=sig;if(!want){b.classList.add('hidden');return;}b.classList.remove('hidden');const kb=key?` <kbd>${key}</kbd>`:'';
  if(want==='fish'){b.className='actbtn';b.innerHTML=`<b>🎣</b><span>낚시하기${kb}</span>`;}else{b.className='actbtn stand';b.innerHTML=`<b>↩</b><span>일어나기${kb}</span>`;}}
+var chgPrevP=0;
 function chargePower(){const k=(t-chargeT0)/CHG_UP;return 1-Math.abs((k%2)-1);}
 let ZB_TXT='';
 function zbHabTxt(){return habitat==='sea'?'🌊 바다 낚시':habitat==='river'?(RZONE==='fall'?'💦 폭포 낚시':'🏞️ 강 낚시'):'🪷 호수 낚시';}
@@ -8279,7 +8283,7 @@ function landed(){setF('caught');holding=false;myLine.visible=false;myFloat.visi
 function press(){
  if(!entered||mode==='closet'||modalOpen())return;if(closeEmoPanel())return;initAudio();
  if(mode!=='fish')return;
- if(fstate==='idle'){setF('charging');chargeT0=t;CHG_UP=0.85+Math.random()*0.5;}
+ if(fstate==='idle'){setF('charging');chargeT0=t;CHG_UP=0.85+Math.random()*0.5;chgPrevP=0;}
  else if(fstate==='waiting'){const nib=nibbles.some(nb=>t>=nb.t&&t<nb.t+0.35);toast(nib?'앗, 너무 빨랐어요. 찌가 쑥 들어갈 때 탭!':'채비를 회수했어요');floatTip(myFloat,_a);startRetrieve(_a);}
  else if(fstate==='bite')hook();
  else if(fstate==='fight')holding=true;
@@ -8289,7 +8293,7 @@ function updateFishing(dt){
  if(mode!=='fish'){return;}
  const c=P.char;let bend=0;
  $('charge').classList.toggle('hidden',fstate!=='charging');
- if(fstate==='charging'){const p=chargePower();$('chargeFill').style.height=(p*100).toFixed(0)+'%';$('chargeTxt').textContent=Math.round(minD+p*(maxD-minD))+'m';comboShow(p);bend=-0.25*p;}
+ if(fstate==='charging'){const p=chargePower();if(p>=0.9&&chgPrevP<0.9)sfx.ding90();chgPrevP=p;$('chargeFill').style.height=(p*100).toFixed(0)+'%';$('chargeTxt').textContent=Math.round(minD+p*(maxD-minD))+'m';comboShow(p);bend=-0.25*p;}
  rodTipWorld(c,_tip);
  if(fstate==='casting'){const k=clamp((t-castT0)/castDur,0,1);lure.lerpVectors(castFrom,castTgt,k);lure.y+=Math.sin(k*Math.PI)*(1.5+power*4.5);setLine(myLine,_tip,lure,0);if(k>=1)land();}
  else if(fstate==='waiting'||fstate==='bite'){let dip=0;for(const nb of nibbles){if(!nb.played&&t>=nb.t){nb.played=true;sfx.nibble();ripple(castTgt.x,castTgt.z,0.5);}if(t>=nb.t&&t<nb.t+0.22)dip=Math.sin((t-nb.t)/0.22*Math.PI)*0.06;}
@@ -8461,7 +8465,7 @@ $('nickSave').addEventListener('click',saveNick);$('nickIn').addEventListener('k
 $('reroll').addEventListener('click',()=>{nickMsg('랜덤 이름으로 바꿨어요. 직접 정하려면 위 칸에 입력해요','');NAME={a:Math.floor(Math.random()*ADJ.length),b:Math.floor(Math.random()*NOUN.length)};saveMe();$('myName').textContent=nameOf(NAME);P.label.nm.textContent=nameOf(NAME);markPresence();nmMine();sfx.pop();});
 $('go').addEventListener('click',()=>{const first=!entered;entered=true;initAudio();applySound();$('tankBtn').classList.remove('hidden');$('bTank').classList.remove('hidden');$('bagBtn').classList.remove('hidden');$('chatBtn').classList.remove('hidden');closeCloset();if(first&&Number.isFinite(window.__lpYaw)){P.yaw=window.__lpYaw;window.__lpYaw=null;}if(first){sendEmote('👋',false);let seen=false;try{seen=localStorage.getItem('monggeul-guided')==='1';localStorage.setItem('monggeul-guided','1');}catch(e){}if(!seen)setTimeout(openHelp,700);else toast('어서 와요! ❓를 누르면 낚시하는 법이 나와요');}markPresence();});
 $('bCloset').addEventListener('click',()=>{if(!entered)return;if(BOAT.on){toast('⛵ 배 위에서는 옷을 갈아입을 수 없어요. 배 부두에 내린 뒤 갈아입어요',2800);return;}openCloset(false);});
-$('actBtn').addEventListener('click',()=>{initAudio();if(mode==='fish')exitFish();else if(canFish)enterFish();});
+$('actBtn').addEventListener('click',()=>{initAudio();if(mode==='fish'){exitFish();sfx.fishOff();}else if(canFish){enterFish();if(mode==='fish')sfx.fishOn();}});
 $('release').addEventListener('click',()=>{$('catch').classList.add('hidden');fwdOf(P.yaw,_f);splash(P.pos.x+_f.x*2,P.pos.z+_f.z*2,0.7);sfx.splash(0.2);fish=null;setF('idle');});
 $('bBook').addEventListener('click',()=>{openBook();});
 $('keep').addEventListener('click',keepFish);
@@ -8543,11 +8547,11 @@ window.addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.tagName==='IN
  if(e.code==='Escape'){if(closeChat())return;for(const id of['shop','bag','cook','map','prof','boardM','newsM','hofM'])if(!$(id).classList.contains('hidden')){({shop:closeShop,bag:closeBag,cook:closeCook,map:closeMap,prof:closeProfile,boardM:closeBoard,newsM:closeNews,hofM:closeHof})[id]();return;}}
  if(!entered||mode==='closet')return;
  if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();openChat();setTimeout(()=>$('chatIn').focus(),30);return;}
- if(!modalOpen()){if(e.code==='KeyC'&&!e.repeat){e.preventDefault();openChat();setTimeout(()=>$('chatIn').focus(),30);return;}if(e.code==='KeyB'){openBag();return;}if(e.code==='KeyM'){openMap();return;}if(e.code==='KeyT'){if(e.repeat)return;if(ctxKind==='trap'||ctxKind==='trapo')doCtx();return;}if(e.code==='KeyR'){if(e.repeat)return;if(mode==='fish')exitFish();else if(ctxKind&&ctxKind!=='trap'&&ctxKind!=='trapo')doCtx();else if(false){initAudio();enterFish();}return;}}
+ if(!modalOpen()){if(e.code==='KeyC'&&!e.repeat){e.preventDefault();openChat();setTimeout(()=>$('chatIn').focus(),30);return;}if(e.code==='KeyB'){openBag();return;}if(e.code==='KeyM'){openMap();return;}if(e.code==='KeyT'){if(e.repeat)return;if(ctxKind==='trap'||ctxKind==='trapo')doCtx();return;}if(e.code==='KeyR'){if(e.repeat)return;if(mode==='fish'){exitFish();sfx.fishOff();}else if(ctxKind&&ctxKind!=='trap'&&ctxKind!=='trapo')doCtx();else if(false){initAudio();enterFish();}return;}}
  keys.add(e.code);
  if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(mode==='fish')press();else if(P.jy<=0){P.vy=4.6;initAudio();}}
- if(e.code==='KeyF'&&!e.repeat){if(mode!=='fish'&&canFish){initAudio();enterFish();}}
- if(e.code==='Escape'&&mode==='fish')exitFish();});
+ if(e.code==='KeyF'&&!e.repeat){if(mode!=='fish'&&canFish){initAudio();enterFish();if(mode==='fish')sfx.fishOn();}}
+ if(e.code==='Escape'&&mode==='fish'){exitFish();sfx.fishOff();}});
 window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space'&&mode==='fish')release();});
 window.addEventListener('blur',()=>{keys.clear();release();});
 window.addEventListener('resize',()=>{W=innerWidth;H=innerHeight;renderer.setSize(W,H);camera.aspect=W/H;camera.updateProjectionMatrix();setViewOffset();});
