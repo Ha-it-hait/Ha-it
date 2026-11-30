@@ -24,7 +24,7 @@
  pre{white-space:pre-wrap;word-break:break-all;background:#0f1726;color:#cfe3ff;border-radius:10px;padding:10px;font-size:12px;max-height:320px;overflow:auto}
 </style>
 <style>.atabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:2px solid #dfe5ef}.atabs button{background:none;color:#56637a;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:0;padding:10px 14px;font-weight:800;font-size:15px;box-shadow:none;cursor:pointer}.atabs button.on{color:#1d2a44;border-bottom-color:#2f6bd8}
-.tbadge[hidden]{display:none!important}.tbadge{display:inline-block;min-width:18px;padding:1px 6px;margin-left:6px;border-radius:999px;background:#e0444f;color:#fff;font-size:12px;line-height:18px;text-align:center}.warnbox{background:#fff6e5;border:1px solid #f3d39a;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#6b4a12;line-height:1.6;margin:8px 0 0}.prt td{vertical-align:top;white-space:normal}.prt .act button,.prt .act a{margin:2px 4px 2px 0}.prt .real{font-size:12px;color:#34405a;line-height:1.6}.prt .memo{background:#f6f9ff;border-radius:8px;padding:4px 7px;font-size:12.5px}.prt a.smsb{display:inline-block;background:#2f8a5b;color:#fff;border-radius:10px;padding:7px 12px;font-weight:800;text-decoration:none;font-size:13px}.cand{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:#f9fbff;border:1px solid #e1e8f4;border-radius:10px;padding:8px 10px;margin:4px 0}.cand .real{font-size:12px;color:#34405a}.okt{background:#e3f5ea;color:#22764a;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:800}.nrt{background:#fff1dc;color:#9a6a12;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:800}.prt .cand a.smsb,.prt .cand button{margin:2px 4px 2px 0}.pwbox{background:#f6f9ff;border:1px solid #d7e2f5;border-radius:12px;padding:12px 14px}.pwbox .pw{font:800 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;color:#1d2a44;background:#fff;border:2px dashed #2f6bd8;border-radius:10px;padding:8px 14px;display:inline-block;margin:6px 8px 6px 0;user-select:all}.pwbox .msgtxt{white-space:pre-wrap;background:#fff;border:1px solid #d7e2f5;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}</style>
+.tbadge[hidden]{display:none!important}.tbadge{display:inline-block;min-width:18px;padding:1px 6px;margin-left:6px;border-radius:999px;background:#e0444f;color:#fff;font-size:12px;line-height:18px;text-align:center}.warnbox{background:#fff6e5;border:1px solid #f3d39a;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#6b4a12;line-height:1.6;margin:8px 0 0}.prt td{vertical-align:top;white-space:normal}.prt .act button,.prt .act a{margin:2px 4px 2px 0}.prt .real{font-size:12px;color:#34405a;line-height:1.6}.prt .memo{background:#f6f9ff;border-radius:8px;padding:4px 7px;font-size:12.5px}.prt a.smsb{display:inline-block;background:#2f8a5b;color:#fff;border-radius:10px;padding:7px 12px;font-weight:800;text-decoration:none;font-size:13px}.cand{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:#f9fbff;border:1px solid #e1e8f4;border-radius:10px;padding:8px 10px;margin:4px 0}.cand .real{font-size:12px;color:#34405a}.okt{background:#e3f5ea;color:#22764a;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:800}.nrt{background:#fff1dc;color:#9a6a12;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:800}.prt .cand a.smsb,.prt .cand button{margin:2px 4px 2px 0}.ntf{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #dfe5ef;border-radius:12px;padding:8px 12px;margin:-4px 0 12px;font-size:13px}.ntf .on{color:#22764a;font-weight:800}.ntf .off{color:#9a6a12;font-weight:800}.pwbox{background:#f6f9ff;border:1px solid #d7e2f5;border-radius:12px;padding:12px 14px}.pwbox .pw{font:800 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;color:#1d2a44;background:#fff;border:2px dashed #2f6bd8;border-radius:10px;padding:8px 14px;display:inline-block;margin:6px 8px 6px 0;user-select:all}.pwbox .msgtxt{white-space:pre-wrap;background:#fff;border:1px solid #d7e2f5;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}</style>
 </head>
 <body>
 <div id="gate"><form class="gcard" id="gateF" autocomplete="off"><div class="gem">🔐</div><b class="gt">아몰랑아일랜드 관리자 키를 입력하세요</b><input id="gk" type="password" autocomplete="off" placeholder="관리자 키" autofocus><button id="gGo" type="submit">확인</button><div id="gErr"></div></form></div>
@@ -85,6 +85,7 @@
  </div>
  <div id="tabI" hidden>
   <h1>🪪 아이디 찾기</h1>
+  <div class="ntf"><span class="ntxt">📧 메일 알림 확인 중…</span> <button type="button" class="ghost ntest" style="padding:5px 12px">테스트 메일 보내기</button></div>
   <div class="card">
    <b style="font-size:16px">📨 아이디 찾기 요청</b> <span class="note" id="irSum"></span> <button type="button" class="ghost" id="irRf" style="padding:5px 12px;margin-left:6px">새로고침</button>
    <p class="note" style="margin-top:4px">회원이 게임 로그인 화면의 <b>[아이디를 잊었어요]</b>에서 <b>캐릭터 이름 + 휴대폰 번호</b>를 남긴 요청이에요. 서버가 지금 캐릭터 이름이 같은 계정을 찾아 보여 줘요(띄어쓰기·대소문자 무시). <b>[📱 이 아이디 문자로 보내기]</b> → <b>[✅ 문자 보냈어요]</b>를 누르면 끝나요. 완료하거나 삭제하면 <b>휴대폰 번호는 바로 지워지고</b>, 처리하지 않은 요청은 14일 뒤 자동으로 지워져요.</p>
@@ -94,6 +95,7 @@
  </div>
  <div id="tabP" hidden>
   <h1>🔑 비밀번호 찾기 (임시 비밀번호 발급)</h1>
+  <div class="ntf"><span class="ntxt">📧 메일 알림 확인 중…</span> <button type="button" class="ghost ntest" style="padding:5px 12px">테스트 메일 보내기</button></div>
   <div class="card" id="prCard">
    <b style="font-size:16px">📨 임시 비밀번호 요청</b> <span class="note" id="prSum"></span> <button type="button" class="ghost" id="prRf" style="padding:5px 12px;margin-left:6px">새로고침</button>
    <p class="note" style="margin-top:4px">회원이 게임 로그인 화면의 <b>[비밀번호를 잊었어요]</b>에서 보낸 요청이에요. <b>[임시 비밀번호 만들기]</b> → 문자로 보내기 → <b>[✅ 문자 보냈어요]</b>를 누르면 끝나요. 완료하거나 삭제하면 <b>휴대폰 번호는 바로 지워지고</b>, 처리하지 않은 요청은 14일 뒤 자동으로 지워져요.</p>
@@ -193,7 +195,7 @@ function nickTxt(v){if(typeof v!=='string')return '';const t=v.trim();if(t[0]!==
 function uSet(j){UOLD=!(j&&typeof j.bookTotal==='number');UBT=(j&&j.bookTotal)||0;ULIST=((j&&j.list)||[]).map(x=>({...x,nick:nickTxt(x.nick)}));uShow();}
 async function gate(e){e&&e.preventDefault();const key=$('gk').value;if(!key){$('gErr').textContent='관리자 키를 입력해 주세요';return;}$('gGo').disabled=true;$('gErr').textContent='';
  try{const r=await fetch('/api/acct/admin-users',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({admin:key})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||('오류 '+r.status));
-  $('k').value=key;$('gk').value='';$('gate').remove();$('main').hidden=false;uSet(j);try{prLoad(true);irLoad(true);}catch(er){}}catch(err){$('gErr').textContent=err.message;$('gGo').disabled=false;$('gk').select();}}
+  $('k').value=key;$('gk').value='';$('gate').remove();$('main').hidden=false;uSet(j);try{prLoad(true);irLoad(true);ntfLoad();}catch(er){}}catch(err){$('gErr').textContent=err.message;$('gGo').disabled=false;$('gk').select();}}
 $('gateF').onsubmit=gate;
 function uShow(){const q=$('uQ').value.trim().toLowerCase(),srt=$('uSort').value;let L=ULIST.slice();if(q)L=L.filter(x=>x.id.toLowerCase().includes(q)||(x.nick||'').toLowerCase().includes(q));
  if(srt==='new')L.reverse();else if(srt==='seen')L.sort((a,b)=>(b.seen||0)-(a.seen||0));else if(srt==='book')L.sort((a,b)=>(b.book||0)-(a.book||0)||a.no-b.no);
@@ -290,6 +292,12 @@ $('irOut').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;c
   else if(a==='del'){if(!confirm(`'${x.nick}' 요청을 삭제할까요? (휴대폰 번호도 지워져요)`))return;await call('admin-idreq-done',{rid,st:'dismiss'});irLoad();}
  }catch(er){alert(er.message);}};
 document.querySelector('.atabs button[data-t="tabI"]').addEventListener('click',()=>irLoad(true));
+
+/* ---------- 📧 메일 알림 상태 ---------- */
+let NTF=null;
+function ntfShow(msg){document.querySelectorAll('.ntf .ntxt').forEach(e=>e.innerHTML=msg||(NTF&&NTF.on?`📧 메일 알림 <span class="on">켜짐</span> · 요청이 오면 <b>${hEsc(NTF.to)}</b>(으)로 알려 드려요`:`📧 메일 알림 <span class="off">꺼짐</span> · Cloudflare 비밀값 <b>RESEND_API_KEY</b>와 <b>NOTIFY_EMAIL</b>을 넣으면 켜져요`));document.querySelectorAll('.ntf .ntest').forEach(b=>b.hidden=!(NTF&&NTF.on));}
+async function ntfLoad(){try{NTF=await call('admin-notify',{});ntfShow();}catch(e){ntfShow(`📧 메일 알림 상태를 못 불러왔어요 (${hEsc(e.message)}${/not found|404/.test(e.message)?' — 서버 파일(src/index.js)을 새 버전으로 올려 주세요':''})`);}}
+document.querySelectorAll('.ntf .ntest').forEach(b=>b.onclick=async()=>{b.disabled=true;const o=b.textContent;b.textContent='보내는 중…';try{await call('admin-notify',{test:true});b.textContent='보냈어요 ✓ 메일함을 확인해 주세요';setTimeout(()=>b.textContent=o,4000);}catch(e){alert('테스트 메일을 보내지 못했어요: '+e.message);b.textContent=o;}finally{b.disabled=false;}});
 </script>
 </body>
 </html>

@@ -587,6 +587,7 @@ const randHex = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 // 임시 비밀번호: 헷갈리는 글자(0·o·1·l·i)를 뺀 소문자+숫자 8자리 · 3일 동안만 쓸 수 있어요
 const PWREQ_KEEP_DAYS = 14, PWREQ_LOG_DAYS = 30;
 const PHONE_RE = /^01[016789]\d{7,8}$/;
+const phoneMask = p => p.length === 11 ? `${p.slice(0, 3)}-****-${p.slice(7)}` : `${p.slice(0, 3)}-***-${p.slice(6)}`;
 const phoneFmt = p => p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}`;
 const TMP_PW_CH = 'abcdefghjkmnpqrstuvwxyz23456789', TMP_PW_DAYS = 3;
 function tmpPw(n = 8) { let o = ''; while (o.length < n) { for (const b of crypto.getRandomValues(new Uint8Array(16))) { if (b < 248 && o.length < n) o += TMP_PW_CH[b % TMP_PW_CH.length]; } } return o; }
@@ -702,6 +703,27 @@ export class Vault extends DurableObject {
   // 명예의 전당·도감왕 결과를 15초 동안 기억해서 DB를 덜 읽어요 (기록이 바뀌면 바로 새로 계산)
   topCached(now) { if (!this._topC || now - this._topC.at > HOF_CACHE_MS) this._topC = { at: now, v: this.colTop() }; return this._topC.v; }
   hofCached(now) { if (!this._hofC || now - this._hofC.at > HOF_CACHE_MS) this._hofC = { at: now, v: this.sql.exec('SELECT id, s, n, ts FROM hof').toArray() }; return this._hofC.v; }
+  // 📧 아이디·비밀번호 찾기 요청이 오면 운영자에게 메일로 알려요 (Resend · 비밀값 RESEND_API_KEY + NOTIFY_EMAIL이 있을 때만)
+  //   휴대폰 번호는 메일에 가운데를 가려서 넣어요(전체 번호는 관리자 페이지에서만) · 하루 40통까지
+  async notifyAdmin(subject, lines, origin, test) {
+    const key = this.env.RESEND_API_KEY, to = String(this.env.NOTIFY_EMAIL || '').trim();
+    if (!key || !to) return { ok: false, why: 'RESEND_API_KEY 또는 NOTIFY_EMAIL 비밀값이 아직 없어요' };
+    const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    if (!this.mailCnt || this.mailCnt.d !== day) this.mailCnt = { d: day, n: 0 };
+    if (!test && this.mailCnt.n >= 40) return { ok: false, why: '오늘 보낼 수 있는 알림 메일(40통)을 다 썼어요' };
+    this.mailCnt.n++;
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const link = origin ? origin + '/admin.html' : '';
+    const text = lines.join('\n') + (link ? `\n\n관리자 페이지: ${link}` : '');
+    const html = `<div style="font-family:sans-serif;font-size:15px;line-height:1.7;color:#1d2a44">${lines.map(l => `<div>${esc(l)}</div>`).join('')}${link ? `<p style="margin-top:16px"><a href="${esc(link)}" style="background:#2f6bd8;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:700">관리자 페이지 열기</a></p>` : ''}<p style="color:#8a94a6;font-size:12px;margin-top:18px">아몰랑아일랜드 서버가 보낸 자동 알림이에요.</p></div>`;
+    try {
+      const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ from: this.env.NOTIFY_FROM || '아몰랑아일랜드 <onboarding@resend.dev>', to: [to], subject, text, html }) });
+      if (r.ok) return { ok: true };
+      const j = await r.json().catch(() => ({})); return { ok: false, why: `메일 서비스 오류 ${r.status}${j && j.message ? ' · ' + j.message : ''}` };
+    } catch (e) { return { ok: false, why: '메일 서비스에 연결하지 못했어요' }; }
+  }
+  mailLater(p) { try { this.ctx.waitUntil(p); } catch { p.catch(() => {}); } }
   async fetch(request) {
     const url = new URL(request.url);
     const op = url.pathname.split('/').pop();
@@ -709,6 +731,7 @@ export class Vault extends DurableObject {
     try { const text = await request.text(); if (text.length > SAVE_MAX + 2000) return J({ error: '데이터가 너무 커요' }, 413); body = text ? JSON.parse(text) : {}; } catch { return J({ error: '잘못된 요청' }, 400); }
     const now = Date.now();
     const ip = request.headers.get('x-ip') || '';
+    const origin = request.headers.get('x-origin') || '';
 
     if (op === 'hof-list') {
       return J({ ok: true, list: this.hofCached(now), top: this.topCached(now), lg: this.legendNow(now) });
@@ -913,6 +936,8 @@ export class Vault extends DurableObject {
       const old = this.sql.exec("SELECT rid FROM idreq WHERE phone = ? AND st = 'wait'", phone).toArray()[0];
       if (old) this.sql.exec('UPDATE idreq SET nick = ?, ts = ? WHERE rid = ?', nick, now, old.rid);
       else this.sql.exec("INSERT INTO idreq(rid, nick, phone, ts, st) VALUES (?, ?, ?, ?, 'wait')", 'i' + now.toString(36) + randHex(3), nick, phone, now);
+      { const w = this.sql.exec("SELECT COUNT(*) AS n FROM idreq WHERE st = 'wait'").toArray()[0].n, kst = new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+        this.mailLater(this.notifyAdmin(`[아몰랑아일랜드] 🪪 아이디 찾기 요청 · 캐릭터 '${nick}'`, ['🪪 아이디 찾기 요청이 왔어요.', `· 캐릭터 이름: ${nick}`, `· 휴대폰: ${phoneMask(phone)} (전체 번호는 관리자 페이지에서 확인)`, `· 요청 시각: ${kst}`, `· 기다리는 아이디 찾기 요청: ${w}건`], origin)); }
       return J({ ok: true });
     }
     if (op === 'pw-req') {
@@ -931,6 +956,8 @@ export class Vault extends DurableObject {
       const old = this.sql.exec("SELECT rid FROM pwreq WHERE id = ? AND st = 'wait'", id).toArray()[0];
       if (old) this.sql.exec('UPDATE pwreq SET phone = ?, memo = ?, ts = ? WHERE rid = ?', phone, memo, now, old.rid);
       else this.sql.exec("INSERT INTO pwreq(rid, id, phone, memo, ts, st) VALUES (?, ?, ?, ?, ?, 'wait')", 'r' + now.toString(36) + randHex(3), id, phone, memo, now);
+      { const w = this.sql.exec("SELECT COUNT(*) AS n FROM pwreq WHERE st = 'wait'").toArray()[0].n, kst = new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+        this.mailLater(this.notifyAdmin(`[아몰랑아일랜드] 🔑 비밀번호 찾기 요청 · ${id}`, ['🔑 비밀번호 찾기(임시 비밀번호) 요청이 왔어요.', `· 아이디: ${id}`, `· 휴대폰: ${phoneMask(phone)} (전체 번호는 관리자 페이지에서 확인)`, `· 본인 확인 메모: ${memo ? '있음' : '없음'}`, `· 요청 시각: ${kst}`, `· 기다리는 비밀번호 찾기 요청: ${w}건`], origin)); }
       return J({ ok: true });
     }
     if (op === 'pw-reset') {
@@ -990,6 +1017,13 @@ export class Vault extends DurableObject {
       if (fails.length >= 10) return J({ error: '관리자 키를 너무 많이 틀렸어요. 1시간 뒤에 다시 해 주세요' }, 429);
       const okKey = this.env.ADMIN_KEY && typeof body.admin === 'string' && sameStr(body.admin, String(this.env.ADMIN_KEY));
       if (!okKey) { fails.push(now); this.adminFail.set(ipKey, fails); return J({ error: this.env.ADMIN_KEY ? '관리자 키가 맞지 않아요' : '서버에 ADMIN_KEY가 설정되어 있지 않아요' }, 403); }
+      if (op === 'admin-notify') {
+        const on = !!(this.env.RESEND_API_KEY && this.env.NOTIFY_EMAIL);
+        const em = String(this.env.NOTIFY_EMAIL || ''), at = em.indexOf('@'), masked = at > 1 ? em[0] + '*'.repeat(Math.max(1, at - 2)) + em[at - 1] + em.slice(at) : (em ? '***' : '');
+        if (body.test !== true) return J({ ok: true, on, to: masked });
+        const r = await this.notifyAdmin('[아몰랑아일랜드] 📧 알림 메일 테스트', ['📧 알림 메일 테스트예요.', '이 메일이 보이면 아이디·비밀번호 찾기 요청이 올 때 메일로 알려 드려요.', `· 보낸 시각: ${new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}`], origin, true);
+        return r.ok ? J({ ok: true, on, to: masked, sent: true }) : J({ error: r.why }, 400);
+      }
       if (op === 'admin-idreqs') {
         this.sql.exec("DELETE FROM idreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
         const reqs = this.sql.exec('SELECT rid, nick, phone, ts, st, dts FROM idreq ORDER BY ts DESC LIMIT 200').toArray();
@@ -1215,12 +1249,12 @@ export default {
     if (url.pathname.startsWith('/api/acct/') || url.pathname.startsWith('/api/board/') || url.pathname.startsWith('/api/hof/')) {
       const isBoard = url.pathname.startsWith('/api/board/'), isHof = url.pathname.startsWith('/api/hof/');
       const op = isBoard ? 'board-' + url.pathname.slice('/api/board/'.length) : isHof ? 'hof-' + url.pathname.slice('/api/hof/'.length) : url.pathname.slice('/api/acct/'.length);
-      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'admin-users', 'admin-tmppw', 'admin-pwreqs', 'admin-pwreq-done', 'pw-req', 'admin-idreqs', 'admin-idreq-done', 'id-req', 'pw-reset', 'opt'].includes(op)) return J({ error: 'not found' }, 404);
+      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'admin-users', 'admin-tmppw', 'admin-pwreqs', 'admin-pwreq-done', 'pw-req', 'admin-idreqs', 'admin-idreq-done', 'id-req', 'admin-notify', 'pw-reset', 'opt'].includes(op)) return J({ error: 'not found' }, 404);
       if (op !== 'board-list' && op !== 'hof-list' && request.method !== 'POST') return J({ error: 'POST only' }, 405);
       if (!env.VAULT) return J({ error: '서버 설정 파일(wrangler.jsonc)에 계정 저장소(VAULT)가 없어요. 새 wrangler.jsonc를 올려 주세요' }, 500);
       try {
         const stub = env.VAULT.get(env.VAULT.idFromName('vault'));
-        const headers = new Headers({ 'content-type': 'application/json', 'x-ip': request.headers.get('cf-connecting-ip') || '' });
+        const headers = new Headers({ 'content-type': 'application/json', 'x-ip': request.headers.get('cf-connecting-ip') || '', 'x-origin': url.origin });
         const res = await stub.fetch(new Request('https://vault/' + op, { method: 'POST', headers, body: request.method === 'POST' ? await request.text() : '{}' }));
         if (op !== 'hof-legend' && op !== 'hof-rare' && op !== 'hof-submit') return res;
         // ★7·희귀종 축하 · 최장 기록: 모든 섬에 바로 알려요 (응답은 기다리지 않아요)
