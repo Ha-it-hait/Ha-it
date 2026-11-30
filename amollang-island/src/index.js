@@ -13,8 +13,7 @@ const LEGEND_IDS = new Set(['rainbowwhale', 'auroraray', 'rainbowflyer', 'prismj
 const MAX_MSG = 8192;    // 메시지 최대 크기(바이트) — 큰 수조(최대 200마리) 구경 정보까지 들어가게
 const MAX_RATE = 20;     // 접속자 1명당 초당 최대 메시지 수
 const TRAP_KEEP_MS = 14 * 24 * 3600 * 1000; // 🪤 주인이 14일 동안 오지 않은 통발은 정리
-const TRAP_MAX = 80;
-const TRAP_AUTO_MS = 7 * 24 * 3600 * 1000; // 🪤 친 뒤 7일 동안 주인이 걷지 않으면 자동 회수(물에서 사라짐)      // 🪤 한 섬에 보여 줄 통발 수
+const TRAP_MAX = 80;      // 🪤 한 섬에 보여 줄 통발 수
 const CHAT_KEEP = 100;   // 섬마다 보관하는 최근 채팅 수 (넘으면 오래된 것부터 삭제)
 const CHAT_LEN = 60;     // 채팅 한 줄 최대 글자 수
 const CHAT_GAP = 1000;   // 같은 사람이 채팅을 보낼 수 있는 최소 간격(ms) · 화면은 1.5초 간격이라 전송 지연이 있어도 버려지지 않아요
@@ -86,10 +85,9 @@ function cleanBoard(s) {
 }
 
 // 직접 정한 닉네임 검사 (2~10자, 한글·영문·숫자·띄어쓰기·_, 금지어 없음). 통과 못 하면 '' → 랜덤 이름으로 보인다
-const NICK_BAN = ['용왕', '운영자', '관리자', '운영진', '영자', 'admin', 'gm', 'system', '시스템', 'claude'];
+const NICK_BAN = ['용왕', '운영자', '관리자', '운영진', 'admin', 'gm', 'system', '시스템', 'claude'];
 // 관리자 페이지에서 '운영자 계정'으로 등록한 계정만 이 낱말들을 닉네임에 쓸 수 있어요
-// '영자'는 게시판 댓글의 운영자 표시(🛡 영자)라서 운영자 계정만 써요
-const OP_WORDS = ['운영자', '관리자', '운영진', '영자', 'admin', 'gm'];
+const OP_WORDS = ['운영자', '관리자', '운영진', 'admin', 'gm'];
 const hasOpWord = v => { const low = String(v || '').toLowerCase().replace(/[\s_]/g, ''); return OP_WORDS.some(w => low.includes(w)); };
 function cleanNickOp(v) {
   if (typeof v !== 'string') return '';
@@ -191,23 +189,12 @@ export class Island extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS traps(oh TEXT PRIMARY KEY, k TEXT, lv INTEGER, x REAL, z REAL, a INTEGER, b INTEGER, nk TEXT, op INTEGER, ts INTEGER)');
     // 미끼 표시(bt): 1=🍯 꿀떡 주머니 · 2=💎 진주 이슬 (부표 효과만 보여 주고, 안에 든 물고기는 여전히 비밀)
     if (!new Set(this.sql.exec('PRAGMA table_info(traps)').toArray().map(r => r.name)).has('bt')) this.sql.exec('ALTER TABLE traps ADD COLUMN bt INTEGER DEFAULT 0');
-    if (!new Set(this.sql.exec('PRAGMA table_info(traps)').toArray().map(r => r.name)).has('pt')) this.sql.exec('ALTER TABLE traps ADD COLUMN pt INTEGER DEFAULT 0');
-    // 깃발 색(fc): 주인 캐릭터의 모자 색 (#rrggbb · 모자가 없으면 빈 값 → 통발 기본 깃발 색)
-    if (!new Set(this.sql.exec('PRAGMA table_info(traps)').toArray().map(r => r.name)).has('fc')) this.sql.exec("ALTER TABLE traps ADD COLUMN fc TEXT DEFAULT ''");
   }
   // 통발 목록: 14일 넘게 주인이 다시 오지 않은 통발은 정리해요
-  // 🪤 친 지 7일 지난 통발(친 시각을 모르는 예전 통발은 주인이 마지막으로 보낸 시각 기준)과 14일 동안 주인이 안 온 통발을 정리하고, 섬에 있는 사람들에게 알려요
-  trapExpire(bc) {
-    const now = Date.now();
-    const old = this.sql.exec('SELECT k FROM traps WHERE ts < ? OR (CASE WHEN pt > 0 THEN pt ELSE ts END) < ?', now - TRAP_KEEP_MS, now - TRAP_AUTO_MS).toArray();
-    if (!old.length) return;
-    this.sql.exec('DELETE FROM traps WHERE ts < ? OR (CASE WHEN pt > 0 THEN pt ELSE ts END) < ?', now - TRAP_KEEP_MS, now - TRAP_AUTO_MS);
-    if (bc) for (const r of old) this.broadcast({ t: 'tpx', k: r.k }, null);
-  }
   trapList() {
-    this.trapExpire(true);
-    return this.sql.exec('SELECT k, lv, x, z, a, b, nk, op, bt, fc FROM traps ORDER BY ts DESC LIMIT ?', TRAP_MAX).toArray()
-      .map(r => ({ k: r.k, lv: r.lv, x: r.x, z: r.z, n: [r.a, r.b], nk: r.nk || '', op: r.op ? 1 : 0, b: (r.bt | 0) & 3, fc: r.fc || '' }));
+    this.sql.exec('DELETE FROM traps WHERE ts < ?', Date.now() - TRAP_KEEP_MS);
+    return this.sql.exec('SELECT k, lv, x, z, a, b, nk, op, bt FROM traps ORDER BY ts DESC LIMIT ?', TRAP_MAX).toArray()
+      .map(r => ({ k: r.k, lv: r.lv, x: r.x, z: r.z, n: [r.a, r.b], nk: r.nk || '', op: r.op ? 1 : 0, b: (r.bt | 0) & 3 }));
   }
   // 알림 줄을 채팅 기록에 넣어요 (최근 CHAT_KEEP개 안에서 일반 채팅과 함께 밀려나요)
   addSys(o) {
@@ -361,7 +348,7 @@ export class Island extends DurableObject {
       const lv = m.lv | 0, x = +m.x, z = +m.z;
       // 예전 지문(로그인 전 손님 기록 등)으로 남아 있던 내 통발은 지워요
       if (Array.isArray(m.o)) for (const h of m.o.slice(0, 3)) { if (typeof h !== 'string' || !/^[0-9a-f]{16}$/.test(h) || h === a.oh) continue; const old = this.sql.exec('SELECT k FROM traps WHERE oh = ?', h).toArray()[0]; if (old) { this.sql.exec('DELETE FROM traps WHERE oh = ?', h); this.broadcast({ t: 'tpx', k: old.k }, null); } }
-      const row = this.sql.exec('SELECT k, pt FROM traps WHERE oh = ?', a.oh).toArray()[0];
+      const row = this.sql.exec('SELECT k FROM traps WHERE oh = ?', a.oh).toArray()[0];
       if (lv === 0) {
         if (row) { this.sql.exec('DELETE FROM traps WHERE oh = ?', a.oh); this.broadcast({ t: 'tpx', k: row.k }, null); }
       } else if (lv >= 2 && lv <= 6 && Number.isFinite(x) && Number.isFinite(z) && Math.abs(x) < 400 && Math.abs(z) < 400) {
@@ -369,14 +356,9 @@ export class Island extends DurableObject {
         const n = a.p && Array.isArray(a.p.n) ? a.p.n : [0, 0], nk = a.p ? a.p.nk || '' : '', op = a.p && a.p.op ? 1 : 0;
         const rx = Math.round(x * 100) / 100, rz = Math.round(z * 100) / 100;
         const bt = lv === 6 ? (m.b | 0) & 3 : 0;
-        const fc = typeof m.fc === 'string' && /^#[0-9a-fA-F]{6}$/.test(m.fc) ? m.fc.toLowerCase() : '';
-        // 친 시각: 이미 있으면 그대로 · 처음이면 화면이 보낸 친 시각(최근 30일 안) · 없으면 지금
-        const cpt = Number.isFinite(+m.pt) && +m.pt <= now + 60000 && +m.pt >= now - 30 * 24 * 3600 * 1000 ? Math.round(+m.pt) : now;
-        const pt = row && row.pt > 0 ? row.pt : cpt;
-        if (now - pt >= TRAP_AUTO_MS) { if (row) { this.sql.exec('DELETE FROM traps WHERE oh = ?', a.oh); this.broadcast({ t: 'tpx', k: row.k }, null); } ws.serializeAttachment(a); return; }
-        this.sql.exec('INSERT OR REPLACE INTO traps(oh, k, lv, x, z, a, b, nk, op, ts, bt, pt, fc) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', a.oh, k, lv, rx, rz, n[0] | 0, n[1] | 0, nk, op, now, bt, pt, fc);
+        this.sql.exec('INSERT OR REPLACE INTO traps(oh, k, lv, x, z, a, b, nk, op, ts, bt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', a.oh, k, lv, rx, rz, n[0] | 0, n[1] | 0, nk, op, now, bt);
         try { ws.send(JSON.stringify({ t: 'tpme', k })); } catch {}
-        this.broadcast({ t: 'tp', k, lv, x: rx, z: rz, n, nk, op, b: bt, fc }, ws);
+        this.broadcast({ t: 'tp', k, lv, x: rx, z: rz, n, nk, op, b: bt }, ws);
       }
       ws.serializeAttachment(a);
       return;
@@ -421,7 +403,6 @@ export class Island extends DurableObject {
 
   // 응답이 끊긴 지 오래된 연결(앱 전환·네트워크 끊김으로 닫힘 신호를 못 받은 경우)을 정리
   prune() {
-    try { const n0 = Date.now(); if (n0 - (this.lastTpx || 0) > 60000) { this.lastTpx = n0; this.trapExpire(true); } } catch {}
     if (typeof this.ctx.getWebSocketAutoResponseTimestamp !== 'function') return; // 지원 안 되면 정리하지 않음(안전)
     const now = Date.now();
     if (now - (this.lastPrune || 0) < 20000) return;
@@ -517,7 +498,7 @@ function saveSum(d) {
   if (!d) return null; const g = d.gs || {};
   const L = k => (Array.isArray(g[k]) ? g[k] : []).map(x => x | 0).filter(x => x > 0).sort((x, y) => x - y);
   return { book: d.book ? Object.keys(d.book).length : 0, tank: Array.isArray(d.tank) ? d.tank.length : 0, bag: Array.isArray(g.bag) ? g.bag.length : 0, food: Array.isArray(g.food) ? g.food.length : 0, money: +g.money || 0, at: +d.at || 0,
-    gear: { rods: L('rods'), rod: g.rod | 0, packs: L('packs'), pack: g.pack | 0, floats: L('floats'), float: g.float | 0, reels: L('reels'), reel: g.reel | 0, tankUp: g.tankUp | 0, freeLot: g.freeLot | 0, lotPend: !!g.lotPend, traps: L('traps'), bt7: g.bt7 | 0, btR: g.btR | 0, tbr: g.tbr | 0, tbp: g.tbp | 0 } };
+    gear: { rods: L('rods'), rod: g.rod | 0, packs: L('packs'), pack: g.pack | 0, floats: L('floats'), float: g.float | 0, reels: L('reels'), reel: g.reel | 0, tankUp: g.tankUp | 0, freeLot: g.freeLot | 0, lotPend: !!g.lotPend } };
 }
 const dsidOut = t => { const o = pj(t) || {}, r = {}; for (const k in o) r[k] = o[k].s; return r; };
 // 산 물건(낚싯대·가방·찌·릴·수조 크기)은 어떤 저장으로도 줄어들지 않게 지켜요.
@@ -542,22 +523,20 @@ function mergeMail(a, b) {
   }
   return [...m.values()].sort((p, q) => (p.ts || 0) - (q.ts || 0)).slice(-40);
 }
-const GIFT_LIM = { money: 1000000, lot: 100, tank: 15, bait: 10000 };
+const GIFT_LIM = { money: 1000000, lot: 100, tank: 15 };
 function cleanGift(b) {
   const ints = (a, lo, hi) => [...new Set((Array.isArray(a) ? a : []).map(x => x | 0).filter(x => x >= lo && x <= hi))].sort((x, y) => x - y);
   const it = {
     money: Math.max(0, Math.min(GIFT_LIM.money, Math.floor(Number(b.money) || 0))),
     lot: Math.max(0, Math.min(GIFT_LIM.lot, Math.floor(Number(b.lot) || 0))),
     tank: Math.max(0, Math.min(GIFT_LIM.tank, Math.floor(Number(b.tank) || 0))),
-    floats: ints(b.floats, 1, 3), reels: ints(b.reels, 1, 2), rods: ints(b.rods, 1, 7), traps: ints(b.traps, 2, 6),
-    bt7: Math.max(0, Math.min(GIFT_LIM.bait, Math.floor(Number(b.bt7) || 0))), btR: Math.max(0, Math.min(GIFT_LIM.bait, Math.floor(Number(b.btR) || 0))),
-    tbr: Math.max(0, Math.min(GIFT_LIM.bait, Math.floor(Number(b.tbr) || 0))), tbp: Math.max(0, Math.min(GIFT_LIM.bait, Math.floor(Number(b.tbp) || 0))),
+    floats: ints(b.floats, 1, 3), reels: ints(b.reels, 1, 2), rods: ints(b.rods, 1, 7),
     // 잃어버린 물고기 되찾아 주기: [{id, s(cm), to:'bag'|'tank'}] 최대 30마리
     fish: (Array.isArray(b.fish) ? b.fish : []).slice(0, 30).map(f => ({ id: String((f && f.id) || ''), s: Math.round((Number(f && f.s) || 0) * 10) / 10, to: f && f.to === 'tank' ? 'tank' : 'bag' }))
       .filter(f => /^[a-z0-9_]{1,32}$/.test(f.id) && f.s >= 1 && f.s <= 2000),
   };
   const msg = String(b.msg || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200);
-  const any = it.money || it.lot || it.tank || it.floats.length || it.reels.length || it.rods.length || it.traps.length || it.bt7 || it.btR || it.tbr || it.tbp || it.fish.length;
+  const any = it.money || it.lot || it.tank || it.floats.length || it.reels.length || it.rods.length || it.fish.length;
   return any || msg ? { it, msg } : null;
 }
 function applyGift(d, gift, now, gid) {
@@ -565,8 +544,7 @@ function applyGift(d, gift, now, gid) {
   g.money = Math.max(0, (+g.money || 0) + it.money);
   g.freeLot = Math.max(0, (g.freeLot | 0) + it.lot);
   g.tankUp = Math.min(GIFT_LIM.tank, (g.tankUp | 0) + it.tank);
-  for (const [k, add] of [['floats', it.floats], ['reels', it.reels], ['rods', it.rods], ['traps', it.traps || []]]) if (add.length) g[k] = [...new Set([...(Array.isArray(g[k]) ? g[k] : []), ...add])].sort((a, b) => a - b);
-  for (const k of ['bt7', 'btR', 'tbr', 'tbp']) if (it[k]) g[k] = Math.max(0, (g[k] | 0) + it[k]);
+  for (const [k, add] of [['floats', it.floats], ['reels', it.reels], ['rods', it.rods]]) if (add.length) g[k] = [...new Set([...(Array.isArray(g[k]) ? g[k] : []), ...add])].sort((a, b) => a - b);
   if (it.fish && it.fish.length) {
     // 새 물고기는 시각(t)을 겹치지 않게 붙여서, 게임 화면의 3-way 합치기에서 '새로 생긴 물고기'로 그대로 들어가요
     const bag = g.bag = Array.isArray(g.bag) ? g.bag.slice() : [], tank = d.tank = Array.isArray(d.tank) ? d.tank.slice() : [];
@@ -585,17 +563,6 @@ const PBKDF2_ITER = 50000;
 const enc = new TextEncoder();
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 const randHex = n => hex(crypto.getRandomValues(new Uint8Array(n)));
-// 임시 비밀번호: 헷갈리는 글자(0·o·1·l·i)를 뺀 소문자+숫자 8자리 · 3일 동안만 쓸 수 있어요
-const PWREQ_KEEP_DAYS = 14, PWREQ_LOG_DAYS = 30;
-const PHONE_RE = /^01[016789]\d{7,8}$/;
-// 📧 아이디·비밀번호 찾기는 휴대폰 번호 대신 이메일 주소로 받아요
-const EMAIL_RE = /^[^\s@<>"'(),;:]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$/;
-const cleanEmail = v => String(v ?? '').trim().toLowerCase().slice(0, 120);
-const emailMask = e => { const at = e.indexOf('@'); if (at < 1) return '***'; const u = e.slice(0, at); return (u.length <= 2 ? u[0] + '*' : u[0] + '*'.repeat(Math.min(6, u.length - 2)) + u[u.length - 1]) + e.slice(at); };
-const phoneMask = p => p.length === 11 ? `${p.slice(0, 3)}-****-${p.slice(7)}` : `${p.slice(0, 3)}-***-${p.slice(6)}`;
-const phoneFmt = p => p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}`;
-const TMP_PW_CH = 'abcdefghjkmnpqrstuvwxyz23456789', TMP_PW_DAYS = 3;
-function tmpPw(n = 8) { let o = ''; while (o.length < n) { for (const b of crypto.getRandomValues(new Uint8Array(16))) { if (b < 248 && o.length < n) o += TMP_PW_CH[b % TMP_PW_CH.length]; } } return o; }
 async function hashPw(pw, saltHex) {
   const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
   const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
@@ -615,22 +582,11 @@ export class Vault extends DurableObject {
     if (!cols.has('rev')) this.sql.exec('ALTER TABLE users ADD COLUMN rev INTEGER DEFAULT 0');
     if (!cols.has('sids')) this.sql.exec('ALTER TABLE users ADD COLUMN sids TEXT');
     if (!cols.has('dsid')) this.sql.exec('ALTER TABLE users ADD COLUMN dsid TEXT');
-    // 마지막 접속(seen): 로그인·기록 불러오기·저장 때 갱신 (관리자 선물·복구는 바꾸지 않아요)
-    if (!cols.has('seen')) this.sql.exec('ALTER TABLE users ADD COLUMN seen INTEGER DEFAULT 0');
-    // 임시 비밀번호(tmp_exp): 관리자가 발급하면 그 시각까지만 쓸 수 있고, 로그인하면 새 비밀번호를 정해야 해요 (0 = 임시 비밀번호 아님)
-    if (!cols.has('tmp_exp')) this.sql.exec('ALTER TABLE users ADD COLUMN tmp_exp INTEGER DEFAULT 0');
     this.sql.exec('CREATE TABLE IF NOT EXISTS baks(id TEXT, ts INTEGER, why TEXT, data TEXT, PRIMARY KEY(id, ts))');
     this.sql.exec('CREATE TABLE IF NOT EXISTS ops(id TEXT PRIMARY KEY, ts INTEGER)');
-    // 🔑 임시 비밀번호 요청: 이메일 주소는 메일을 보내고 '완료'하면 바로 지우고, 처리 안 한 요청은 14일 뒤 자동으로 지워요
-    // 🪪 아이디 찾기 요청: 캐릭터 이름 + 이메일 주소 (보관 규칙은 비밀번호 요청과 같아요) · phone 칸은 예전 요청용으로만 남겨 둬요
-    this.sql.exec("CREATE TABLE IF NOT EXISTS idreq(rid TEXT PRIMARY KEY, nick TEXT, phone TEXT, ts INTEGER, st TEXT DEFAULT 'wait', dts INTEGER DEFAULT 0)");
-    this.sql.exec("CREATE TABLE IF NOT EXISTS pwreq(rid TEXT PRIMARY KEY, id TEXT, phone TEXT, memo TEXT, ts INTEGER, st TEXT DEFAULT 'wait', dts INTEGER DEFAULT 0)");
-    for (const t of ['idreq', 'pwreq']) { const cs = new Set(this.sql.exec(`PRAGMA table_info(${t})`).toArray().map(c => c.name)); if (!cs.has('email')) this.sql.exec(`ALTER TABLE ${t} ADD COLUMN email TEXT DEFAULT ''`); }
     this.sql.exec('CREATE TABLE IF NOT EXISTS gifts(gid TEXT PRIMARY KEY, ts INTEGER, target TEXT, n INTEGER, items TEXT, msg TEXT)');
     this.adminFail = new Map();
     this.regByIp = new Map();
-    this.pwReqByIp = new Map();
-    this.idReqByIp = new Map();
     this.sql.exec('CREATE TABLE IF NOT EXISTS hof(id TEXT PRIMARY KEY, s REAL, n TEXT, ts INTEGER, ip TEXT)');
     // 기록 주인(k: a_계정 또는 g_기기): 이름을 바꾸면 그 사람 기록의 이름도 함께 바꿔요
     if (!new Set(this.sql.exec('PRAGMA table_info(hof)').toArray().map(r => r.name)).has('k')) this.sql.exec('ALTER TABLE hof ADD COLUMN k TEXT');
@@ -640,8 +596,6 @@ export class Vault extends DurableObject {
     ctx.blockConcurrencyWhile(async () => { try { this._lg = (await ctx.storage.get('legend')) || null; } catch {} });
     this.sql.exec('CREATE TABLE IF NOT EXISTS collectors(k TEXT PRIMARY KEY, n TEXT, c INTEGER, ts INTEGER, ip TEXT)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS board(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, name TEXT, text TEXT, dk TEXT, ip TEXT)');
-    // 💬 게시판 댓글: 운영자 계정(관리자 페이지에서 등록한 계정)만 달 수 있어요
-    this.sql.exec('CREATE TABLE IF NOT EXISTS breply(rid INTEGER PRIMARY KEY AUTOINCREMENT, pid INTEGER, ts INTEGER, name TEXT, text TEXT, uid TEXT)');
   }
   newSession(id) {
     const token = randHex(24), exp = Date.now() + SESSION_DAYS * 864e5;
@@ -711,27 +665,6 @@ export class Vault extends DurableObject {
   // 명예의 전당·도감왕 결과를 15초 동안 기억해서 DB를 덜 읽어요 (기록이 바뀌면 바로 새로 계산)
   topCached(now) { if (!this._topC || now - this._topC.at > HOF_CACHE_MS) this._topC = { at: now, v: this.colTop() }; return this._topC.v; }
   hofCached(now) { if (!this._hofC || now - this._hofC.at > HOF_CACHE_MS) this._hofC = { at: now, v: this.sql.exec('SELECT id, s, n, ts FROM hof').toArray() }; return this._hofC.v; }
-  // 📧 아이디·비밀번호 찾기 요청이 오면 운영자에게 메일로 알려요 (Resend · 비밀값 RESEND_API_KEY + NOTIFY_EMAIL이 있을 때만)
-  //   회원 이메일 주소는 알림 메일에 일부를 가려서 넣어요(전체 주소는 관리자 페이지에서만) · 하루 40통까지
-  async notifyAdmin(subject, lines, origin, test) {
-    const key = this.env.RESEND_API_KEY, to = String(this.env.NOTIFY_EMAIL || '').trim();
-    if (!key || !to) return { ok: false, why: 'RESEND_API_KEY 또는 NOTIFY_EMAIL 비밀값이 아직 없어요' };
-    const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-    if (!this.mailCnt || this.mailCnt.d !== day) this.mailCnt = { d: day, n: 0 };
-    if (!test && this.mailCnt.n >= 40) return { ok: false, why: '오늘 보낼 수 있는 알림 메일(40통)을 다 썼어요' };
-    this.mailCnt.n++;
-    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const link = origin ? origin + '/admin.html' : '';
-    const text = lines.join('\n') + (link ? `\n\n관리자 페이지: ${link}` : '');
-    const html = `<div style="font-family:sans-serif;font-size:15px;line-height:1.7;color:#1d2a44">${lines.map(l => `<div>${esc(l)}</div>`).join('')}${link ? `<p style="margin-top:16px"><a href="${esc(link)}" style="background:#2f6bd8;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:700">관리자 페이지 열기</a></p>` : ''}<p style="color:#8a94a6;font-size:12px;margin-top:18px">아몰랑아일랜드 서버가 보낸 자동 알림이에요.</p></div>`;
-    try {
-      const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ from: this.env.NOTIFY_FROM || '아몰랑아일랜드 <onboarding@resend.dev>', to: [to], subject, text, html }) });
-      if (r.ok) return { ok: true };
-      const j = await r.json().catch(() => ({})); return { ok: false, why: `메일 서비스 오류 ${r.status}${j && j.message ? ' · ' + j.message : ''}` };
-    } catch (e) { return { ok: false, why: '메일 서비스에 연결하지 못했어요' }; }
-  }
-  mailLater(p) { try { this.ctx.waitUntil(p); } catch { p.catch(() => {}); } }
   async fetch(request) {
     const url = new URL(request.url);
     const op = url.pathname.split('/').pop();
@@ -739,7 +672,6 @@ export class Vault extends DurableObject {
     try { const text = await request.text(); if (text.length > SAVE_MAX + 2000) return J({ error: '데이터가 너무 커요' }, 413); body = text ? JSON.parse(text) : {}; } catch { return J({ error: '잘못된 요청' }, 400); }
     const now = Date.now();
     const ip = request.headers.get('x-ip') || '';
-    const origin = request.headers.get('x-origin') || '';
 
     if (op === 'hof-list') {
       return J({ ok: true, list: this.hofCached(now), top: this.topCached(now), lg: this.legendNow(now) });
@@ -873,30 +805,7 @@ export class Vault extends DurableObject {
     if (op === 'board-list') {
       const rows = this.sql.exec('SELECT id, ts, name, text FROM board ORDER BY id DESC LIMIT 100').toArray();
       const total = this.sql.exec('SELECT COUNT(*) AS n FROM board').toArray()[0].n;
-      if (rows.length) {
-        const rp = this.sql.exec('SELECT rid, pid, ts, name, text FROM breply WHERE pid >= ? ORDER BY rid ASC', rows[rows.length - 1].id).toArray(), by = new Map();
-        for (const r of rp) { if (!by.has(r.pid)) by.set(r.pid, []); by.get(r.pid).push({ rid: r.rid, ts: r.ts, name: r.name, text: r.text }); }
-        for (const p of rows) p.replies = by.get(p.id) || [];
-      }
       return J({ ok: true, posts: rows, total });
-    }
-    if (op === 'board-reply') {
-      if (!body.token || !this.isOp(body.token)) return J({ error: '댓글은 운영자만 달 수 있어요' }, 403);
-      const pid = body.id | 0, text = cleanBoard(body.text);
-      if (Array.from(text).length < 1) return J({ error: '댓글 내용을 적어 주세요' }, 400);
-      if (!this.sql.exec('SELECT id FROM board WHERE id = ?', pid).toArray()[0]) return J({ error: '지워진 글이에요' }, 404);
-      if (this.sql.exec('SELECT COUNT(*) AS n FROM breply WHERE pid = ?', pid).toArray()[0].n >= 20) return J({ error: '한 글에 댓글은 20개까지 달 수 있어요' }, 400);
-      const uid = this.who(body.token), name = this.nameOf(body) || '운영자';
-      this.sql.exec('INSERT INTO breply(pid, ts, name, text, uid) VALUES (?, ?, ?, ?, ?)', pid, now, name, text, uid);
-      const rid = this.sql.exec('SELECT last_insert_rowid() AS id').toArray()[0].id;
-      return J({ ok: true, reply: { rid, ts: now, name, text } });
-    }
-    if (op === 'board-rdel') {
-      const rid = body.rid | 0;
-      const admin = this.env.ADMIN_KEY && typeof body.admin === 'string' && sameStr(body.admin, String(this.env.ADMIN_KEY));
-      if (!admin && !(body.token && this.isOp(body.token))) return J({ error: '댓글은 운영자만 지울 수 있어요' }, 403);
-      this.sql.exec('DELETE FROM breply WHERE rid = ?', rid);
-      return J({ ok: true });
     }
     if (op === 'board-post') {
       const text = cleanBoard(body.text);
@@ -908,9 +817,8 @@ export class Vault extends DurableObject {
       if (last && last.n >= 30) return J({ error: '오늘은 글을 많이 남겼어요. 내일 다시 남겨 주세요' }, 429);
       const dk = randHex(12);
       this.sql.exec('INSERT INTO board(ts, name, text, dk, ip) VALUES (?, ?, ?, ?, ?)', now, name, text, dk, ip.slice(0, 64));
-      const id = this.sql.exec('SELECT last_insert_rowid() AS id').toArray()[0].id;
       this.sql.exec('DELETE FROM board WHERE id NOT IN (SELECT id FROM board ORDER BY id DESC LIMIT ?)', BOARD_KEEP);
-      this.sql.exec('DELETE FROM breply WHERE pid NOT IN (SELECT id FROM board)');
+      const id = this.sql.exec('SELECT last_insert_rowid() AS id').toArray()[0].id;
       return J({ ok: true, post: { id, ts: now, name, text }, dk });
     }
     if (op === 'board-del') {
@@ -920,7 +828,6 @@ export class Vault extends DurableObject {
       const admin = this.env.ADMIN_KEY && typeof body.admin === 'string' && sameStr(body.admin, String(this.env.ADMIN_KEY));
       if (!admin && !(typeof body.dk === 'string' && sameStr(body.dk, row.dk))) return J({ error: '내가 쓴 글만 지울 수 있어요' }, 403);
       this.sql.exec('DELETE FROM board WHERE id = ?', id);
-      this.sql.exec('DELETE FROM breply WHERE pid = ?', id);
       return J({ ok: true });
     }
     if (op === 'register' || op === 'login') {
@@ -935,7 +842,7 @@ export class Vault extends DurableObject {
         if (list.length >= 5) return J({ error: '같은 곳에서 계정을 너무 많이 만들었어요. 1시간 뒤에 다시 해 주세요' }, 429);
         list.push(now); this.regByIp.set(ip, list);
         const salt = randHex(16), hash = await hashPw(pw, salt);
-        this.sql.exec('INSERT INTO users(id, salt, hash, data, created, updated, seen) VALUES (?, ?, ?, NULL, ?, ?, ?)', id, salt, hash, now, now, now);
+        this.sql.exec('INSERT INTO users(id, salt, hash, data, created, updated) VALUES (?, ?, ?, NULL, ?, ?)', id, salt, hash, now, now);
         return J({ ok: true, id, token: this.newSession(id), data: null });
       }
       if (!row) return J({ error: '아이디 또는 비밀번호가 맞지 않아요' }, 401);
@@ -946,73 +853,10 @@ export class Vault extends DurableObject {
         this.sql.exec('UPDATE users SET fails = ?, lock_until = ? WHERE id = ?', fails >= 5 ? 0 : fails, fails >= 5 ? now + 5 * 60e3 : 0, id);
         return J({ error: '아이디 또는 비밀번호가 맞지 않아요' }, 401);
       }
-      if (row.tmp_exp > 0) {
-        this.sql.exec('UPDATE users SET fails = 0, lock_until = 0 WHERE id = ?', id);
-        if (now > row.tmp_exp) return J({ error: `임시 비밀번호를 쓸 수 있는 기간(${TMP_PW_DAYS}일)이 지났어요. 운영자에게 다시 받아 주세요`, tmpExpired: true }, 403);
-        return J({ error: '임시 비밀번호로 로그인했어요. 새 비밀번호를 정하려면 페이지를 새로고침해 주세요', needReset: true, id }, 403);
-      }
-      this.sql.exec('UPDATE users SET fails = 0, lock_until = 0, seen = ? WHERE id = ?', now, id);
+      this.sql.exec('UPDATE users SET fails = 0, lock_until = 0 WHERE id = ?', id);
       if (Math.random() < 0.05) this.sql.exec('DELETE FROM sessions WHERE exp < ?', now);
       let data = null; try { data = row.data ? JSON.parse(row.data) : null; } catch { data = null; }
       return J({ ok: true, id, token: this.newSession(id), data, rev: row.rev | 0, sids: (pj(row.sids) || []).map(x => x.s), dsid: dsidOut(row.dsid) });
-    }
-    if (op === 'id-req') {
-      const nick = String(body.nick ?? '').replace(/[\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
-      const email = cleanEmail(body.email);
-      if (Array.from(nick).length < 2) return J({ error: '캐릭터 이름을 2자 이상 적어 주세요' }, 400);
-      if (!EMAIL_RE.test(email)) return J({ error: '이메일 주소를 확인해 주세요 (예: amollang@naver.com)' }, 400);
-      if (body.agree !== true) return J({ error: '개인정보 수집·이용에 동의해야 요청할 수 있어요' }, 400);
-      const ipKey = ip.slice(0, 64), list = (this.idReqByIp.get(ipKey) || []).filter(x => now - x < 3600e3);
-      if (list.length >= 3) return J({ error: '요청을 너무 많이 보냈어요. 1시간 뒤에 다시 해 주세요' }, 429);
-      list.push(now); this.idReqByIp.set(ipKey, list);
-      this.sql.exec("DELETE FROM idreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
-      const old = this.sql.exec("SELECT rid FROM idreq WHERE email = ? AND st = 'wait'", email).toArray()[0];
-      if (old) this.sql.exec('UPDATE idreq SET nick = ?, ts = ? WHERE rid = ?', nick, now, old.rid);
-      else this.sql.exec("INSERT INTO idreq(rid, nick, phone, email, ts, st) VALUES (?, ?, '', ?, ?, 'wait')", 'i' + now.toString(36) + randHex(3), nick, email, now);
-      { const w = this.sql.exec("SELECT COUNT(*) AS n FROM idreq WHERE st = 'wait'").toArray()[0].n, kst = new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
-        this.mailLater(this.notifyAdmin(`[아몰랑아일랜드] 🪪 아이디 찾기 요청 · 캐릭터 '${nick}'`, ['🪪 아이디 찾기 요청이 왔어요.', `· 캐릭터 이름: ${nick}`, `· 이메일: ${emailMask(email)} (전체 주소는 관리자 페이지에서 확인)`, `· 요청 시각: ${kst}`, `· 기다리는 아이디 찾기 요청: ${w}건`], origin)); }
-      return J({ ok: true });
-    }
-    if (op === 'pw-req') {
-      const id = String(body.id ?? '').trim().toLowerCase();
-      const email = cleanEmail(body.email);
-      const memo = String(body.memo ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 100);
-      if (!ID_RE.test(id)) return J({ error: '아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요' }, 400);
-      if (!EMAIL_RE.test(email)) return J({ error: '이메일 주소를 확인해 주세요 (예: amollang@naver.com)' }, 400);
-      if (body.agree !== true) return J({ error: '개인정보 수집·이용에 동의해야 요청할 수 있어요' }, 400);
-      const ipKey = ip.slice(0, 64), list = (this.pwReqByIp.get(ipKey) || []).filter(x => now - x < 3600e3);
-      if (list.length >= 3) return J({ error: '요청을 너무 많이 보냈어요. 1시간 뒤에 다시 해 주세요' }, 429);
-      this.sql.exec("DELETE FROM pwreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
-      const row = this.sql.exec('SELECT id FROM users WHERE id = ?', id).toArray()[0];
-      if (!row) return J({ error: '없는 아이디예요. 아이디를 다시 확인해 주세요' }, 404);
-      list.push(now); this.pwReqByIp.set(ipKey, list);
-      const old = this.sql.exec("SELECT rid FROM pwreq WHERE id = ? AND st = 'wait'", id).toArray()[0];
-      if (old) this.sql.exec("UPDATE pwreq SET email = ?, phone = '', memo = ?, ts = ? WHERE rid = ?", email, memo, now, old.rid);
-      else this.sql.exec("INSERT INTO pwreq(rid, id, phone, email, memo, ts, st) VALUES (?, ?, '', ?, ?, ?, 'wait')", 'r' + now.toString(36) + randHex(3), id, email, memo, now);
-      { const w = this.sql.exec("SELECT COUNT(*) AS n FROM pwreq WHERE st = 'wait'").toArray()[0].n, kst = new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
-        this.mailLater(this.notifyAdmin(`[아몰랑아일랜드] 🔑 비밀번호 찾기 요청 · ${id}`, ['🔑 비밀번호 찾기(임시 비밀번호) 요청이 왔어요.', `· 아이디: ${id}`, `· 이메일: ${emailMask(email)} (전체 주소는 관리자 페이지에서 확인)`, `· 본인 확인 메모: ${memo ? '있음' : '없음'}`, `· 요청 시각: ${kst}`, `· 기다리는 비밀번호 찾기 요청: ${w}건`], origin)); }
-      return J({ ok: true });
-    }
-    if (op === 'pw-reset') {
-      const id = String(body.id ?? '').trim().toLowerCase();
-      const pw = String(body.pw ?? ''), npw = String(body.npw ?? '');
-      if (!ID_RE.test(id)) return J({ error: '아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요' }, 400);
-      if (npw.length < PW_MIN || npw.length > PW_MAX) return J({ error: `새 비밀번호는 ${PW_MIN}~${PW_MAX}자예요` }, 400);
-      const row = this.sql.exec('SELECT * FROM users WHERE id = ?', id).toArray()[0];
-      if (!row) return J({ error: '아이디 또는 임시 비밀번호가 맞지 않아요' }, 401);
-      if (row.lock_until > now) return J({ error: `비밀번호를 여러 번 틀렸어요. ${Math.ceil((row.lock_until - now) / 60000)}분 뒤에 다시 해 주세요` }, 429);
-      if (!(row.tmp_exp > 0)) return J({ error: '임시 비밀번호를 받은 계정이 아니에요. 로그인 화면에서 로그인해 주세요' }, 400);
-      if (now > row.tmp_exp) return J({ error: `임시 비밀번호를 쓸 수 있는 기간(${TMP_PW_DAYS}일)이 지났어요. 운영자에게 다시 받아 주세요` }, 403);
-      if (!sameStr(await hashPw(pw, row.salt), row.hash)) {
-        const fails = (row.fails || 0) + 1;
-        this.sql.exec('UPDATE users SET fails = ?, lock_until = ? WHERE id = ?', fails >= 5 ? 0 : fails, fails >= 5 ? now + 5 * 60e3 : 0, id);
-        return J({ error: '아이디 또는 임시 비밀번호가 맞지 않아요' }, 401);
-      }
-      if (npw === pw) return J({ error: '임시 비밀번호와 다른 새 비밀번호를 정해 주세요' }, 400);
-      const salt = randHex(16), hash = await hashPw(npw, salt);
-      this.sql.exec('UPDATE users SET salt = ?, hash = ?, tmp_exp = 0, fails = 0, lock_until = 0 WHERE id = ?', salt, hash, id);
-      this.sql.exec('DELETE FROM sessions WHERE id = ?', id);
-      return J({ ok: true, id });
     }
     if (op === 'admin-gift' || op === 'admin-gifts') {
       const ipKey = ip.slice(0, 64);
@@ -1050,81 +894,6 @@ export class Vault extends DurableObject {
       if (fails.length >= 10) return J({ error: '관리자 키를 너무 많이 틀렸어요. 1시간 뒤에 다시 해 주세요' }, 429);
       const okKey = this.env.ADMIN_KEY && typeof body.admin === 'string' && sameStr(body.admin, String(this.env.ADMIN_KEY));
       if (!okKey) { fails.push(now); this.adminFail.set(ipKey, fails); return J({ error: this.env.ADMIN_KEY ? '관리자 키가 맞지 않아요' : '서버에 ADMIN_KEY가 설정되어 있지 않아요' }, 403); }
-      if (op === 'admin-notify') {
-        const on = !!(this.env.RESEND_API_KEY && this.env.NOTIFY_EMAIL);
-        const em = String(this.env.NOTIFY_EMAIL || ''), at = em.indexOf('@'), masked = at > 1 ? em[0] + '*'.repeat(Math.max(1, at - 2)) + em[at - 1] + em.slice(at) : (em ? '***' : '');
-        if (body.test !== true) return J({ ok: true, on, to: masked });
-        const r = await this.notifyAdmin('[아몰랑아일랜드] 📧 알림 메일 테스트', ['📧 알림 메일 테스트예요.', '이 메일이 보이면 아이디·비밀번호 찾기 요청이 올 때 메일로 알려 드려요.', `· 보낸 시각: ${new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}`], origin, true);
-        return r.ok ? J({ ok: true, on, to: masked, sent: true }) : J({ error: r.why }, 400);
-      }
-      if (op === 'admin-idreqs') {
-        this.sql.exec("DELETE FROM idreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
-        const reqs = this.sql.exec('SELECT rid, nick, phone, email, ts, st, dts FROM idreq ORDER BY ts DESC LIMIT 200').toArray();
-        const waits = reqs.filter(r => r.st === 'wait');
-        // 기다리는 요청이 있을 때만 회원들의 지금 캐릭터 이름을 훑어 후보를 찾아요 (띄어쓰기·대소문자 무시)
-        const norm = t => String(t || '').replace(/\s+/g, '').toLowerCase();
-        let users = [];
-        if (waits.length) users = this.sql.exec("SELECT id, json_extract(data, '$.name') AS nm, json_extract(data, '$.book') AS bk, json_extract(data, '$.gs.money') AS mo, json_extract(data, '$.gs.rods') AS rods, json_extract(data, '$.gs.rod') AS rod, created, seen FROM users WHERE data IS NOT NULL").toArray().map(r => {
-          const o = pj(r.nm); const nick = o && typeof o === 'object' ? (nameStr(o) || (typeof o.nk === 'string' ? cleanNickOp(o.nk) || '' : '')) : '';
-          let book = 0; const b = pj(r.bk); if (b && typeof b === 'object') for (const [k, v] of Object.entries(b)) if (v && SPECIES.has(k)) book++;
-          const rs = (pj(r.rods) || []).map(x => x | 0); return { id: r.id, nick, n: norm(nick), book, money: Math.floor(+r.mo || 0), rod: Math.max(1, r.rod | 0, ...rs), created: r.created || 0, seen: r.seen || 0 };
-        }).filter(u => u.n);
-        const list = reqs.map(r => {
-          const o = { rid: r.rid, nick: r.nick, ts: r.ts, st: r.st, dts: r.dts || 0, email: r.st === 'wait' ? r.email || '' : '', phone: r.st === 'wait' && r.phone ? phoneFmt(r.phone) : '', sms: r.st === 'wait' ? r.phone || '' : '' };
-          if (r.st === 'wait') { const q = norm(r.nick); o.exact = users.filter(u => u.n === q).map(({ n, ...u }) => u); o.near = q.length >= 2 ? users.filter(u => u.n !== q && (u.n.includes(q) || q.includes(u.n))).slice(0, 8).map(({ n, ...u }) => u) : []; }
-          return o;
-        });
-        return J({ ok: true, list, bookTotal: SPECIES.size, wait: waits.length });
-      }
-      if (op === 'admin-idreq-done') {
-        const rid = String(body.rid ?? ''), st = body.st === 'dismiss' ? 'dismiss' : 'done';
-        const r = this.sql.exec("SELECT rid FROM idreq WHERE rid = ? AND st = 'wait'", rid).toArray()[0];
-        if (!r) return J({ error: '이미 처리했거나 없는 요청이에요' }, 404);
-        this.sql.exec("UPDATE idreq SET st = ?, dts = ?, phone = '', email = '' WHERE rid = ?", st, now, rid);
-        return J({ ok: true });
-      }
-      if (op === 'admin-pwreqs') {
-        this.sql.exec("DELETE FROM pwreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
-        const rows = this.sql.exec('SELECT p.rid, p.id, p.phone, p.email, p.memo, p.ts, p.st, p.dts, u.data, u.created, u.seen, u.tmp_exp FROM pwreq p LEFT JOIN users u ON u.id = p.id ORDER BY p.ts DESC LIMIT 200').toArray();
-        const list = rows.map(r => {
-          const d = pj(r.data), sm = saveSum(d), o = d && d.name;
-          const nick = o && typeof o === 'object' ? (nameStr(o) || (typeof o.nk === 'string' ? cleanNickOp(o.nk) || '' : '')) : '';
-          let book = 0; if (d && d.book && typeof d.book === 'object') for (const [k, v] of Object.entries(d.book)) if (v && SPECIES.has(k)) book++;
-          return { rid: r.rid, id: r.id, email: r.st === 'wait' ? r.email || '' : '', phone: r.st === 'wait' && r.phone ? phoneFmt(r.phone) : '', sms: r.st === 'wait' ? r.phone || '' : '', memo: r.st === 'wait' ? r.memo || '' : '', ts: r.ts, st: r.st, dts: r.dts || 0,
-            nick, created: r.created || 0, seen: r.seen || 0, book, rod: sm ? Math.max(0, ...sm.gear.rods, sm.gear.rod) : 0, money: sm ? Math.floor(sm.money) : 0, tmp: (r.tmp_exp || 0) > now ? r.tmp_exp : 0 };
-        });
-        return J({ ok: true, list, bookTotal: SPECIES.size, wait: list.filter(x => x.st === 'wait').length });
-      }
-      if (op === 'admin-pwreq-done') {
-        const rid = String(body.rid ?? ''), st = body.st === 'dismiss' ? 'dismiss' : 'done';
-        const r = this.sql.exec("SELECT rid FROM pwreq WHERE rid = ? AND st = 'wait'", rid).toArray()[0];
-        if (!r) return J({ error: '이미 처리했거나 없는 요청이에요' }, 404);
-        this.sql.exec("UPDATE pwreq SET st = ?, dts = ?, phone = '', email = '', memo = '' WHERE rid = ?", st, now, rid);
-        return J({ ok: true });
-      }
-      if (op === 'admin-tmppw') {
-        const id = String(body.id ?? '').trim().toLowerCase();
-        if (!ID_RE.test(id)) return J({ error: '아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요' }, 400);
-        const row = this.sql.exec("SELECT id, json_extract(data, '$.name') AS nm, created, seen FROM users WHERE id = ?", id).toArray()[0];
-        if (!row) return J({ error: '없는 아이디예요' }, 404);
-        const tmp = tmpPw(), salt = randHex(16), hash = await hashPw(tmp, salt), exp = now + TMP_PW_DAYS * 864e5;
-        this.sql.exec('UPDATE users SET salt = ?, hash = ?, tmp_exp = ?, fails = 0, lock_until = 0 WHERE id = ?', salt, hash, exp, id);
-        this.sql.exec('DELETE FROM sessions WHERE id = ?', id);
-        const o = pj(row.nm); const nick = o && typeof o === 'object' ? (nameStr(o) || (typeof o.nk === 'string' ? cleanNickOp(o.nk) || '' : '')) : '';
-        return J({ ok: true, id, nick, created: row.created || 0, seen: row.seen || 0, tmp, exp });
-      }
-      if (op === 'admin-users') {
-        // 저장 기록의 name은 {nk(직접 정한 닉네임), a·b(랜덤 이름 번호)} 묶음이라, 게임 화면과 같은 규칙으로 실제 닉네임 글자로 바꿔요
-        // 도감: 게임 도감 화면과 같은 기준(전체 생물 목록 중 기록이 있는 종류 수)
-        const bookOfRow = (t) => { const o = pj(t); if (!o || typeof o !== 'object') return 0; let n = 0; for (const [id, v] of Object.entries(o)) if (v && SPECIES.has(id)) n++; return n; };
-        const nickOfRow = (t) => { const o = pj(t); if (!o || typeof o !== 'object') return ''; return nameStr(o) || (typeof o.nk === 'string' ? cleanNickOp(o.nk) || '' : ''); };
-        // 가입 순서대로 · 닉네임은 저장된 기록의 이름 · 마지막 접속은 seen (예전 계정은 마지막 정기 저장본·로그인 시각으로 추정)
-        const rows = this.sql.exec("SELECT id, created, seen, updated, json_extract(data, '$.name') AS nm, json_extract(data, '$.book') AS bk FROM users ORDER BY created ASC, id ASC").toArray();
-        const bk = new Map(this.sql.exec("SELECT id, MAX(ts) AS t FROM baks WHERE why IN ('save','drop','legacy') GROUP BY id").toArray().map(r => [r.id, r.t]));
-        const ss = new Map(this.sql.exec('SELECT id, MAX(exp) AS e FROM sessions GROUP BY id').toArray().map(r => [r.id, r.e - SESSION_DAYS * 864e5]));
-        const list = rows.map((r, i) => { const est = !(r.seen > 0); return { no: i + 1, id: r.id, nick: nickOfRow(r.nm), book: bookOfRow(r.bk), created: r.created, seen: est ? Math.max(bk.get(r.id) || 0, ss.get(r.id) || 0, r.created || 0) : r.seen, est }; });
-        return J({ ok: true, total: list.length, bookTotal: SPECIES.size, list });
-      }
       if (op === 'admin-opls') {
         return J({ ok: true, list: this.sql.exec('SELECT id, ts FROM ops ORDER BY ts').toArray() });
       }
@@ -1233,7 +1002,6 @@ export class Vault extends DurableObject {
     const id = this.who(body.token);
     if (!id) return J({ error: '다시 로그인해 주세요' }, 401);
     if (op === 'load') {
-      this.sql.exec('UPDATE users SET seen = ? WHERE id = ?', now, id);
       const row = this.sql.exec('SELECT data, rev, sids, dsid FROM users WHERE id = ?', id).toArray()[0];
       const rev = row ? row.rev | 0 : 0;
       if (Number.isInteger(body.have) && body.have === rev) return J({ ok: true, id, same: true, rev });
@@ -1264,7 +1032,7 @@ export class Vault extends DurableObject {
       sids.push({ s: sid || 'L' + now, r: nrev }); while (sids.length > SID_KEEP) sids.shift();
       let ds = pj(row.dsid) || {};
       if (tab && sid) { ds[tab] = { s: sid, ts: now }; const ks = Object.keys(ds); if (ks.length > DSID_KEEP) { ks.sort((a, b) => ds[a].ts - ds[b].ts); for (const k of ks.slice(0, ks.length - DSID_KEEP)) delete ds[k]; } }
-      this.sql.exec('UPDATE users SET data = ?, updated = ?, rev = ?, sids = ?, dsid = ?, seen = ? WHERE id = ?', s, now, nrev, JSON.stringify(sids), JSON.stringify(ds), now, id);
+      this.sql.exec('UPDATE users SET data = ?, updated = ?, rev = ?, sids = ?, dsid = ? WHERE id = ?', s, now, nrev, JSON.stringify(sids), JSON.stringify(ds), id);
       return J({ ok: true, at: now, rev: nrev, merged: why === 'legacy' || undefined });
     }
     if (op === 'logout') { this.sql.exec('DELETE FROM sessions WHERE token = ?', body.token); return J({ ok: true }); }
@@ -1282,12 +1050,12 @@ export default {
     if (url.pathname.startsWith('/api/acct/') || url.pathname.startsWith('/api/board/') || url.pathname.startsWith('/api/hof/')) {
       const isBoard = url.pathname.startsWith('/api/board/'), isHof = url.pathname.startsWith('/api/hof/');
       const op = isBoard ? 'board-' + url.pathname.slice('/api/board/'.length) : isHof ? 'hof-' + url.pathname.slice('/api/hof/'.length) : url.pathname.slice('/api/acct/'.length);
-      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'board-reply', 'board-rdel', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'admin-users', 'admin-tmppw', 'admin-pwreqs', 'admin-pwreq-done', 'pw-req', 'admin-idreqs', 'admin-idreq-done', 'id-req', 'admin-notify', 'pw-reset', 'opt'].includes(op)) return J({ error: 'not found' }, 404);
+      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'opt'].includes(op)) return J({ error: 'not found' }, 404);
       if (op !== 'board-list' && op !== 'hof-list' && request.method !== 'POST') return J({ error: 'POST only' }, 405);
       if (!env.VAULT) return J({ error: '서버 설정 파일(wrangler.jsonc)에 계정 저장소(VAULT)가 없어요. 새 wrangler.jsonc를 올려 주세요' }, 500);
       try {
         const stub = env.VAULT.get(env.VAULT.idFromName('vault'));
-        const headers = new Headers({ 'content-type': 'application/json', 'x-ip': request.headers.get('cf-connecting-ip') || '', 'x-origin': url.origin });
+        const headers = new Headers({ 'content-type': 'application/json', 'x-ip': request.headers.get('cf-connecting-ip') || '' });
         const res = await stub.fetch(new Request('https://vault/' + op, { method: 'POST', headers, body: request.method === 'POST' ? await request.text() : '{}' }));
         if (op !== 'hof-legend' && op !== 'hof-rare' && op !== 'hof-submit') return res;
         // ★7·희귀종 축하 · 최장 기록: 모든 섬에 바로 알려요 (응답은 기다리지 않아요)
