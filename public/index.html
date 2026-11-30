@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-11-30zs">
+<meta name="amollang-build" content="2026-11-30zt">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -1026,7 +1026,7 @@ body.cine .lgpop{opacity:0}
     </ul>
     <div class="btitle">🐾 동물 친구들</div>
     <ul class="tips">
-      <li>섬 곳곳에 토끼·강아지(말티즈·퍼그·슈나우저 등)·고양이·아기 코끼리·판다·레서판다·사슴·너구리·다람쥐가, 북쪽 산과 언덕에는 아기 여우·아기 산양·고슴도치·아기 반달가슴곰·알파카·카피바라가, 남서쪽 들판에는 웰시코기가, 호수 서쪽에는 시바견이, 서쪽 해변에는 아기 쌍봉낙타가 살아요(모두 28마리). 모두에게 같은 자리에 보여요.</li>
+      <li>섬 곳곳에 토끼·강아지(말티즈·퍼그·슈나우저 등)·고양이·아기 코끼리·판다·레서판다·사슴·너구리·다람쥐가, 북쪽 산과 언덕에는 아기 여우·아기 산양·고슴도치·아기 반달가슴곰·알파카·카피바라가, 남서쪽 들판에는 웰시코기가, 호수 서쪽에는 시바견과 아기 분홍 돼지가, 서쪽 해변에는 아기 쌍봉낙타가 살아요(모두 29마리). 모두에게 같은 자리에 보여요.</li>
       <li>🦆 호수와 강에는 <b>흰 오리 가족 · 청둥오리 · 기러기 · 왜가리 · 백로</b>가 살아요. 오리는 헤엄치다 물구나무서서 먹이를 찾고, 왜가리·백로는 얕은 물가에서 물고기를 노려요. 가끔 하늘 위로 기러기 떼가 V자로 날아가요. 바다에는 <b>갈매기</b>가 날고, 물 위에 동동 떠 있거나 모래밭·부두 기둥에서 쉬어요. 가까이 가면 깜짝 놀라 날아올라요. (구경만 할 수 있어요)</li>
       <li>동물을 <b>직접 누르면</b> <em>🤚 쓰다듬기</em>, <em>🤗 껴안기</em> 버튼이 떠요. (몇 초 동안 아무것도 안 하면 버튼이 사라져요) 하트가 나오고, 같은 섬 친구들에게도 보여요.</li>
       <li>교감할 때마다 친밀도 💕+1. <b>친밀도 10 이상</b>이 되면 그 동물이 나를 졸졸 따라다녀요! 같은 동물을 더 아끼는 사람이 있으면 그 사람을 따라가고, 한 사람에게는 가장 친한 동물 1마리만 따라와요. 🎒 가방 → 🐾 동물에서 확인해요. 따라오는 동물은 <b>직접 눌러야</b> 쓰다듬기·껴안기 버튼이 떠요. 그때 <b>🏠 그만 따라오기</b>를 누르면 집으로 돌아가요.</li>
@@ -3459,7 +3459,7 @@ function buildQuad(c){const root=new THREE.Group(),body=grp(root,0,0,0);const C=
  if(c.belly)ap(pb,aCap(c.R*0.9,c.L*0.85),c.belly,0,hip-c.R*0.14,c.R*0.04,1,1,1,Math.PI/2,0,0);
  if(c.chest)ap(pb,A_SPH,c.chest,0,hip+c.R*0.05,lz+c.R*0.35,c.R*0.75,c.R*0.85,c.R*0.6);
  if(c.bodyExtra)c.bodyExtra(pb,{hip,lx,lz,R:c.R,L:c.L});bake(pb,body,true);
- const legs=[];for(const[sx,sz]of[[-1,1],[1,1],[-1,-1],[1,-1]]){const g=grp(body,sx*lx,c.leg,sz*lz);const lp=[];ap(lp,aCap(c.legR,Math.max(0.01,c.leg-c.legR*2)),C('legs'),0,-c.leg/2+c.legR*0.3,0);ap(lp,A_SPH,c.paws||C('legs'),0,-c.leg+c.legR*0.75,c.legR*0.35,c.legR*1.15,c.legR*0.75,c.legR*1.45);bake(lp,g,true);legs.push(g);}
+ const legs=[];const lgz=c.legZ||lz;for(const[sx,sz]of[[-1,1],[1,1],[-1,-1],[1,-1]]){const g=grp(body,sx*lx,c.leg,sz*lgz);const lp=[];ap(lp,aCap(c.legR,Math.max(0.01,c.leg-c.legR*2)),C('legs'),0,-c.leg/2+c.legR*0.3,0);ap(lp,A_SPH,c.paws||C('legs'),0,-c.leg+c.legR*0.75,c.legR*0.35,c.legR*1.15,c.legR*0.75,c.legR*1.45);bake(lp,g,true);legs.push(g);}
  const H=c.H;const head=grp(body,0,hip+c.R*0.5+(c.neck||0),lz+c.R*0.7+H*0.35);
  const hp=[];ap(hp,A_SPH,C('head'),0,0,0,H,H*0.94,H*0.96);const sn=c.snout||{l:0.45,r:0.5};
  if(!c.plainFace){ap(hp,A_SPH,C('snoutC'),0,-H*0.24,H*0.72,H*sn.r*0.72,H*sn.r*0.58,H*sn.l);
@@ -3784,6 +3784,25 @@ const ANIM_DEFS=[
  {id:'shiba',kind:'dog',name:'시바',sp:'시바견',em:'🐶',home:[-104,-26],speed:1.4,scale:1.9,tilt:0.3,build:'shiba',cfg:{}},
  /* 🐫 아기 쌍봉낙타 */
  {id:'camel',kind:'camel',name:'반니',sp:'아기 쌍봉낙타',em:'🐫',home:[-100,28],roam:9,speed:0.9,scale:2.2,build:'camel',cfg:{}},
+ /* 🐷 아기 분홍 돼지 '꾸잉' — 납작한 코 · 앞으로 기운 세모 귀 · 짧은 몸 · 끝이 가늘어지는 꼬불 꼬리 */
+ {id:'pig',kind:'pig',name:'꾸잉',sp:'아기 분홍 돼지',em:'🐷',home:[-113,0],roam:10,speed:0.9,scale:1.35,cfg:{R:.29,L:.24,legZ:.17,leg:.2,legR:.07,H:.27,neck:0.01,body:'#f8b6c4',belly:'#fcd0da',paws:'#c97a8e',plainFace:true,tail:'none',eyeP:[0.36,0.22,0.8],
+ bodyExtra:(p,o)=>{const R=o.R,ty=o.hip+R*0.3,z0=-(o.L/2+R*0.95)+R*0.1,rr=R*0.13,pts=[];
+   const A=new THREE.Vector3(0.62,0.15,-0.77).normalize(),B1=new THREE.Vector3(0,1,0),B2=new THREE.Vector3();B1.sub(A.clone().multiplyScalar(B1.dot(A))).normalize();B2.crossVectors(A,B1).normalize();
+   const base=new THREE.Vector3(0,ty,z0-R*0.12);
+   pts.push(new THREE.Vector3(0,ty-R*0.02,z0+R*0.12));pts.push(new THREE.Vector3(0,ty,z0-R*0.04));
+   for(let i=0;i<=40;i++){const a=i/40,an=a*Math.PI*2*1.5;const q=base.clone().addScaledVector(A,a*R*0.2).addScaledVector(B2,rr*Math.sin(an)).addScaledVector(B1,rr*(1-Math.cos(an)));pts.push(q);}
+   const cv=new THREE.CatmullRomCurve3(pts),TS=96,RS=10,tg=new THREE.TubeGeometry(cv,TS,R*0.058,RS,false),P=tg.attributes.position,c=new THREE.Vector3(),v=new THREE.Vector3();
+   for(let i=0;i<=TS;i++){const u=i/TS,f=1-0.72*Math.pow(u,1.3);cv.getPointAt(u,c);for(let j=0;j<=RS;j++){const k=i*(RS+1)+j;v.fromBufferAttribute(P,k).sub(c).multiplyScalar(f).add(c);P.setXYZ(k,v.x,v.y,v.z);}}
+   tg.computeVertexNormals();ap(p,tg,'#f8b6c4',0,0,0,1,1,1);
+   const e=pts[pts.length-1],er=R*0.058*0.28;ap(p,A_SPH,'#f8b6c4',e.x,e.y,e.z,er,er,er);},
+ headExtra:(p,H)=>{
+   ap(p,A_SPH,'#f6a6b8',0,-H*0.14,H*0.86,H*0.4,H*0.32,H*0.24);
+   ap(p,A_SPH,'#f9bccb',0,-H*0.14,H*1.04,H*0.34,H*0.27,H*0.07);
+   for(const s of[-1,1])ap(p,A_SPH,'#9a4458',s*H*0.12,-H*0.14,H*1.1,H*0.055,H*0.085,H*0.03);
+   ap(p,A_SPH,'#8a3d50',0,-H*0.5,H*0.74,H*0.09,H*0.022,H*0.03);
+   blush(p,H);
+   for(const s of[-1,1]){ap(p,A_CONE,'#f8b6c4',s*H*0.55,H*0.82,H*0.12,H*0.4,H*0.6,H*0.1,0.8,0,-s*0.6);ap(p,A_CONE,'#ef8aa3',s*H*0.55,H*0.8,H*0.17,H*0.25,H*0.4,H*0.04,0.8,0,-s*0.6);}
+ }}},
 ];
 const HEART_TEX=canvasTex(64,64,(x)=>{x.fillStyle='#ff5b8a';x.beginPath();x.moveTo(32,54);x.bezierCurveTo(4,34,8,10,24,12);x.bezierCurveTo(30,12,32,18,32,20);x.bezierCurveTo(32,18,34,12,40,12);x.bezierCurveTo(56,10,60,34,32,54);x.fill();x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.ellipse(22,22,5,3,-0.6,0,7);x.fill();});
 const HEARTS=[];
@@ -3855,7 +3874,7 @@ let petShown=null;
 function refreshPet(){const box=$('petBox');const A=(nearAnimal&&!modalOpen())?nearAnimal:null;if(A===petShown)return;petShown=A;
  if(!A){box.classList.add('hidden');return;}const lvn=loveOf(A.d.id);const off=NOFOL.has(A.d.id),mine=!!(A.fol&&A.fol.me);$('petName').textContent=`${A.d.em} ${A.d.name} · ${A.d.sp} · 💕${lvn}`+(mine?' · 🐾 나를 따라오는 중':off?' · 🏠 따라오지 않게 함':lvn<FOLLOW_MIN?` · ${FOLLOW_MIN-lvn}번 더 교감하면 따라와요`:'');box.classList.remove('hidden');
  const fb=$('folBtn');fb.classList.toggle('hidden',!(mine||(off&&lvn>=FOLLOW_MIN)));fb.innerHTML=mine?'🏠 그만 따라오기':'🐾 다시 따라오게 하기';fb.classList.toggle('back',!mine);}
-const REACT={dog:'꼬리를 신나게 흔들어요 💕',cat:'골골송을 불러요 💕',rabbit:'코를 씰룩씰룩해요 💕',elephant:'코를 번쩍 들어 기뻐해요 💕',panda:'데굴데굴 좋아해요 💕',redpanda:'두 팔을 번쩍 들고 좋아해요 💕',deer:'귀를 쫑긋하며 좋아해요 💕',raccoon:'눈을 가늘게 뜨고 좋아해요 💕',squirrel:'볼을 부풀리며 좋아해요 💕',fox:'꼬리를 살랑살랑 흔들어요 💕',goat:'메에~ 하고 좋아해요 💕',hedgehog:'가시를 눕히고 몸을 비벼요 💕',bear:'두 손을 모으고 좋아해요 💕',alpaca:'폭신한 목을 기대며 좋아해요 💕',capybara:'눈을 지그시 감고 좋아해요 💕',camel:'긴 속눈썹을 깜빡이며 좋아해요 💕'};
+const REACT={dog:'꼬리를 신나게 흔들어요 💕',cat:'골골송을 불러요 💕',rabbit:'코를 씰룩씰룩해요 💕',elephant:'코를 번쩍 들어 기뻐해요 💕',panda:'데굴데굴 좋아해요 💕',redpanda:'두 팔을 번쩍 들고 좋아해요 💕',deer:'귀를 쫑긋하며 좋아해요 💕',raccoon:'눈을 가늘게 뜨고 좋아해요 💕',squirrel:'볼을 부풀리며 좋아해요 💕',fox:'꼬리를 살랑살랑 흔들어요 💕',goat:'메에~ 하고 좋아해요 💕',hedgehog:'가시를 눕히고 몸을 비벼요 💕',bear:'두 손을 모으고 좋아해요 💕',alpaca:'폭신한 목을 기대며 좋아해요 💕',capybara:'눈을 지그시 감고 좋아해요 💕',camel:'긴 속눈썹을 깜빡이며 좋아해요 💕',pig:'꿀꿀! 코를 비비며 좋아해요 💕'};
 function josa(w,a,b){const c=w.charCodeAt(w.length-1)-0xac00;return(c>=0&&c<=11171&&c%28)?a:b;}
 function animalSound(k){if(!AC)return;
  if(k==='dog'){tone(520,0,0.12,0.09,'square',300);tone(560,0.16,0.1,0.07,'square',320);}
@@ -3863,6 +3882,7 @@ function animalSound(k){if(!AC)return;
  else if(k==='elephant'){tone(220,0,0.45,0.08,'sawtooth',330);}
  else if(k==='goat'){tone(420,0,0.12,0.06,'sawtooth',400);tone(400,0.13,0.12,0.06,'sawtooth',380);tone(380,0.26,0.18,0.05,'sawtooth',360);}
  else if(k==='bear'){tone(180,0,0.3,0.08,'triangle',150);}
+ else if(k==='pig'){tone(190,0,0.1,0.07,'sawtooth',150);noise(0.1,0.03,'bandpass',700,2,0);tone(205,0.15,0.12,0.07,'sawtooth',155);noise(0.12,0.03,'bandpass',700,2,0.15);}
  else if(k==='camel'){tone(260,0,0.28,0.07,'triangle',200);tone(230,0.3,0.32,0.06,'triangle',180);}
  else if(k==='rabbit'||k==='squirrel'){tone(1400,0,0.08,0.05,'sine',1900);tone(1600,0.1,0.08,0.05,'sine',2100);}
  else tone(600,0,0.18,0.06,'triangle',820);
@@ -6559,7 +6579,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-11-30zs';
+const BUILD='2026-11-30zt';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
