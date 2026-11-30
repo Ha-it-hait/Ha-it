@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-11-30y">
+<meta name="amollang-build" content="2026-11-30zb">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -57,7 +57,7 @@ button{font-family:inherit}
 .lbl .bb.pop{animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
 .hud{position:fixed;top:calc(var(--vvt,0px) + max(12px,env(safe-area-inset-top)));left:max(14px,env(safe-area-inset-left));pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.35);z-index:3}
 .hud .t{font-size:17px;font-weight:900;letter-spacing:.03em}
-.hud .s{font-size:12px;opacity:.92;margin-top:3px;font-weight:600}
+.hud .s{font-size:12px;opacity:.92;margin-top:3px;font-weight:600}.hud>:first-child{margin-top:0}
 .btns{position:fixed;top:calc(var(--vvt,0px) + max(10px,env(safe-area-inset-top)));right:max(10px,env(safe-area-inset-right));display:flex;gap:6px;z-index:3}
 .ic{height:40px;min-width:40px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:17px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
 .ic span{font-size:12.5px;font-weight:700}
@@ -778,7 +778,7 @@ body.cine .lgpop{opacity:0}
 <div id="loading"><div class="ld-logo">🏝️</div><div>아몰랑아일랜드로 가는 중…</div></div>
 <div id="err" class="err hidden"></div>
 <div id="labels"></div>
-<div class="hud"><div class="t">아몰랑아일랜드</div><div class="s" id="hudS"></div><div class="s2" id="hudG"></div><div class="s2 moon" id="hudM"></div><div class="s2 rb" id="hudR"></div><div class="s2" id="hudE"></div><div class="s2 buff" id="hudF"></div></div>
+<div class="hud"><div class="s" id="hudS"></div><div class="s2" id="hudG"></div><div class="s2" id="hudE"></div><div class="s2 buff" id="hudF"></div><div class="s2 moon" id="hudM"></div><div class="s2 rb" id="hudR"></div></div>
 <div class="btns">
   <button class="ic news" id="bNews" title="업데이트 공지사항">📢<span>공지</span><i id="newsDot" class="ndot hidden"></i></button>
   <button class="ic hidden" id="bTank" title="내 수조">🐠<span>수조</span></button>
@@ -4910,7 +4910,7 @@ async function logout(){if(!acct)return;await doSave(false);try{await authCall('
 let v2HudAcc=0;
 function updV2(dt){updHappy(dt);updFoam(dt);updReels(dt);const dd=Math.hypot(P.pos.x-SHOP.x,P.pos.z-SHOP.z);updShop(dt,dd);rwTick(dt);opTick(dt);nmTick(dt);updSeat(dt);updBeach(dt);updBaitFx(dt);updPondDeco(dt);updBirds(dt);updSeagulls(dt);updFall(dt,skyMat?skyMat.uniforms.uSunVis.value:1);petTick(dt);attTick(dt);updCook(dt);poseRod(P.char,mode==='fish',dt);cookPose(P.char);
  for(const r of remote.values()){if(r.cookT){const k=animTable(r.cookT,r.ckSt,dt);if(r.char)r.char.ckP=k;}}
- v2HudAcc+=dt;if(v2HudAcc>0.25){v2HudAcc=0;refreshCtx();placeEmoBtn();const bl=buffLeft();const bs=buffShort();const cp=hudCompact();document.body.classList.toggle('hudc',cp);setHudM();$('hudR').textContent=hudRain();if(cp){$('hudG').textContent=hudDay();$('hudG').classList.remove('buff');$('hudE').textContent=hudEquip();$('hudF').textContent=bl>0&&bs?`${bs} 남음`:'';}else{$('hudG').textContent=[bagHud(),baitHud().replace(/^ · /,''),bs].filter(Boolean).join(' · ');$('hudG').classList.toggle('buff',!!bs);$('hudF').textContent='';$('hudE').textContent='';}hudBannerFit();
+ v2HudAcc+=dt;if(v2HudAcc>0.25){v2HudAcc=0;refreshCtx();placeEmoBtn();const bl=buffLeft();const bs=buffShort();const cp=hudCompact();document.body.classList.toggle('hudc',cp);setHudM();$('hudR').textContent=hudRain();if(cp){$('hudG').textContent='';$('hudG').classList.remove('buff');$('hudE').textContent=hudEquip();$('hudF').textContent=bl>0&&bs?`${bs} 남음`:'';}else{$('hudG').textContent=[bagHud(),baitHud().replace(/^ · /,''),bs].filter(Boolean).join(' · ');$('hudG').classList.toggle('buff',!!bs);$('hudF').textContent='';$('hudE').textContent='';}hudBannerFit();
   if(GS._buffWas&&bl<=0)toast('🍳 요리 효과가 끝났어요',2400);GS._buffWas=bl>0;saveTick();}}
 
 /* ---------- 게시판 (업데이트 요청) ---------- */
@@ -6479,7 +6479,7 @@ function lcolTouch(){if(!isTouch)return;const R=document.documentElement;const i
  const left=(cb&&cb.offsetWidth?cb:els[els.length-1]).getBoundingClientRect().left;LCOL_EMO={top:Math.round(y),left:Math.round(left+(cw-sz)/2),sz};LCOL_UP=true;document.body.classList.add('lcolup');try{placeEmoBtn();}catch(e){}}
 setInterval(layoutTopStack,200);
 /* v78: 자동 처리 버튼 자리 · 낚시 시작·끝에 맞춰 보였다 숨겼다 · 아래 이모티콘 줄과 겹치면 왼쪽 버튼들을 조금 위로 */
-function hudFit(){const B=document.body,t=document.querySelector('.hud .t'),bt=document.querySelector('.btns');if(!t||!bt)return;B.classList.remove('hudt1','hudt2');
+function hudFit(){const B=document.body,t=document.querySelector('.hud #hudS'),bt=document.querySelector('.btns');if(!t||!bt)return;B.classList.remove('hudt1','hudt2');
  const rg=document.createRange();rg.selectNodeContents(t);const ov=()=>{const a=rg.getBoundingClientRect(),b=bt.getBoundingClientRect();return a.width>0&&b.width>0&&a.right+4>b.left&&a.top<b.bottom&&b.top<a.bottom;};
  if(ov()){B.classList.add('hudt1');if(ov())B.classList.add('hudt2');}}
 function acLayout(){hudFit();let ab=document.getElementById('acBar');const R=document.documentElement;
@@ -6541,7 +6541,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-11-30y';
+const BUILD='2026-11-30zb';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -8383,7 +8383,7 @@ let toastTimer=0;
 function toast(m,ms){const r=toast_(m,ms);layoutTopStack();return r;}
 function toast_(msg,ms=2600){const el=$('toast');el.textContent=msg;el.classList.remove('rwup','rwdn');el.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),ms);}
 function updateHUD(){const ph=PHASES[phaseOf(hourNow())];const cl=cycleLeft();const tm=timeMode==='real'?(cl.isDay?`밤까지 ${cl.txt}${fullMoonNight()?'':' · 🎡 오늘 밤 룰렛 타임'}`:`아침까지 ${cl.txt}${fullMoonNight()?'':' · 🎡 룰렛 타임'}`):'미리보기';
- const who=roomState==='online'?(netMode==='ws'?`${wsIsland}번 섬 · ${peopleCount()}명`:`이 섬에 ${peopleCount()}명`):roomState==='connecting'?'연결 중…':'혼자 모드';const cp=hudCompact();document.body.classList.toggle('hudc',cp);$('hudS').textContent=cp?who.replace(/번 섬 · /,'번 섬, '):`${ph.em} ${ph.ko} · ${tm} · ${who}`;if(cp){$('hudG').textContent=hudDay();$('hudG').classList.remove('buff');}setHudM();}
+ const who=roomState==='online'?(netMode==='ws'?`${wsIsland}번 섬 · ${peopleCount()}명`:`이 섬에 ${peopleCount()}명`):roomState==='connecting'?'연결 중…':'혼자 모드';const cp=hudCompact();document.body.classList.toggle('hudc',cp);$('hudS').textContent=cp?`${hudDay()} · ${who}`:`${ph.em} ${ph.ko} · ${tm} · ${who}`;if(cp){$('hudG').textContent='';$('hudG').classList.remove('buff');}setHudM();}
 
 const _k=(...a)=>a.map(x=>`<kbd>${x}</kbd>`).join('');
 const CTRL_PC=`<div class="keys">
