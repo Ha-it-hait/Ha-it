@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-11-30zm">
+<meta name="amollang-build" content="2026-11-30zn">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -2837,7 +2837,7 @@ function setBait(B,on){GS.bo=on?((GS.bo|0)|B.bit):((GS.bo|0)&~B.bit);markSave();
 /* 챔질하면(물고기가 걸리면) 멀리 던진 경우에만 1개씩 써요 */
 function useBaits(p,hab){if(!legBase(p,hab))return;for(const B of Object.values(BAITS)){if(!baitOn(B))continue;GS[B.cnt]=baitCnt(B)-1;GS.stats=GS.stats||{};GS.stats.baitUsed=(+GS.stats.baitUsed||0)+1;
   if(!baitCnt(B)){setBait(B,false);toast(`${B.em} ${B.name}${josa(B.name,'을','를')} 다 썼어요. 🐉 상점의 🪱 미끼 칸에서 더 살 수 있어요`,3600);}}markSave();}
-function buyBait(B,n,dc){const pr=baitPackPrice(B,n,dc);if(GS.money<pr){toast(`🪱 ${fmtM(pr)}몰랑이 필요해요. 지금 ${fmtM(GS.money)}몰랑이라 ${fmtM(pr-GS.money)}몰랑이 모자라요`,3600);sfx.pop();return;}
+function buyBait0(B,n,dc){const pr=baitPackPrice(B,n,dc);if(GS.money<pr){toast(`🪱 ${fmtM(pr)}몰랑이 필요해요. 지금 ${fmtM(GS.money)}몰랑이라 ${fmtM(pr-GS.money)}몰랑이 모자라요`,3600);sfx.pop();return;}
  GS.money-=pr;GS[B.cnt]=baitCnt(B)+n;GS.stats=GS.stats||{};GS.stats.baitSpent=(+GS.stats.baitSpent||0)+pr;if(!baitWant(B))GS.bo=(GS.bo|0)|B.bit;markSave();updateHUD();sfx.coin&&sfx.coin();
  toast(`${B.em} ${B.name} ${n}개를 샀어요! (남은 돈 ${fmtM(GS.money)}몰랑) · 지금 ${baitCnt(B)}개 · 바로 켜졌어요`,3600);renderShop();}
 function baitCard(B,where){const c=baitCnt(B),w=baitWant(B),ok=effStar()>=B.minE;const d=document.createElement('div');d.className='baitc'+(w&&c?' on':'');
@@ -4195,7 +4195,7 @@ function renderBag(){$('bagMoney').textContent=`${fmtM(GS.money)} 몰랑`;
   const list=document.createElement('div');list.className='ilist';let _fst=-1;
   [...GS.food].sort((a,b)=>{const A=foodInfo(a),B=foodInfo(b);return B.st-A.st||(B.rare?1:0)-(A.rare?1:0)||B.ease-A.ease||String(a.s||'').localeCompare(String(b.s||''));}).forEach(f=>{const info=foodInfo(f);{const gk=info.rare?'r':String(info.st);if(gk!==_fst){_fst=gk;const n=GS.food.filter(x=>{const I=foodInfo(x);return(I.rare?'r':String(I.st))===gk;}).length;list.appendChild(fishGrpHead(gk,n,'개',' 재료 요리'));}}const row=document.createElement('div');const fk=info.rare?'r':info.st>=7?'l':'';row.className='irow'+(fk==='r'?' frare':fk==='l'?' fleg':'');const ic=document.createElement('div');ic.className='fic';ic.appendChild(foodArtImg(foodKey(f.k)||'grill',46));
    const tx=document.createElement('div');tx.className='itx';tx.innerHTML=`${fk==='r'?'<span class="fbdg fs r">✨ 희귀종 요리</span>':fk==='l'?'<span class="fbdg fs l">🌈 ★7 전설 요리</span>':''}<b>${info.name}</b><small>${SP_BY[f.s]?`${starStr(info.st)} ${SP_BY[f.s].name} 요리 · `:''}먹으면 ${effTxt(info)}</small>`;
-   const acts=document.createElement('div');acts.className='acts';const b=document.createElement('button');b.textContent='😋 먹기';b.onclick=()=>{if(!eatOk())return;GS.food=GS.food.filter(x=>x!==f);eatFood(info);renderBag();};acts.appendChild(b);const fid=GS.food.indexOf(f)+':'+f.k+'|'+(f.s||'');const tb=document.createElement('button');tb.className='fdrop';const arm=foodDropArm===fid;tb.textContent=arm?'다시 누르면 버려요':'🗑️ 버리기';if(arm)tb.classList.add('arm');tb.onclick=()=>{if(foodDropArm!==fid){foodDropArm=fid;clearTimeout(foodDropT);foodDropT=setTimeout(()=>{if(foodDropArm===fid){foodDropArm=null;if(!$('bag').classList.contains('hidden'))renderBag();}},3500);renderBag();return;}foodDropArm=null;const di=GS.food.findIndex((x,i)=>i+':'+x.k+'|'+(x.s||'')===fid);if(di<0){renderBag();return;}GS.food.splice(di,1);markSave();toast(`🗑️ ${info.name}을(를) 버렸어요`,1800);renderBag();};acts.appendChild(tb);
+   const acts=document.createElement('div');acts.className='acts';const b=document.createElement('button');b.textContent='😋 먹기';b.onclick=()=>askEat(info,()=>{if(!GS.food.includes(f))return;GS.food=GS.food.filter(x=>x!==f);eatFood(info);renderBag();});acts.appendChild(b);const fid=GS.food.indexOf(f)+':'+f.k+'|'+(f.s||'');const tb=document.createElement('button');tb.className='fdrop';const arm=foodDropArm===fid;tb.textContent=arm?'다시 누르면 버려요':'🗑️ 버리기';if(arm)tb.classList.add('arm');tb.onclick=()=>{if(foodDropArm!==fid){foodDropArm=fid;clearTimeout(foodDropT);foodDropT=setTimeout(()=>{if(foodDropArm===fid){foodDropArm=null;if(!$('bag').classList.contains('hidden'))renderBag();}},3500);renderBag();return;}foodDropArm=null;const di=GS.food.findIndex((x,i)=>i+':'+x.k+'|'+(x.s||'')===fid);if(di<0){renderBag();return;}GS.food.splice(di,1);markSave();toast(`🗑️ ${info.name}을(를) 버렸어요`,1800);renderBag();};acts.appendChild(tb);
    row.append(ic,tx,acts);list.appendChild(row);});box.appendChild(list);}}
 let foodDropArm=null,foodDropT=0;
 /* v109: 🌈 ★7 · ✨ 희귀종 · ★6 · ★5 … 묶음 */
@@ -4260,7 +4260,7 @@ function renderShop(){$('shopMoney').textContent=`${fmtM(GS.money)} 몰랑`;docu
    row.querySelector('.acts').append(lockBtn(it,renderShop),b);list.appendChild(row);});});
   box.appendChild(list);
   if(tank.length){const n=document.createElement('div');n.className='bsub';n.textContent='수조에 있는 물고기는 구경 전용이라 팔 수 없어요. 팔 물고기는 잡을 때 ‘🎒 가방에 넣기’를 눌러요.';box.appendChild(n);}}}
-function buyRod(lv){const R=RODS[lv];if(GS.rods.includes(lv))return;if(GS.money<R.price){toast(`몰랑이 ${fmtM(R.price-GS.money)} 부족해요. 물고기를 잡아서 팔아 보세요!`,3000);sfx.snap&&0;return;}
+function buyRod0(lv){const R=RODS[lv];if(GS.rods.includes(lv))return;if(GS.money<R.price){toast(`몰랑이 ${fmtM(R.price-GS.money)} 부족해요. 물고기를 잡아서 팔아 보세요!`,3000);sfx.snap&&0;return;}
  GS.money-=R.price;GS.rods.push(lv);GS.rods.sort();markSave();equipRod(lv);renderShop();
  showBubble(SHOP.label,lv===6?'떡상 기원! 🔥📈 신화가 탄생했구먼!':lv===5?'오오… 내 여의주 낚싯대를! 잘 부탁하네 🐉✨':'좋은 선택일세! 🎣',false,4);for(let i=0;i<3;i++)setTimeout(()=>sfx.pop(),i*120);
  burstHearts&&burstHearts(P.pos.x,P.pos.y+2.2,P.pos.z,6);}
@@ -6247,7 +6247,7 @@ function equipPack(lv,quiet){lv=lv|0;if(lv&&!(GS.packs||[]).includes(lv))return 
  GS.pack=lv;setCharPack(P.char,lv);markSave();markPresence();
  if(!quiet){sfx.pop();toast(lv?`${PACKS[lv].em} ${PACKS[lv].name} 장착! 이제 물고기를 ${cap}마리까지 넣을 수 있어요`:`🎒 기본 가방으로 바꿨어요 (${cap}마리)`,3000);}
  if(!$('shop').classList.contains('hidden'))renderShop();return true;}
-function buyPack(lv){const B=PACKS[lv];if(!B||!lv||B.att||(GS.packs||[]).includes(lv))return;
+function buyPack0(lv){const B=PACKS[lv];if(!B||!lv||B.att||(GS.packs||[]).includes(lv))return;
  if(GS.money<B.price){toast(`몰랑이 ${fmtM(B.price-GS.money)} 부족해요. 물고기를 잡아서 팔아 보세요!`,3000);return;}
  GS.money-=B.price;GS.packs=[...new Set([...(GS.packs||[]),lv])].sort();markSave();updateHUD();
  if(!(GS.bag.length<=bagCap(lv)&&bagCap(lv)>=bagCap())||!equipPack(lv,true))renderShop();
@@ -6550,7 +6550,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-11-30zm';
+const BUILD='2026-11-30zn';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -6788,7 +6788,7 @@ function equipFloat(lv,quiet){lv=lv|0;if(lv&&!(GS.floats||[]).includes(lv))retur
  if(!quiet){sfx.pop();toast(F?`${F.em} ${F.name}${josa(F.name,'을','를')}끼웠어요! ${blockTxt(F)} 물고기가 안 걸리고 ★7 확률이 ${F.leg}배예요 · 입질은 조금 늦어요`:'🎣 기본 찌로 바꿨어요. 모든 물고기가 다시 걸려요',4200);}
  return true;}
 function floatRodCheck(){const F=FLOATS[GS.float|0];if(F&&GS.rod<F.minRod)setTimeout(()=>toast(`${F.em} ${F.name}${josa(F.name,'은','는')} ★${F.minRod} 이상 낚싯대에서만 효과가 있어서 지금은 꺼져 있어요`,3800),900);}
-function buyFloat(lv){const F=FLOATS[lv];if(!F||F.lotto||(GS.floats||[]).includes(lv))return;
+function buyFloat0(lv){const F=FLOATS[lv];if(!F||F.lotto||(GS.floats||[]).includes(lv))return;
  if(GS.money<F.price){toast(`몰랑이 ${fmtM(F.price-GS.money)} 부족해요. 물고기를 잡아서 팔아 보세요!`,3000);return;}
  GS.money-=F.price;GS.floats=[...new Set([...(GS.floats||[]),lv])].sort((a,b)=>a-b);markSave();updateHUD();
  if(GS.rod>=F.minRod){equipFloat(lv,true);toast(`${F.em} ${F.name}${josa(F.name,'을','를')} 끼웠어요! 가방 › 🎣 장비·옷에서 언제든 빼거나 바꿀 수 있어요`,4200);}
@@ -6988,7 +6988,7 @@ function tankCap(lv){return TANK_MAX+TANK_STEP*clamp((lv==null?GS.tankUp:lv)|0,0
 // 수조가 커질수록 물고기를 조금씩 작게 그려서 수조가 넓어 보이게 (기본 수조도 예전보다 10% 작게)
 function tankScaleFor(cap){return 0.9*Math.pow(TANK_MAX/Math.max(TANK_MAX,cap||TANK_MAX),0.35);}
 function tankScale(){return tankScaleFor(tankCap());}
-function buyTankUp(){const lv=GS.tankUp|0;if(lv>=TANK_LV_MAX){toast('이미 가장 큰 수조예요!');return;}
+function buyTankUp0(){const lv=GS.tankUp|0;if(lv>=TANK_LV_MAX){toast('이미 가장 큰 수조예요!');return;}
  if(GS.money<TANK_PRICE){toast(`몰랑이 ${fmtM(TANK_PRICE-GS.money)} 부족해요. 물고기를 잡아서 팔아 보세요!`,3000);return;}
  GS.money-=TANK_PRICE;GS.tankUp=lv+1;tankCr=[];markSave();markPresence();updateHUD();
  toast(`🐠 수조가 커졌어요! 이제 ${tankCap()}마리까지 키울 수 있어요`,3600);
@@ -7048,7 +7048,7 @@ function reelTag(){const R=reelOn();return R?` ${R.em}`:'';}
 function reelTags(R){return`⚡ 감는 속도 <b>+${Math.round((R.spd-1)*100)}%</b> · 🧵 줄이 팽팽해지는 속도 <b>-${Math.round((1-R.ten)*100)}%</b><br>💡 한 번 버틸 때 감을 수 있는 거리 약 +${R.lv===2?52:22}% · 요리 효과와 함께 적용돼요<br>🎣 낚싯대 ★ 한계는 그대로예요 (★2 이상 높은 물고기는 여전히 줄을 끊어요)`;}
 function equipReel(lv,quiet){lv=lv|0;if(lv&&!(GS.reels||[]).includes(lv))return false;GS.reel=lv;if(P.char)setCharReel(P.char,lv);markSave();markPresence();updateHUD();
  if(!quiet){sfx.pop();const R=REELS[lv];toast(R?`${R.em} ${R.name}${josa(R.name,'을','를')} 달았어요! 감는 속도 +${Math.round((R.spd-1)*100)}% · 줄 긴장 -${Math.round((1-R.ten)*100)}%`:'🎣 기본 릴로 바꿨어요',3600);}return true;}
-function buyReel(lv){const R=REELS[lv];if(!R||(GS.reels||[]).includes(lv))return;
+function buyReel0(lv){const R=REELS[lv];if(!R||(GS.reels||[]).includes(lv))return;
  if(GS.money<R.price){toast(`몰랑이 ${fmtM(R.price-GS.money)} 부족해요. 물고기를 잡아서 팔아 보세요!`,3000);return;}
  GS.money-=R.price;GS.reels=[...new Set([...(GS.reels||[]),lv])].sort((a,b)=>a-b);equipReel(lv,true);
  toast(`${R.em} ${R.name}${josa(R.name,'을','를')} 낚싯대에 달았어요! 가방 › 🎣 장비·옷에서 언제든 바꿀 수 있어요`,4200);
@@ -8837,7 +8837,7 @@ function tpNewCycle(T){T.t0=tpNow();T.seed=tpSeed();T.tk=0;T.mr=0;T.mp=0;tpAutoB
 function tpLoginOk(){return!(netMode==='ws'&&!acct);}
 /* ---------- 상점 ---------- */
 function tpMaxRod(){return Math.max(1,...(GS.rods||[1]));}
-function tpBuy(lv){const D=TRAPS[lv];if(!D||(GS.traps||[]).includes(lv))return;
+function tpBuy0(lv){const D=TRAPS[lv];if(!D||(GS.traps||[]).includes(lv))return;
  if(!tpLoginOk()){toast('🧺 통발은 로그인한 뒤에 살 수 있어요 (기록이 서버에 안전하게 저장돼요)',3400);return;}
  if(lv>tpMaxRod()){toast(`★${lv} 낚싯대를 먼저 가져야 살 수 있어요`,2800);return;}
  if(GS.money<D.price){toast(`몰랑이 ${fmtM(D.price-GS.money)} 부족해요. 물고기를 잡아서 팔아 보세요!`,3000);return;}
@@ -8863,6 +8863,19 @@ function renderTrapShop(box){const mr=tpMaxRod();
 /* ---------- 치기 · 꺼내기 · 걷기 ---------- */
 /* 치기·걷기 전에 한 번 더 묻는 창 */
 function tpAsk(em,title,sub,okTxt,fn){$('tpAskE').textContent=em;$('tpAskT').textContent=title;$('tpAskS').innerHTML=sub;const ok=$('tpAskOk');ok.textContent=okTxt;TPA.askFn=fn;$('tpAskM').classList.remove('hidden');try{sfx.pop();}catch(e){}}
+/* 🛒 v226: 구매·먹기 되묻기 (통발 확인창 tpAskM 재사용) */
+function askBuy(em,name,price,go,more){if(GS.money<price)return go();
+ tpAsk(em||'🛒',`${name}${josa(name,'을','를')} 구매하시겠습니까?`,`💰 <b>${fmtM(price)}몰랑</b> · 사고 나면 <b>${fmtM(GS.money-price)}몰랑</b> 남아요${more?'<br>'+more:''}`,'구매하기',go);}
+function buyRod(lv){const R=RODS[lv];if(!R||GS.rods.includes(lv)||GS.money<R.price)return buyRod0(lv);askBuy('🎣',R.name,R.price,()=>buyRod0(lv),`★${lv} 낚싯대 · 사면 바로 장착해요`);}
+function buyBait(B,n,dc){const pr=baitPackPrice(B,n,dc);if(GS.money<pr)return buyBait0(B,n,dc);askBuy(B.em,`${B.name} ${n}개`,pr,()=>buyBait0(B,n,dc),`지금 ${baitCnt(B)}개 → ${baitCnt(B)+n}개`);}
+function buyPack(lv){const B=PACKS[lv];if(!B||!lv||B.att||(GS.packs||[]).includes(lv)||GS.money<B.price)return buyPack0(lv);askBuy(B.em,B.name,B.price,()=>buyPack0(lv),`물고기 ${bagCap(lv)}마리까지 넣을 수 있어요`);}
+function buyFloat(lv){const F=FLOATS[lv];if(!F||F.lotto||(GS.floats||[]).includes(lv)||GS.money<F.price)return buyFloat0(lv);askBuy(F.em,F.name,F.price,()=>buyFloat0(lv));}
+function buyTankUp(){const lv=GS.tankUp|0;if(lv>=TANK_LV_MAX||GS.money<TANK_PRICE)return buyTankUp0();askBuy('🐠','수조 키우기(+10칸)',TANK_PRICE,()=>buyTankUp0(),`${tankCap()}마리 → ${tankCap(lv+1)}마리`);}
+function buyReel(lv){const R=REELS[lv];if(!R||(GS.reels||[]).includes(lv)||GS.money<R.price)return buyReel0(lv);askBuy(R.em,R.name,R.price,()=>buyReel0(lv));}
+function tpBuy(lv){const D=TRAPS[lv];if(!D||(GS.traps||[]).includes(lv)||!tpLoginOk()||lv>tpMaxRod()||GS.money<D.price)return tpBuy0(lv);askBuy(D.em||'🧺',D.name,D.price,()=>tpBuy0(lv));}
+function buyTpBait(k,n,dc){const B=TP_BAIT[k];if(!B||!(GS.traps||[]).includes(6))return buyTpBait0(k,n,dc);const pr=baitPackPrice(B,n,dc);if(GS.money<pr)return buyTpBait0(k,n,dc);askBuy(B.em,`${B.name} ${n}개`,pr,()=>buyTpBait0(k,n,dc),`지금 ${tpOwn(k)}개 → ${tpOwn(k)+n}개`);}
+function askEat(info,go){const b=fbOn();
+ tpAsk(info.em||'😋',`${info.name}${josa(info.name,'을','를')} 드시겠습니까?`,`${SP_BY[info.s]?`${starStr(info.st)} ${SP_BY[info.s].name} 요리<br>`:''}먹으면 ${effTxt(info)}${b&&b.st?`<br>⚠️ 지금 <b>${DISH[b.k].name}(${fbTag(b)})</b> 효과가 ${fmtLeft(b.u-Date.now())} 남아 있어요. 먹으면 지금 효과는 사라지고 새 요리 효과로 바뀌어요`:''}`,'😋 먹기',go);}
 function tpAskClose(go){$('tpAskM').classList.add('hidden');const fn=TPA.askFn;TPA.askFn=null;if(go&&fn)fn();}
 function tpPlace(lv,ok){const D=TRAPS[lv];if(!D||!(GS.traps||[]).includes(lv))return;
  if(GS.trap){toast('통발은 한 번에 1개만 칠 수 있어요. 먼저 친 통발을 걷어 주세요',3000);return;}
@@ -8900,8 +8913,8 @@ function tpBaitAdd(k,n){const B=TP_BAIT[k],T=GS.trap;if(!T||T.lv!==6)return;if(!
  const put=tpInsert(T,k,n);if(!put){toast('미끼를 넣을 빈 칸이 없어요 (물고기가 이미 들어온 칸에는 넣을 수 없어요)',3000);return;}markSave();tpSend();sfx.pop();toast(`${B.em} ${B.name} ${put}개를 넣었어요 · 남은 ${tpOwn(k)}개`,2800);renderTrap();}
 function tpQSet(k,v){const q=GS.tpq=tpqOk(GS.tpq);if(k==='a')q.a=v?1:0;else q[k]=clamp(v|0,0,24);markSave();renderTrap();}
 /* 상점 🪱 미끼 칸 아래: 통발 미끼 */
-function buyTpBait(k,n,dc){const B=TP_BAIT[k];if(!(GS.traps||[]).includes(6)){toast('★6 여의주 황금 통발을 가진 사람만 살 수 있어요',2800);return;}const pr=baitPackPrice(B,n,dc);
- if(GS.money<pr){toast(`몰랑이 ${fmtM(pr-GS.money)} 부족해요`,2600);return;}GS.money-=pr;tpOwnAdd(k,n);markSave();updateHUD();renderShop();sfx.pop();
+function buyTpBait0(k,n,dc){const B=TP_BAIT[k];if(!(GS.traps||[]).includes(6)){toast('★6 여의주 황금 통발을 가진 사람만 살 수 있어요',2800);return;}const pr=baitPackPrice(B,n,dc);
+ if(GS.money<pr){toast(`몰랑이 ${fmtM(pr-GS.money)} 부족해요`,2600);return;}GS.money-=pr;tpOwnAdd(k,n);markSave();updateHUD();renderShop();sfx.pop();toast(`${B.em} ${B.name} ${n}개를 샀어요! 지금 ${tpOwn(k)}개 (남은 돈 ${fmtM(GS.money)}몰랑)`,3400);
  toast(`${B.em} ${B.name} ${n}개를 샀어요 (지금 ${tpOwn(k)}개) · 🧺 통발을 칠 때 넣을 개수를 골라요`,3600);showBubble(SHOP.label,k==='r'?'꿀떡 냄새에 희귀한 녀석들이 줄을 설 걸세 🍯':'무지개 이슬이라니, 안목이 대단하구먼 💎',false,4);}
 function tpBaitShop(box){const t=document.createElement('div');t.className='btitle';t.textContent='🧺 통발 미끼 (★6 여의주 황금 통발 전용)';box.appendChild(t);
  const own6=(GS.traps||[]).includes(6);const p=document.createElement('div');p.className='bsub';p.innerHTML='통발 미끼는 <b>1개가 1칸</b>을 맡아요. 🧺 통발을 칠 때 넣을 개수를 골라요(최대 24칸). 걷을 때 아직 물고기가 안 들어온 칸의 미끼는 돌려받아요.'+(own6?'':' <b>★6 여의주 황금 통발을 가진 사람만 살 수 있어요.</b>');box.appendChild(p);
