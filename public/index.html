@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-11-30h">
+<meta name="amollang-build" content="2026-11-30i">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -6455,7 +6455,7 @@ function hudFit(){const B=document.body,t=document.querySelector('.hud .t'),bt=d
 function acLayout(){hudFit();let ab=document.getElementById('acBar');const R=document.documentElement;
  if(typeof acWant==='function'&&acWant()!==(!!ab&&ab.classList.contains('on'))){acBanner();ab=document.getElementById('acBar');}
  if(!ab||!ab.classList.contains('on')){if(R.style.getPropertyValue('--lcol')!=='0px')R.style.setProperty('--lcol','0px');return;}
- const hd=ab.querySelector('.achead');const tk=['tankBtn','bagBtn','chatBtn'].map(i=>document.getElementById(i)).find(e=>e&&e.offsetParent!==null&&!e.classList.contains('hidden'));if(!hd||!tk)return;
+ const hd=ab.querySelector('.achead');const tk=['tankBtn','bagBtn','chatBtn'].map(i=>document.getElementById(i)).find(e=>e&&!e.classList.contains('hidden')&&e.getBoundingClientRect().height>0);if(!hd||!tk)return;
  const vv=window.visualViewport;const vb=vv?Math.max(0,innerHeight-(vv.offsetTop+vv.height)):0;
  const inset=Math.max(14,parseFloat(getComputedStyle(R).getPropertyValue('--sab'))||0);
  const h=hd.offsetHeight||56,w=hd.offsetWidth||56,left=tk.getBoundingClientRect().left;const GAP=8;
@@ -6511,7 +6511,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-11-30h';
+const BUILD='2026-11-30i';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
