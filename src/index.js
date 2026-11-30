@@ -86,9 +86,10 @@ function cleanBoard(s) {
 }
 
 // 직접 정한 닉네임 검사 (2~10자, 한글·영문·숫자·띄어쓰기·_, 금지어 없음). 통과 못 하면 '' → 랜덤 이름으로 보인다
-const NICK_BAN = ['용왕', '운영자', '관리자', '운영진', 'admin', 'gm', 'system', '시스템', 'claude'];
+const NICK_BAN = ['용왕', '운영자', '관리자', '운영진', '영자', 'admin', 'gm', 'system', '시스템', 'claude'];
 // 관리자 페이지에서 '운영자 계정'으로 등록한 계정만 이 낱말들을 닉네임에 쓸 수 있어요
-const OP_WORDS = ['운영자', '관리자', '운영진', 'admin', 'gm'];
+// '영자'는 게시판 댓글의 운영자 표시(🛡 영자)라서 운영자 계정만 써요
+const OP_WORDS = ['운영자', '관리자', '운영진', '영자', 'admin', 'gm'];
 const hasOpWord = v => { const low = String(v || '').toLowerCase().replace(/[\s_]/g, ''); return OP_WORDS.some(w => low.includes(w)); };
 function cleanNickOp(v) {
   if (typeof v !== 'string') return '';
@@ -639,6 +640,8 @@ export class Vault extends DurableObject {
     ctx.blockConcurrencyWhile(async () => { try { this._lg = (await ctx.storage.get('legend')) || null; } catch {} });
     this.sql.exec('CREATE TABLE IF NOT EXISTS collectors(k TEXT PRIMARY KEY, n TEXT, c INTEGER, ts INTEGER, ip TEXT)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS board(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, name TEXT, text TEXT, dk TEXT, ip TEXT)');
+    // 💬 게시판 댓글: 운영자 계정(관리자 페이지에서 등록한 계정)만 달 수 있어요
+    this.sql.exec('CREATE TABLE IF NOT EXISTS breply(rid INTEGER PRIMARY KEY AUTOINCREMENT, pid INTEGER, ts INTEGER, name TEXT, text TEXT, uid TEXT)');
   }
   newSession(id) {
     const token = randHex(24), exp = Date.now() + SESSION_DAYS * 864e5;
@@ -870,7 +873,30 @@ export class Vault extends DurableObject {
     if (op === 'board-list') {
       const rows = this.sql.exec('SELECT id, ts, name, text FROM board ORDER BY id DESC LIMIT 100').toArray();
       const total = this.sql.exec('SELECT COUNT(*) AS n FROM board').toArray()[0].n;
+      if (rows.length) {
+        const rp = this.sql.exec('SELECT rid, pid, ts, name, text FROM breply WHERE pid >= ? ORDER BY rid ASC', rows[rows.length - 1].id).toArray(), by = new Map();
+        for (const r of rp) { if (!by.has(r.pid)) by.set(r.pid, []); by.get(r.pid).push({ rid: r.rid, ts: r.ts, name: r.name, text: r.text }); }
+        for (const p of rows) p.replies = by.get(p.id) || [];
+      }
       return J({ ok: true, posts: rows, total });
+    }
+    if (op === 'board-reply') {
+      if (!body.token || !this.isOp(body.token)) return J({ error: '댓글은 운영자만 달 수 있어요' }, 403);
+      const pid = body.id | 0, text = cleanBoard(body.text);
+      if (Array.from(text).length < 1) return J({ error: '댓글 내용을 적어 주세요' }, 400);
+      if (!this.sql.exec('SELECT id FROM board WHERE id = ?', pid).toArray()[0]) return J({ error: '지워진 글이에요' }, 404);
+      if (this.sql.exec('SELECT COUNT(*) AS n FROM breply WHERE pid = ?', pid).toArray()[0].n >= 20) return J({ error: '한 글에 댓글은 20개까지 달 수 있어요' }, 400);
+      const uid = this.who(body.token), name = this.nameOf(body) || '운영자';
+      this.sql.exec('INSERT INTO breply(pid, ts, name, text, uid) VALUES (?, ?, ?, ?, ?)', pid, now, name, text, uid);
+      const rid = this.sql.exec('SELECT last_insert_rowid() AS id').toArray()[0].id;
+      return J({ ok: true, reply: { rid, ts: now, name, text } });
+    }
+    if (op === 'board-rdel') {
+      const rid = body.rid | 0;
+      const admin = this.env.ADMIN_KEY && typeof body.admin === 'string' && sameStr(body.admin, String(this.env.ADMIN_KEY));
+      if (!admin && !(body.token && this.isOp(body.token))) return J({ error: '댓글은 운영자만 지울 수 있어요' }, 403);
+      this.sql.exec('DELETE FROM breply WHERE rid = ?', rid);
+      return J({ ok: true });
     }
     if (op === 'board-post') {
       const text = cleanBoard(body.text);
@@ -882,8 +908,9 @@ export class Vault extends DurableObject {
       if (last && last.n >= 30) return J({ error: '오늘은 글을 많이 남겼어요. 내일 다시 남겨 주세요' }, 429);
       const dk = randHex(12);
       this.sql.exec('INSERT INTO board(ts, name, text, dk, ip) VALUES (?, ?, ?, ?, ?)', now, name, text, dk, ip.slice(0, 64));
-      this.sql.exec('DELETE FROM board WHERE id NOT IN (SELECT id FROM board ORDER BY id DESC LIMIT ?)', BOARD_KEEP);
       const id = this.sql.exec('SELECT last_insert_rowid() AS id').toArray()[0].id;
+      this.sql.exec('DELETE FROM board WHERE id NOT IN (SELECT id FROM board ORDER BY id DESC LIMIT ?)', BOARD_KEEP);
+      this.sql.exec('DELETE FROM breply WHERE pid NOT IN (SELECT id FROM board)');
       return J({ ok: true, post: { id, ts: now, name, text }, dk });
     }
     if (op === 'board-del') {
@@ -893,6 +920,7 @@ export class Vault extends DurableObject {
       const admin = this.env.ADMIN_KEY && typeof body.admin === 'string' && sameStr(body.admin, String(this.env.ADMIN_KEY));
       if (!admin && !(typeof body.dk === 'string' && sameStr(body.dk, row.dk))) return J({ error: '내가 쓴 글만 지울 수 있어요' }, 403);
       this.sql.exec('DELETE FROM board WHERE id = ?', id);
+      this.sql.exec('DELETE FROM breply WHERE pid = ?', id);
       return J({ ok: true });
     }
     if (op === 'register' || op === 'login') {
@@ -1254,7 +1282,7 @@ export default {
     if (url.pathname.startsWith('/api/acct/') || url.pathname.startsWith('/api/board/') || url.pathname.startsWith('/api/hof/')) {
       const isBoard = url.pathname.startsWith('/api/board/'), isHof = url.pathname.startsWith('/api/hof/');
       const op = isBoard ? 'board-' + url.pathname.slice('/api/board/'.length) : isHof ? 'hof-' + url.pathname.slice('/api/hof/'.length) : url.pathname.slice('/api/acct/'.length);
-      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'admin-users', 'admin-tmppw', 'admin-pwreqs', 'admin-pwreq-done', 'pw-req', 'admin-idreqs', 'admin-idreq-done', 'id-req', 'admin-notify', 'pw-reset', 'opt'].includes(op)) return J({ error: 'not found' }, 404);
+      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'board-reply', 'board-rdel', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'admin-users', 'admin-tmppw', 'admin-pwreqs', 'admin-pwreq-done', 'pw-req', 'admin-idreqs', 'admin-idreq-done', 'id-req', 'admin-notify', 'pw-reset', 'opt'].includes(op)) return J({ error: 'not found' }, 404);
       if (op !== 'board-list' && op !== 'hof-list' && request.method !== 'POST') return J({ error: 'POST only' }, 405);
       if (!env.VAULT) return J({ error: '서버 설정 파일(wrangler.jsonc)에 계정 저장소(VAULT)가 없어요. 새 wrangler.jsonc를 올려 주세요' }, 500);
       try {
