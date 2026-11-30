@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-11-30zn">
+<meta name="amollang-build" content="2026-11-30zo">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -900,8 +900,8 @@ body.cine .lgpop{opacity:0}
   <button class="primary" id="authGo">로그인하고 섬으로</button>
   <div class="note" id="authNote"></div>
   <button class="primary small ghost" id="authGuest">로그인 없이 둘러보기 (이 기기에만 저장)</button>
-  <button class="flink" id="authFindId" type="button">🪪 아이디를 잊었어요 (아이디 찾기)</button>
-  <div class="fi" id="authIdBox"><div class="rshead">🪪 아이디 찾기</div>
+  <button class="flink" id="authFindId" type="button">🆔 아이디를 잊었어요 (아이디 찾기)</button>
+  <div class="fi" id="authIdBox"><div class="rshead">🆔 아이디 찾기</div>
    <div id="authFiForm">
     <div class="note rsnote">캐릭터 이름과 이메일 주소를 남겨 주시면 운영자가 확인한 뒤<br><b>메일로 아이디</b>를 보내 드려요.</div>
     <label for="authFiNick">캐릭터 이름</label><input id="authFiNick" maxlength="20" autocomplete="off" spellcheck="false" placeholder="게임 속 내 캐릭터 이름(닉네임)">
@@ -5166,7 +5166,7 @@ const NEWS=[
   '💫 화면 <b>왼쪽 위</b> 가방·미끼 줄 아래에 <b>★7 n%</b>로 지금 내 <b>전설의 기운</b>이 무지개색으로 떠요. 도감을 열지 않아도 얼마나 쌓였는지 알 수 있어요.',
   '📈 기운은 ★7이 나올 수 있는 자리에서 물고기가 걸릴 때마다 조금씩 쌓이고, <b>100%(1,200번)</b>가 되면 ★7 확률이 최대 <b>3배</b>예요. 자세한 배율은 📖 도감 맨 위 카드와 ❓ 도움말에서 볼 수 있어요.']},
  {d:'11월 30일',t:'🔑 아이디·비밀번호를 잊어도 찾을 수 있어요',n:true,i:[
-  '🪪 로그인 화면 아래 <b>[아이디를 잊었어요]</b>에 캐릭터 이름과 이메일 주소를 남기면, 운영자가 확인한 뒤 <b>메일로 아이디</b>를 보내 드려요.',
+  '🆔 로그인 화면 아래 <b>[아이디를 잊었어요]</b>에 캐릭터 이름과 이메일 주소를 남기면, 운영자가 확인한 뒤 <b>메일로 아이디</b>를 보내 드려요.',
   '🔑 <b>[비밀번호를 잊었어요]</b>에 아이디와 이메일 주소를 남기면 <b>메일로 임시 비밀번호</b>를 보내 드려요. 임시 비밀번호로 로그인하면 새 비밀번호를 정할 수 있어요 (임시 비밀번호는 3일 동안만 쓸 수 있어요).',
   '📧 남겨 주신 이메일 주소는 메일을 보내면 바로 지워요. 메일이 안 보이면 스팸함도 확인해 주세요.']},
  {d:'11월 27일',t:'📱 휴대폰 화면을 조금 더 다듬었어요',n:true,i:[
@@ -6550,7 +6550,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-11-30zn';
+const BUILD='2026-11-30zo';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
