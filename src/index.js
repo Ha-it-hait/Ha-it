@@ -584,6 +584,12 @@ const PBKDF2_ITER = 50000;
 const enc = new TextEncoder();
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 const randHex = n => hex(crypto.getRandomValues(new Uint8Array(n)));
+// 임시 비밀번호: 헷갈리는 글자(0·o·1·l·i)를 뺀 소문자+숫자 8자리 · 3일 동안만 쓸 수 있어요
+const PWREQ_KEEP_DAYS = 14, PWREQ_LOG_DAYS = 30;
+const PHONE_RE = /^01[016789]\d{7,8}$/;
+const phoneFmt = p => p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}`;
+const TMP_PW_CH = 'abcdefghjkmnpqrstuvwxyz23456789', TMP_PW_DAYS = 3;
+function tmpPw(n = 8) { let o = ''; while (o.length < n) { for (const b of crypto.getRandomValues(new Uint8Array(16))) { if (b < 248 && o.length < n) o += TMP_PW_CH[b % TMP_PW_CH.length]; } } return o; }
 async function hashPw(pw, saltHex) {
   const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
   const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
@@ -605,11 +611,16 @@ export class Vault extends DurableObject {
     if (!cols.has('dsid')) this.sql.exec('ALTER TABLE users ADD COLUMN dsid TEXT');
     // 마지막 접속(seen): 로그인·기록 불러오기·저장 때 갱신 (관리자 선물·복구는 바꾸지 않아요)
     if (!cols.has('seen')) this.sql.exec('ALTER TABLE users ADD COLUMN seen INTEGER DEFAULT 0');
+    // 임시 비밀번호(tmp_exp): 관리자가 발급하면 그 시각까지만 쓸 수 있고, 로그인하면 새 비밀번호를 정해야 해요 (0 = 임시 비밀번호 아님)
+    if (!cols.has('tmp_exp')) this.sql.exec('ALTER TABLE users ADD COLUMN tmp_exp INTEGER DEFAULT 0');
     this.sql.exec('CREATE TABLE IF NOT EXISTS baks(id TEXT, ts INTEGER, why TEXT, data TEXT, PRIMARY KEY(id, ts))');
     this.sql.exec('CREATE TABLE IF NOT EXISTS ops(id TEXT PRIMARY KEY, ts INTEGER)');
+    // 🔑 임시 비밀번호 요청: 휴대폰 번호는 문자를 보내고 '완료'하면 바로 지우고, 처리 안 한 요청은 14일 뒤 자동으로 지워요
+    this.sql.exec("CREATE TABLE IF NOT EXISTS pwreq(rid TEXT PRIMARY KEY, id TEXT, phone TEXT, memo TEXT, ts INTEGER, st TEXT DEFAULT 'wait', dts INTEGER DEFAULT 0)");
     this.sql.exec('CREATE TABLE IF NOT EXISTS gifts(gid TEXT PRIMARY KEY, ts INTEGER, target TEXT, n INTEGER, items TEXT, msg TEXT)');
     this.adminFail = new Map();
     this.regByIp = new Map();
+    this.pwReqByIp = new Map();
     this.sql.exec('CREATE TABLE IF NOT EXISTS hof(id TEXT PRIMARY KEY, s REAL, n TEXT, ts INTEGER, ip TEXT)');
     // 기록 주인(k: a_계정 또는 g_기기): 이름을 바꾸면 그 사람 기록의 이름도 함께 바꿔요
     if (!new Set(this.sql.exec('PRAGMA table_info(hof)').toArray().map(r => r.name)).has('k')) this.sql.exec('ALTER TABLE hof ADD COLUMN k TEXT');
@@ -876,10 +887,54 @@ export class Vault extends DurableObject {
         this.sql.exec('UPDATE users SET fails = ?, lock_until = ? WHERE id = ?', fails >= 5 ? 0 : fails, fails >= 5 ? now + 5 * 60e3 : 0, id);
         return J({ error: '아이디 또는 비밀번호가 맞지 않아요' }, 401);
       }
+      if (row.tmp_exp > 0) {
+        this.sql.exec('UPDATE users SET fails = 0, lock_until = 0 WHERE id = ?', id);
+        if (now > row.tmp_exp) return J({ error: `임시 비밀번호를 쓸 수 있는 기간(${TMP_PW_DAYS}일)이 지났어요. 운영자에게 다시 받아 주세요`, tmpExpired: true }, 403);
+        return J({ error: '임시 비밀번호로 로그인했어요. 새 비밀번호를 정하려면 페이지를 새로고침해 주세요', needReset: true, id }, 403);
+      }
       this.sql.exec('UPDATE users SET fails = 0, lock_until = 0, seen = ? WHERE id = ?', now, id);
       if (Math.random() < 0.05) this.sql.exec('DELETE FROM sessions WHERE exp < ?', now);
       let data = null; try { data = row.data ? JSON.parse(row.data) : null; } catch { data = null; }
       return J({ ok: true, id, token: this.newSession(id), data, rev: row.rev | 0, sids: (pj(row.sids) || []).map(x => x.s), dsid: dsidOut(row.dsid) });
+    }
+    if (op === 'pw-req') {
+      const id = String(body.id ?? '').trim().toLowerCase();
+      const phone = String(body.phone ?? '').replace(/[^0-9]/g, '');
+      const memo = String(body.memo ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 100);
+      if (!ID_RE.test(id)) return J({ error: '아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요' }, 400);
+      if (!PHONE_RE.test(phone)) return J({ error: '휴대폰 번호를 확인해 주세요 (예: 010-1234-5678)' }, 400);
+      if (body.agree !== true) return J({ error: '개인정보 수집·이용에 동의해야 요청할 수 있어요' }, 400);
+      const ipKey = ip.slice(0, 64), list = (this.pwReqByIp.get(ipKey) || []).filter(x => now - x < 3600e3);
+      if (list.length >= 3) return J({ error: '요청을 너무 많이 보냈어요. 1시간 뒤에 다시 해 주세요' }, 429);
+      this.sql.exec("DELETE FROM pwreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
+      const row = this.sql.exec('SELECT id FROM users WHERE id = ?', id).toArray()[0];
+      if (!row) return J({ error: '없는 아이디예요. 아이디를 다시 확인해 주세요' }, 404);
+      list.push(now); this.pwReqByIp.set(ipKey, list);
+      const old = this.sql.exec("SELECT rid FROM pwreq WHERE id = ? AND st = 'wait'", id).toArray()[0];
+      if (old) this.sql.exec('UPDATE pwreq SET phone = ?, memo = ?, ts = ? WHERE rid = ?', phone, memo, now, old.rid);
+      else this.sql.exec("INSERT INTO pwreq(rid, id, phone, memo, ts, st) VALUES (?, ?, ?, ?, ?, 'wait')", 'r' + now.toString(36) + randHex(3), id, phone, memo, now);
+      return J({ ok: true });
+    }
+    if (op === 'pw-reset') {
+      const id = String(body.id ?? '').trim().toLowerCase();
+      const pw = String(body.pw ?? ''), npw = String(body.npw ?? '');
+      if (!ID_RE.test(id)) return J({ error: '아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요' }, 400);
+      if (npw.length < PW_MIN || npw.length > PW_MAX) return J({ error: `새 비밀번호는 ${PW_MIN}~${PW_MAX}자예요` }, 400);
+      const row = this.sql.exec('SELECT * FROM users WHERE id = ?', id).toArray()[0];
+      if (!row) return J({ error: '아이디 또는 임시 비밀번호가 맞지 않아요' }, 401);
+      if (row.lock_until > now) return J({ error: `비밀번호를 여러 번 틀렸어요. ${Math.ceil((row.lock_until - now) / 60000)}분 뒤에 다시 해 주세요` }, 429);
+      if (!(row.tmp_exp > 0)) return J({ error: '임시 비밀번호를 받은 계정이 아니에요. 로그인 화면에서 로그인해 주세요' }, 400);
+      if (now > row.tmp_exp) return J({ error: `임시 비밀번호를 쓸 수 있는 기간(${TMP_PW_DAYS}일)이 지났어요. 운영자에게 다시 받아 주세요` }, 403);
+      if (!sameStr(await hashPw(pw, row.salt), row.hash)) {
+        const fails = (row.fails || 0) + 1;
+        this.sql.exec('UPDATE users SET fails = ?, lock_until = ? WHERE id = ?', fails >= 5 ? 0 : fails, fails >= 5 ? now + 5 * 60e3 : 0, id);
+        return J({ error: '아이디 또는 임시 비밀번호가 맞지 않아요' }, 401);
+      }
+      if (npw === pw) return J({ error: '임시 비밀번호와 다른 새 비밀번호를 정해 주세요' }, 400);
+      const salt = randHex(16), hash = await hashPw(npw, salt);
+      this.sql.exec('UPDATE users SET salt = ?, hash = ?, tmp_exp = 0, fails = 0, lock_until = 0 WHERE id = ?', salt, hash, id);
+      this.sql.exec('DELETE FROM sessions WHERE id = ?', id);
+      return J({ ok: true, id });
     }
     if (op === 'admin-gift' || op === 'admin-gifts') {
       const ipKey = ip.slice(0, 64);
@@ -917,6 +972,36 @@ export class Vault extends DurableObject {
       if (fails.length >= 10) return J({ error: '관리자 키를 너무 많이 틀렸어요. 1시간 뒤에 다시 해 주세요' }, 429);
       const okKey = this.env.ADMIN_KEY && typeof body.admin === 'string' && sameStr(body.admin, String(this.env.ADMIN_KEY));
       if (!okKey) { fails.push(now); this.adminFail.set(ipKey, fails); return J({ error: this.env.ADMIN_KEY ? '관리자 키가 맞지 않아요' : '서버에 ADMIN_KEY가 설정되어 있지 않아요' }, 403); }
+      if (op === 'admin-pwreqs') {
+        this.sql.exec("DELETE FROM pwreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
+        const rows = this.sql.exec('SELECT p.rid, p.id, p.phone, p.memo, p.ts, p.st, p.dts, u.data, u.created, u.seen, u.tmp_exp FROM pwreq p LEFT JOIN users u ON u.id = p.id ORDER BY p.ts DESC LIMIT 200').toArray();
+        const list = rows.map(r => {
+          const d = pj(r.data), sm = saveSum(d), o = d && d.name;
+          const nick = o && typeof o === 'object' ? (nameStr(o) || (typeof o.nk === 'string' ? cleanNickOp(o.nk) || '' : '')) : '';
+          let book = 0; if (d && d.book && typeof d.book === 'object') for (const [k, v] of Object.entries(d.book)) if (v && SPECIES.has(k)) book++;
+          return { rid: r.rid, id: r.id, phone: r.st === 'wait' && r.phone ? phoneFmt(r.phone) : '', sms: r.st === 'wait' ? r.phone || '' : '', memo: r.st === 'wait' ? r.memo || '' : '', ts: r.ts, st: r.st, dts: r.dts || 0,
+            nick, created: r.created || 0, seen: r.seen || 0, book, rod: sm ? Math.max(0, ...sm.gear.rods, sm.gear.rod) : 0, money: sm ? Math.floor(sm.money) : 0, tmp: (r.tmp_exp || 0) > now ? r.tmp_exp : 0 };
+        });
+        return J({ ok: true, list, bookTotal: SPECIES.size, wait: list.filter(x => x.st === 'wait').length });
+      }
+      if (op === 'admin-pwreq-done') {
+        const rid = String(body.rid ?? ''), st = body.st === 'dismiss' ? 'dismiss' : 'done';
+        const r = this.sql.exec("SELECT rid FROM pwreq WHERE rid = ? AND st = 'wait'", rid).toArray()[0];
+        if (!r) return J({ error: '이미 처리했거나 없는 요청이에요' }, 404);
+        this.sql.exec("UPDATE pwreq SET st = ?, dts = ?, phone = '', memo = '' WHERE rid = ?", st, now, rid);
+        return J({ ok: true });
+      }
+      if (op === 'admin-tmppw') {
+        const id = String(body.id ?? '').trim().toLowerCase();
+        if (!ID_RE.test(id)) return J({ error: '아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요' }, 400);
+        const row = this.sql.exec("SELECT id, json_extract(data, '$.name') AS nm, created, seen FROM users WHERE id = ?", id).toArray()[0];
+        if (!row) return J({ error: '없는 아이디예요' }, 404);
+        const tmp = tmpPw(), salt = randHex(16), hash = await hashPw(tmp, salt), exp = now + TMP_PW_DAYS * 864e5;
+        this.sql.exec('UPDATE users SET salt = ?, hash = ?, tmp_exp = ?, fails = 0, lock_until = 0 WHERE id = ?', salt, hash, exp, id);
+        this.sql.exec('DELETE FROM sessions WHERE id = ?', id);
+        const o = pj(row.nm); const nick = o && typeof o === 'object' ? (nameStr(o) || (typeof o.nk === 'string' ? cleanNickOp(o.nk) || '' : '')) : '';
+        return J({ ok: true, id, nick, created: row.created || 0, seen: row.seen || 0, tmp, exp });
+      }
       if (op === 'admin-users') {
         // 저장 기록의 name은 {nk(직접 정한 닉네임), a·b(랜덤 이름 번호)} 묶음이라, 게임 화면과 같은 규칙으로 실제 닉네임 글자로 바꿔요
         // 도감: 게임 도감 화면과 같은 기준(전체 생물 목록 중 기록이 있는 종류 수)
@@ -1086,7 +1171,7 @@ export default {
     if (url.pathname.startsWith('/api/acct/') || url.pathname.startsWith('/api/board/') || url.pathname.startsWith('/api/hof/')) {
       const isBoard = url.pathname.startsWith('/api/board/'), isHof = url.pathname.startsWith('/api/hof/');
       const op = isBoard ? 'board-' + url.pathname.slice('/api/board/'.length) : isHof ? 'hof-' + url.pathname.slice('/api/hof/'.length) : url.pathname.slice('/api/acct/'.length);
-      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'admin-users', 'opt'].includes(op)) return J({ error: 'not found' }, 404);
+      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'admin-users', 'admin-tmppw', 'admin-pwreqs', 'admin-pwreq-done', 'pw-req', 'pw-reset', 'opt'].includes(op)) return J({ error: 'not found' }, 404);
       if (op !== 'board-list' && op !== 'hof-list' && request.method !== 'POST') return J({ error: 'POST only' }, 405);
       if (!env.VAULT) return J({ error: '서버 설정 파일(wrangler.jsonc)에 계정 저장소(VAULT)가 없어요. 새 wrangler.jsonc를 올려 주세요' }, 500);
       try {

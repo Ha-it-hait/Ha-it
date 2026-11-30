@@ -23,10 +23,14 @@
  .ulist td.no{color:#56637a;text-align:right}.ulist td.bk{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.ulist td a{color:#2f6bd8;cursor:pointer;font-weight:700;text-decoration:underline}.ulist .est{color:#9aa4b5;font-size:11.5px}
  pre{white-space:pre-wrap;word-break:break-all;background:#0f1726;color:#cfe3ff;border-radius:10px;padding:10px;font-size:12px;max-height:320px;overflow:auto}
 </style>
+<style>.atabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:2px solid #dfe5ef}.atabs button{background:none;color:#56637a;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:0;padding:10px 14px;font-weight:800;font-size:15px;box-shadow:none;cursor:pointer}.atabs button.on{color:#1d2a44;border-bottom-color:#2f6bd8}
+.tbadge{display:inline-block;min-width:18px;padding:1px 6px;margin-left:6px;border-radius:999px;background:#e0444f;color:#fff;font-size:12px;line-height:18px;text-align:center}.warnbox{background:#fff6e5;border:1px solid #f3d39a;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#6b4a12;line-height:1.6;margin:8px 0 0}.prt td{vertical-align:top;white-space:normal}.prt .act button,.prt .act a{margin:2px 4px 2px 0}.prt .real{font-size:12px;color:#34405a;line-height:1.6}.prt .memo{background:#f6f9ff;border-radius:8px;padding:4px 7px;font-size:12.5px}.prt a.smsb{display:inline-block;background:#2f8a5b;color:#fff;border-radius:10px;padding:7px 12px;font-weight:800;text-decoration:none;font-size:13px}.pwbox{background:#f6f9ff;border:1px solid #d7e2f5;border-radius:12px;padding:12px 14px}.pwbox .pw{font:800 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;color:#1d2a44;background:#fff;border:2px dashed #2f6bd8;border-radius:10px;padding:8px 14px;display:inline-block;margin:6px 8px 6px 0;user-select:all}.pwbox .msgtxt{white-space:pre-wrap;background:#fff;border:1px solid #d7e2f5;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}</style>
 </head>
 <body>
 <div id="gate"><form class="gcard" id="gateF" autocomplete="off"><div class="gem">🔐</div><b class="gt">아몰랑아일랜드 관리자 키를 입력하세요</b><input id="gk" type="password" autocomplete="off" placeholder="관리자 키" autofocus><button id="gGo" type="submit">확인</button><div id="gErr"></div></form></div>
 <main id="main" hidden>
+ <nav class="atabs"><button type="button" data-t="tabA" class="on">🛠️ 회원·기록 관리</button><button type="button" data-t="tabP">🔑 비밀번호 찾기<span class="tbadge" id="prBadge" hidden></span></button></nav>
+ <div id="tabA">
  <h1>🛟 계정 기록 복구 (관리자 전용)</h1>
  <p class="note">저장본 목록의 <b>장비</b> 칸에서 시점별로 가진 낚싯대(★)·가방·찌·릴·수조·무료 복권을 볼 수 있어요(굵은 숫자 = 그때 끼운 것). [보기]를 누르면 이름까지 자세히 나와요. 서버는 계정마다 예전 저장본을 최근 40개까지 남겨 둬요(약 20분 간격, 물고기가 크게 줄면 바로). 유저가 “물고기가 사라졌다”고 하면 아이디를 넣고, 사라지기 전 저장본을 골라 <b>합쳐 넣기</b>를 누르세요. “내가 잡지 않은 물고기가 생겼다”면 <b>현재 기록 › 보기</b>에서 그 물고기를 골라 지우거나, 생기기 전 저장본에서 <b>이 상태로 되돌리기</b>를 누르세요. 그 저장본에 있던 물고기·도감·장비가 <b>지금 기록에 다시 더해져요</b> (지금 있는 물고기는 그대로, 몰랑은 둘 중 큰 값). 합치기 직전 상태도 따로 저장본으로 남아요.</p>
  <div class="card" id="uCard">
@@ -78,6 +82,27 @@
  </div>
  <div class="card" id="res" hidden></div>
  <div class="card" id="view" hidden></div>
+ </div>
+ <div id="tabP" hidden>
+  <h1>🔑 비밀번호 찾기 (임시 비밀번호 발급)</h1>
+  <div class="card" id="prCard">
+   <b style="font-size:16px">📨 임시 비밀번호 요청</b> <span class="note" id="prSum"></span> <button type="button" class="ghost" id="prRf" style="padding:5px 12px;margin-left:6px">새로고침</button>
+   <p class="note" style="margin-top:4px">회원이 게임 로그인 화면의 <b>[비밀번호를 잊었어요]</b>에서 보낸 요청이에요. <b>[임시 비밀번호 만들기]</b> → 문자로 보내기 → <b>[✅ 문자 보냈어요]</b>를 누르면 끝나요. 완료하거나 삭제하면 <b>휴대폰 번호는 바로 지워지고</b>, 처리하지 않은 요청은 14일 뒤 자동으로 지워져요.</p>
+   <p class="warnbox">⚠️ 계정에는 휴대폰 번호가 등록돼 있지 않아서, 요청한 사람이 진짜 주인인지 서버가 알 수 없어요. 다른 사람이 남의 아이디로 요청할 수도 있으니, 회원이 적은 <b>본인 확인 메모</b>와 오른쪽의 <b>실제 계정 정보</b>(닉네임·가입일·마지막 접속·도감·낚싯대·몰랑)를 비교해 맞을 때만 보내 주세요. 애매하면 문자로 추가 질문을 해도 좋아요.</p>
+   <div id="prOut" style="margin-top:8px"></div>
+  </div>
+  <div class="card"><b style="font-size:16px">✍️ 아이디로 직접 만들기</b>
+   <p class="note" style="margin-top:0">회원 비밀번호는 서버에 <b>되돌릴 수 없게 암호화</b>되어 저장돼서 관리자도 원래 비밀번호를 볼 수 없어요. 대신 아이디를 넣으면 <b>임시 비밀번호</b>를 새로 만들어 드려요.</p>
+   <ul class="note" style="margin:6px 0 10px;padding-left:18px;line-height:1.7">
+    <li>임시 비밀번호를 만들면 <b>그 회원의 예전 비밀번호는 바로 쓸 수 없게 되고</b>, 로그인돼 있던 기기도 모두 로그아웃돼요 (게임 기록은 그대로예요).</li>
+    <li>임시 비밀번호는 <b>3일 동안</b>만 쓸 수 있어요. 지나면 여기서 다시 만들어 주세요.</li>
+    <li>회원이 게임 로그인 화면에서 아이디 + 임시 비밀번호로 로그인하면 <b>새 비밀번호 정하기</b> 화면이 나오고, 바꾼 뒤 새 비밀번호로 다시 로그인해요.</li>
+    <li>임시 비밀번호는 이 화면에서 <b>한 번만</b> 보여요. 회원에게 전달할 때는 본인이 맞는지 꼭 확인해 주세요.</li>
+   </ul>
+   <form class="row" id="pwF" autocomplete="off"><div><label>회원 아이디</label><input id="pwId" autocomplete="off" placeholder="게임 로그인 아이디"></div><div style="flex:0"><button id="pwGo" type="submit" style="background:#c2384d">임시 비밀번호 만들기</button></div></form>
+   <div id="pwOut" style="margin-top:10px"></div>
+  </div>
+ </div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -159,7 +184,7 @@ function nickTxt(v){if(typeof v!=='string')return '';const t=v.trim();if(t[0]!==
 function uSet(j){UOLD=!(j&&typeof j.bookTotal==='number');UBT=(j&&j.bookTotal)||0;ULIST=((j&&j.list)||[]).map(x=>({...x,nick:nickTxt(x.nick)}));uShow();}
 async function gate(e){e&&e.preventDefault();const key=$('gk').value;if(!key){$('gErr').textContent='관리자 키를 입력해 주세요';return;}$('gGo').disabled=true;$('gErr').textContent='';
  try{const r=await fetch('/api/acct/admin-users',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({admin:key})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||('오류 '+r.status));
-  $('k').value=key;$('gk').value='';$('gate').remove();$('main').hidden=false;uSet(j);}catch(err){$('gErr').textContent=err.message;$('gGo').disabled=false;$('gk').select();}}
+  $('k').value=key;$('gk').value='';$('gate').remove();$('main').hidden=false;uSet(j);try{prLoad(true);}catch(er){}}catch(err){$('gErr').textContent=err.message;$('gGo').disabled=false;$('gk').select();}}
 $('gateF').onsubmit=gate;
 function uShow(){const q=$('uQ').value.trim().toLowerCase(),srt=$('uSort').value;let L=ULIST.slice();if(q)L=L.filter(x=>x.id.toLowerCase().includes(q)||(x.nick||'').toLowerCase().includes(q));
  if(srt==='new')L.reverse();else if(srt==='seen')L.sort((a,b)=>(b.seen||0)-(a.seen||0));else if(srt==='book')L.sort((a,b)=>(b.book||0)-(a.book||0)||a.no-b.no);
@@ -188,6 +213,50 @@ function opShow(list){const o=$('opOut');if(!list.length){o.innerHTML='<p class=
  o.querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{if(!confirm(b.dataset.op+' 계정의 운영자 등록을 해제할까요?'))return;try{const j=await call('admin-opdel',{opid:b.dataset.op});opShow(j.list);}catch(e){alert(e.message);}});}
 $('opAdd').onclick=async()=>{const id=$('opId').value.trim().toLowerCase();if(!id){alert('아이디를 적어 주세요');return;}try{const j=await call('admin-opadd',{opid:id});opShow(j.list);$('opId').value='';}catch(e){$('opOut').innerHTML=`<p class="err">${hEsc(e.message)}</p>`;}};
 $('opLs').onclick=async()=>{try{const j=await call('admin-opls',{});opShow(j.list);}catch(e){$('opOut').innerHTML=`<p class="err">${hEsc(e.message)}</p>`;}};$('hNoOwn').onchange=()=>{if($('hOut').querySelector('table'))hLoad();};
+
+/* ---------- 🔑 비밀번호 찾기 탭 ---------- */
+document.querySelectorAll('.atabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.atabs button').forEach(x=>x.classList.toggle('on',x===b));for(const t of['tabA','tabP'])$(t).hidden=t!==b.dataset.t;if(b.dataset.t==='tabP')setTimeout(()=>$('pwId').focus(),0);});
+$('pwF').onsubmit=async e=>{e.preventDefault();const id=$('pwId').value.trim().toLowerCase(),out=$('pwOut');out.innerHTML='';
+ if(!/^[a-z0-9가-힣_]{3,12}$/.test(id)){out.innerHTML='<p class="err">아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요</p>';return;}
+ if(!confirm(`'${id}' 회원의 임시 비밀번호를 만들까요?\n\n지금 쓰던 비밀번호는 바로 쓸 수 없게 되고, 로그인돼 있던 기기는 모두 로그아웃돼요.`))return;
+ $('pwGo').disabled=true;
+ try{const j=await call('admin-tmppw',{id});const ex=new Date(j.exp).toLocaleString('ko-KR');
+  const msg=`[아몰랑아일랜드] ${j.id} 님의 임시 비밀번호는 ${j.tmp} 이에요.\n게임 로그인 화면에서 아이디와 임시 비밀번호로 로그인하면 새 비밀번호를 정할 수 있어요.\n임시 비밀번호는 ${ex}까지 쓸 수 있어요.`;
+  out.innerHTML=`<div class="pwbox"><div>✅ <b>${hEsc(j.id)}</b>${j.nick?` (${hEsc(j.nick)})`:''} 회원의 임시 비밀번호를 만들었어요 <span class="note">· 가입 ${j.created?new Date(j.created).toLocaleDateString('ko-KR'):'-'} · 마지막 접속 ${j.seen?new Date(j.seen).toLocaleString('ko-KR'):'-'}</span></div>
+   <div><span class="pw">${hEsc(j.tmp)}</span><button type="button" id="pwCp1" class="ghost">비밀번호 복사</button> <button type="button" id="pwCp2" class="ghost">안내 문구 복사</button></div>
+   <div class="note">⏰ ${hEsc(ex)}까지 쓸 수 있어요 · 이 창을 벗어나면 다시 볼 수 없어요</div>
+   <div class="msgtxt">${hEsc(msg)}</div></div>`;
+  const cp=(t,b)=>{const done=()=>{const o=b.textContent;b.textContent='복사했어요 ✓';setTimeout(()=>b.textContent=o,1500);};try{navigator.clipboard.writeText(t).then(done,()=>{prompt('복사해 주세요',t);});}catch(er){prompt('복사해 주세요',t);}};
+  $('pwCp1').onclick=()=>cp(j.tmp,$('pwCp1'));$('pwCp2').onclick=()=>cp(msg,$('pwCp2'));
+ }catch(er){out.innerHTML=`<p class="err">${hEsc(er.message)}${/not found|404/.test(er.message)?' — 서버 파일(src/index.js)을 새 버전으로 올려 주세요':''}</p>`;}
+ finally{$('pwGo').disabled=false;}};
+
+/* ---------- 📨 임시 비밀번호 요청 목록 ---------- */
+let PRL=[],PRBT=0;const prTmp={};
+const prAgo=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?'방금':m<60?`${m}분 전`:m<1440?`${Math.floor(m/60)}시간 전`:`${Math.floor(m/1440)}일 전`;};
+const prD=t=>t?new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
+function prMsg(id,tmp,exp){return `[아몰랑아일랜드] ${id} 님의 임시 비밀번호는 ${tmp} 이에요.\n게임 로그인 화면에서 아이디와 임시 비밀번호로 로그인하면 새 비밀번호를 정할 수 있어요.\n임시 비밀번호는 ${new Date(exp).toLocaleString('ko-KR')}까지 쓸 수 있어요.`;}
+async function prLoad(quiet){try{const j=await call('admin-pwreqs',{});PRL=j.list||[];PRBT=j.bookTotal||0;prShow();}catch(e){if(!quiet)$('prOut').innerHTML=`<p class="err">${hEsc(e.message)}${/not found|404/.test(e.message)?' — 서버 파일(src/index.js)을 새 버전으로 올려 주세요':''}</p>`;else $('prOut').innerHTML=`<p class="err">${hEsc(e.message)}</p>`;}}
+function prShow(){const W=PRL.filter(x=>x.st==='wait'),D=PRL.filter(x=>x.st!=='wait');const bd=$('prBadge');bd.hidden=!W.length;bd.textContent=W.length;$('prSum').textContent=`· 기다리는 요청 ${W.length}건`;
+ let h=W.length?'<table class="prt"><tr><th>요청</th><th>아이디 · 휴대폰</th><th>본인 확인 메모 (회원이 적은 것)</th><th>실제 계정 정보</th><th>처리</th></tr>'+W.map(x=>{const t=prTmp[x.rid];
+  return `<tr data-r="${hEsc(x.rid)}"><td>${prAgo(x.ts)}<br><span class="note">${prD(x.ts)}</span></td>
+  <td><b>${hEsc(x.id)}</b><br><span style="white-space:nowrap">📱 <b>${hEsc(x.phone)}</b></span></td>
+  <td>${x.memo?`<div class="memo">${hEsc(x.memo)}</div>`:'<span class="note">(적지 않음)</span>'}</td>
+  <td class="real">닉네임 <b>${x.nick?hEsc(x.nick):'-'}</b><br>가입 ${prD(x.created)}<br>마지막 접속 ${prD(x.seen)}<br>도감 ${x.book} / ${PRBT} · 낚싯대 ★${x.rod||1} · ${Number(x.money).toLocaleString('ko-KR')}몰랑${x.tmp?`<br><span style="color:#c2384d">🔑 임시 비밀번호 발급됨 (${prD(x.tmp)}까지)</span>`:''}</td>
+  <td class="act">${t?`<div class="pwbox" style="padding:8px 10px"><span class="pw" style="font-size:20px">${hEsc(t.tmp)}</span><br>
+   <a class="smsb" href="sms:${hEsc(x.sms)}?&body=${encodeURIComponent(prMsg(x.id,t.tmp,t.exp))}">📱 문자 앱으로 보내기</a><button type="button" class="ghost" data-a="cp">안내 문구 복사</button><br>
+   <button type="button" data-a="done" style="background:#2f8a5b">✅ 문자 보냈어요 (완료)</button></div>`
+   :`<button type="button" data-a="tmp" style="background:#c2384d">임시 비밀번호 만들기</button><br>`}<button type="button" class="warn" data-a="del" style="padding:5px 10px">요청 삭제</button></td></tr>`;}).join('')+'</table>':'<p class="note">기다리는 요청이 없어요.</p>';
+ if(D.length)h+=`<details style="margin-top:10px"><summary class="note" style="cursor:pointer">처리한 요청 ${D.length}건 (최근 30일 · 휴대폰 번호는 지워졌어요)</summary><table><tr><th>요청한 때</th><th>아이디</th><th>결과</th><th>처리한 때</th></tr>${D.map(x=>`<tr><td>${prD(x.ts)}</td><td>${hEsc(x.id)}</td><td>${x.st==='done'?'✅ 문자 보냄':'🗑️ 삭제'}</td><td>${prD(x.dts)}</td></tr>`).join('')}</table></details>`;
+ $('prOut').innerHTML=h;}
+$('prRf').onclick=()=>prLoad();
+$('prOut').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const tr=b.closest('tr');const rid=tr&&tr.dataset.r;const x=PRL.find(q=>q.rid===rid);if(!x)return;const a=b.dataset.a;
+ try{if(a==='tmp'){if(!confirm(`'${x.id}' 회원의 임시 비밀번호를 만들까요?\n\n본인 확인 메모와 실제 계정 정보가 맞는지 확인했나요?\n지금 쓰던 비밀번호는 바로 쓸 수 없게 되고, 로그인돼 있던 기기는 모두 로그아웃돼요.`))return;b.disabled=true;const j=await call('admin-tmppw',{id:x.id});prTmp[rid]={tmp:j.tmp,exp:j.exp};x.tmp=j.exp;prShow();}
+  else if(a==='cp'){const t=prTmp[rid];const m=prMsg(x.id,t.tmp,t.exp);try{await navigator.clipboard.writeText(m);const o=b.textContent;b.textContent='복사했어요 ✓';setTimeout(()=>b.textContent=o,1500);}catch(er){prompt('복사해 주세요',m);}}
+  else if(a==='done'){if(!confirm(`'${x.id}' 회원에게 문자를 보냈나요?\n완료하면 휴대폰 번호는 지워져요.`))return;await call('admin-pwreq-done',{rid,st:'done'});delete prTmp[rid];prLoad();}
+  else if(a==='del'){if(!confirm(`'${x.id}' 회원의 요청을 삭제할까요? (휴대폰 번호도 지워져요)${prTmp[rid]?'\n\n⚠️ 이미 만든 임시 비밀번호는 그대로 남아 있어요.':''}`))return;await call('admin-pwreq-done',{rid,st:'dismiss'});delete prTmp[rid];prLoad();}
+ }catch(er){alert(er.message);b.disabled=false;}};
+document.querySelector('.atabs button[data-t="tabP"]').addEventListener('click',()=>prLoad(true));
 </script>
 </body>
 </html>
