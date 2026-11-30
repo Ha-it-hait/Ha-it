@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-11-30zj">
+<meta name="amollang-build" content="2026-11-30zk">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -620,7 +620,7 @@ button,input,textarea,select{font-family:inherit}
 #hudR:empty,#hudE:empty,#hudM:empty{display:none}
 .hud .s2.moon{color:#fff1a8}.s2.moon.rwt{color:#ffd0f0}
 body.hudc .hud .s2{font-size:11.5px;margin-top:2px;max-width:calc(100vw - 2*max(14px,env(safe-area-inset-left)));white-space:normal;line-height:1.3}
-.hud .s2.rb{color:#ffd6f2}.hud .s2.lg7 b{font-weight:900;background:linear-gradient(90deg,#ff6b6b,#ffb84d,#ffe55c,#5fe08a,#4db8ff,#9b7bff,#e07bff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+.hud .s2.rb{color:#ffd6f2}.hud .s2.lg7 .lgp{color:#fff;font-weight:900}.hud .s2.lg7 b{font-weight:900;background:linear-gradient(90deg,#ff6b6b,#ffb84d,#ffe55c,#5fe08a,#4db8ff,#9b7bff,#e07bff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
 @media (max-width:519px){.hud .s2{font-size:11.5px;margin-top:2px;max-width:calc(100vw - 2*max(14px,env(safe-area-inset-left)));white-space:normal;line-height:1.3}}
 html body .emotes{display:none!important}
 html body .hint{bottom:calc(var(--vvb,0px) + max(14px,env(safe-area-inset-bottom)))}
@@ -6556,7 +6556,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-11-30zj';
+const BUILD='2026-11-30zk';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -8425,7 +8425,7 @@ function hudBannerFit(){const hd=document.querySelector('.hud');if(!hd)return;co
 function hudDay(){const ph=PHASES[phaseOf(hourNow())];const cl=cycleLeft();return `${ph.em} ${ph.ko}${timeMode==='real'?' '+cl.txt:''}`;}
 function hudRain(){if(!rainbowOn())return'';const rs=rbResumeMs();return(legendOn()?'🎉 축하 무지개':'🌈 무지개')+` · ★7 확률 4배 · ${mmss(rainbowLeftMs())}`+(rs>0?` → 🌈 ${mmss(rs)} 이어서`:'');}
 function hud7Mult(){const F=floatOn();return legMult()*(F?F.leg:1)*bait7();}
-function setHudL(){const el=$('hudL');if(!el)return;const v=`<b>★7 ${legGauge()}%</b>`;if(el._v!==v){el._v=v;el.innerHTML=v;}}
+function setHudL(){const el=$('hudL');if(!el)return;const v=`<b>★7</b> <span class="lgp">${legGauge()}%</span>`;if(el._v!==v){el._v=v;el.innerHTML=v;}}
 function setHudM(){setHudL();const hm=$('hudM');if(!hm)return;const v=hudMoon();if(hm.textContent!==v)hm.textContent=v;hm.classList.toggle('rwt',v.startsWith('🎡'));}
 /* 왼쪽 위 보름달 줄 */
 function hudMoon(){if(timeMode!=='real')return'';const dy=cycleLeft().isDay;if(!fullMoonNight())return dy?'🎡 오늘 밤 룰렛 타임':'🎡 룰렛 타임';return dy?'🌕 오늘 밤 보름달 (밤에 ✨희귀종 2배)':'🌕 보름달 밤 · ✨희귀종 2배';}
