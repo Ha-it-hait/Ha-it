@@ -587,6 +587,10 @@ const randHex = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 // 임시 비밀번호: 헷갈리는 글자(0·o·1·l·i)를 뺀 소문자+숫자 8자리 · 3일 동안만 쓸 수 있어요
 const PWREQ_KEEP_DAYS = 14, PWREQ_LOG_DAYS = 30;
 const PHONE_RE = /^01[016789]\d{7,8}$/;
+// 📧 아이디·비밀번호 찾기는 휴대폰 번호 대신 이메일 주소로 받아요
+const EMAIL_RE = /^[^\s@<>"'(),;:]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$/;
+const cleanEmail = v => String(v ?? '').trim().toLowerCase().slice(0, 120);
+const emailMask = e => { const at = e.indexOf('@'); if (at < 1) return '***'; const u = e.slice(0, at); return (u.length <= 2 ? u[0] + '*' : u[0] + '*'.repeat(Math.min(6, u.length - 2)) + u[u.length - 1]) + e.slice(at); };
 const phoneMask = p => p.length === 11 ? `${p.slice(0, 3)}-****-${p.slice(7)}` : `${p.slice(0, 3)}-***-${p.slice(6)}`;
 const phoneFmt = p => p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}`;
 const TMP_PW_CH = 'abcdefghjkmnpqrstuvwxyz23456789', TMP_PW_DAYS = 3;
@@ -616,10 +620,11 @@ export class Vault extends DurableObject {
     if (!cols.has('tmp_exp')) this.sql.exec('ALTER TABLE users ADD COLUMN tmp_exp INTEGER DEFAULT 0');
     this.sql.exec('CREATE TABLE IF NOT EXISTS baks(id TEXT, ts INTEGER, why TEXT, data TEXT, PRIMARY KEY(id, ts))');
     this.sql.exec('CREATE TABLE IF NOT EXISTS ops(id TEXT PRIMARY KEY, ts INTEGER)');
-    // 🔑 임시 비밀번호 요청: 휴대폰 번호는 문자를 보내고 '완료'하면 바로 지우고, 처리 안 한 요청은 14일 뒤 자동으로 지워요
-    // 🪪 아이디 찾기 요청: 캐릭터 이름 + 휴대폰 번호 (보관 규칙은 비밀번호 요청과 같아요)
+    // 🔑 임시 비밀번호 요청: 이메일 주소는 메일을 보내고 '완료'하면 바로 지우고, 처리 안 한 요청은 14일 뒤 자동으로 지워요
+    // 🪪 아이디 찾기 요청: 캐릭터 이름 + 이메일 주소 (보관 규칙은 비밀번호 요청과 같아요) · phone 칸은 예전 요청용으로만 남겨 둬요
     this.sql.exec("CREATE TABLE IF NOT EXISTS idreq(rid TEXT PRIMARY KEY, nick TEXT, phone TEXT, ts INTEGER, st TEXT DEFAULT 'wait', dts INTEGER DEFAULT 0)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS pwreq(rid TEXT PRIMARY KEY, id TEXT, phone TEXT, memo TEXT, ts INTEGER, st TEXT DEFAULT 'wait', dts INTEGER DEFAULT 0)");
+    for (const t of ['idreq', 'pwreq']) { const cs = new Set(this.sql.exec(`PRAGMA table_info(${t})`).toArray().map(c => c.name)); if (!cs.has('email')) this.sql.exec(`ALTER TABLE ${t} ADD COLUMN email TEXT DEFAULT ''`); }
     this.sql.exec('CREATE TABLE IF NOT EXISTS gifts(gid TEXT PRIMARY KEY, ts INTEGER, target TEXT, n INTEGER, items TEXT, msg TEXT)');
     this.adminFail = new Map();
     this.regByIp = new Map();
@@ -704,7 +709,7 @@ export class Vault extends DurableObject {
   topCached(now) { if (!this._topC || now - this._topC.at > HOF_CACHE_MS) this._topC = { at: now, v: this.colTop() }; return this._topC.v; }
   hofCached(now) { if (!this._hofC || now - this._hofC.at > HOF_CACHE_MS) this._hofC = { at: now, v: this.sql.exec('SELECT id, s, n, ts FROM hof').toArray() }; return this._hofC.v; }
   // 📧 아이디·비밀번호 찾기 요청이 오면 운영자에게 메일로 알려요 (Resend · 비밀값 RESEND_API_KEY + NOTIFY_EMAIL이 있을 때만)
-  //   휴대폰 번호는 메일에 가운데를 가려서 넣어요(전체 번호는 관리자 페이지에서만) · 하루 40통까지
+  //   회원 이메일 주소는 알림 메일에 일부를 가려서 넣어요(전체 주소는 관리자 페이지에서만) · 하루 40통까지
   async notifyAdmin(subject, lines, origin, test) {
     const key = this.env.RESEND_API_KEY, to = String(this.env.NOTIFY_EMAIL || '').trim();
     if (!key || !to) return { ok: false, why: 'RESEND_API_KEY 또는 NOTIFY_EMAIL 비밀값이 아직 없어요' };
@@ -925,27 +930,27 @@ export class Vault extends DurableObject {
     }
     if (op === 'id-req') {
       const nick = String(body.nick ?? '').replace(/[\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
-      const phone = String(body.phone ?? '').replace(/[^0-9]/g, '');
+      const email = cleanEmail(body.email);
       if (Array.from(nick).length < 2) return J({ error: '캐릭터 이름을 2자 이상 적어 주세요' }, 400);
-      if (!PHONE_RE.test(phone)) return J({ error: '휴대폰 번호를 확인해 주세요 (예: 010-1234-5678)' }, 400);
+      if (!EMAIL_RE.test(email)) return J({ error: '이메일 주소를 확인해 주세요 (예: amollang@naver.com)' }, 400);
       if (body.agree !== true) return J({ error: '개인정보 수집·이용에 동의해야 요청할 수 있어요' }, 400);
       const ipKey = ip.slice(0, 64), list = (this.idReqByIp.get(ipKey) || []).filter(x => now - x < 3600e3);
       if (list.length >= 3) return J({ error: '요청을 너무 많이 보냈어요. 1시간 뒤에 다시 해 주세요' }, 429);
       list.push(now); this.idReqByIp.set(ipKey, list);
       this.sql.exec("DELETE FROM idreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
-      const old = this.sql.exec("SELECT rid FROM idreq WHERE phone = ? AND st = 'wait'", phone).toArray()[0];
+      const old = this.sql.exec("SELECT rid FROM idreq WHERE email = ? AND st = 'wait'", email).toArray()[0];
       if (old) this.sql.exec('UPDATE idreq SET nick = ?, ts = ? WHERE rid = ?', nick, now, old.rid);
-      else this.sql.exec("INSERT INTO idreq(rid, nick, phone, ts, st) VALUES (?, ?, ?, ?, 'wait')", 'i' + now.toString(36) + randHex(3), nick, phone, now);
+      else this.sql.exec("INSERT INTO idreq(rid, nick, phone, email, ts, st) VALUES (?, ?, '', ?, ?, 'wait')", 'i' + now.toString(36) + randHex(3), nick, email, now);
       { const w = this.sql.exec("SELECT COUNT(*) AS n FROM idreq WHERE st = 'wait'").toArray()[0].n, kst = new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
-        this.mailLater(this.notifyAdmin(`[아몰랑아일랜드] 🪪 아이디 찾기 요청 · 캐릭터 '${nick}'`, ['🪪 아이디 찾기 요청이 왔어요.', `· 캐릭터 이름: ${nick}`, `· 휴대폰: ${phoneMask(phone)} (전체 번호는 관리자 페이지에서 확인)`, `· 요청 시각: ${kst}`, `· 기다리는 아이디 찾기 요청: ${w}건`], origin)); }
+        this.mailLater(this.notifyAdmin(`[아몰랑아일랜드] 🪪 아이디 찾기 요청 · 캐릭터 '${nick}'`, ['🪪 아이디 찾기 요청이 왔어요.', `· 캐릭터 이름: ${nick}`, `· 이메일: ${emailMask(email)} (전체 주소는 관리자 페이지에서 확인)`, `· 요청 시각: ${kst}`, `· 기다리는 아이디 찾기 요청: ${w}건`], origin)); }
       return J({ ok: true });
     }
     if (op === 'pw-req') {
       const id = String(body.id ?? '').trim().toLowerCase();
-      const phone = String(body.phone ?? '').replace(/[^0-9]/g, '');
+      const email = cleanEmail(body.email);
       const memo = String(body.memo ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 100);
       if (!ID_RE.test(id)) return J({ error: '아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요' }, 400);
-      if (!PHONE_RE.test(phone)) return J({ error: '휴대폰 번호를 확인해 주세요 (예: 010-1234-5678)' }, 400);
+      if (!EMAIL_RE.test(email)) return J({ error: '이메일 주소를 확인해 주세요 (예: amollang@naver.com)' }, 400);
       if (body.agree !== true) return J({ error: '개인정보 수집·이용에 동의해야 요청할 수 있어요' }, 400);
       const ipKey = ip.slice(0, 64), list = (this.pwReqByIp.get(ipKey) || []).filter(x => now - x < 3600e3);
       if (list.length >= 3) return J({ error: '요청을 너무 많이 보냈어요. 1시간 뒤에 다시 해 주세요' }, 429);
@@ -954,10 +959,10 @@ export class Vault extends DurableObject {
       if (!row) return J({ error: '없는 아이디예요. 아이디를 다시 확인해 주세요' }, 404);
       list.push(now); this.pwReqByIp.set(ipKey, list);
       const old = this.sql.exec("SELECT rid FROM pwreq WHERE id = ? AND st = 'wait'", id).toArray()[0];
-      if (old) this.sql.exec('UPDATE pwreq SET phone = ?, memo = ?, ts = ? WHERE rid = ?', phone, memo, now, old.rid);
-      else this.sql.exec("INSERT INTO pwreq(rid, id, phone, memo, ts, st) VALUES (?, ?, ?, ?, ?, 'wait')", 'r' + now.toString(36) + randHex(3), id, phone, memo, now);
+      if (old) this.sql.exec("UPDATE pwreq SET email = ?, phone = '', memo = ?, ts = ? WHERE rid = ?", email, memo, now, old.rid);
+      else this.sql.exec("INSERT INTO pwreq(rid, id, phone, email, memo, ts, st) VALUES (?, ?, '', ?, ?, ?, 'wait')", 'r' + now.toString(36) + randHex(3), id, email, memo, now);
       { const w = this.sql.exec("SELECT COUNT(*) AS n FROM pwreq WHERE st = 'wait'").toArray()[0].n, kst = new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
-        this.mailLater(this.notifyAdmin(`[아몰랑아일랜드] 🔑 비밀번호 찾기 요청 · ${id}`, ['🔑 비밀번호 찾기(임시 비밀번호) 요청이 왔어요.', `· 아이디: ${id}`, `· 휴대폰: ${phoneMask(phone)} (전체 번호는 관리자 페이지에서 확인)`, `· 본인 확인 메모: ${memo ? '있음' : '없음'}`, `· 요청 시각: ${kst}`, `· 기다리는 비밀번호 찾기 요청: ${w}건`], origin)); }
+        this.mailLater(this.notifyAdmin(`[아몰랑아일랜드] 🔑 비밀번호 찾기 요청 · ${id}`, ['🔑 비밀번호 찾기(임시 비밀번호) 요청이 왔어요.', `· 아이디: ${id}`, `· 이메일: ${emailMask(email)} (전체 주소는 관리자 페이지에서 확인)`, `· 본인 확인 메모: ${memo ? '있음' : '없음'}`, `· 요청 시각: ${kst}`, `· 기다리는 비밀번호 찾기 요청: ${w}건`], origin)); }
       return J({ ok: true });
     }
     if (op === 'pw-reset') {
@@ -1026,7 +1031,7 @@ export class Vault extends DurableObject {
       }
       if (op === 'admin-idreqs') {
         this.sql.exec("DELETE FROM idreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
-        const reqs = this.sql.exec('SELECT rid, nick, phone, ts, st, dts FROM idreq ORDER BY ts DESC LIMIT 200').toArray();
+        const reqs = this.sql.exec('SELECT rid, nick, phone, email, ts, st, dts FROM idreq ORDER BY ts DESC LIMIT 200').toArray();
         const waits = reqs.filter(r => r.st === 'wait');
         // 기다리는 요청이 있을 때만 회원들의 지금 캐릭터 이름을 훑어 후보를 찾아요 (띄어쓰기·대소문자 무시)
         const norm = t => String(t || '').replace(/\s+/g, '').toLowerCase();
@@ -1037,7 +1042,7 @@ export class Vault extends DurableObject {
           const rs = (pj(r.rods) || []).map(x => x | 0); return { id: r.id, nick, n: norm(nick), book, money: Math.floor(+r.mo || 0), rod: Math.max(1, r.rod | 0, ...rs), created: r.created || 0, seen: r.seen || 0 };
         }).filter(u => u.n);
         const list = reqs.map(r => {
-          const o = { rid: r.rid, nick: r.nick, ts: r.ts, st: r.st, dts: r.dts || 0, phone: r.st === 'wait' && r.phone ? phoneFmt(r.phone) : '', sms: r.st === 'wait' ? r.phone || '' : '' };
+          const o = { rid: r.rid, nick: r.nick, ts: r.ts, st: r.st, dts: r.dts || 0, email: r.st === 'wait' ? r.email || '' : '', phone: r.st === 'wait' && r.phone ? phoneFmt(r.phone) : '', sms: r.st === 'wait' ? r.phone || '' : '' };
           if (r.st === 'wait') { const q = norm(r.nick); o.exact = users.filter(u => u.n === q).map(({ n, ...u }) => u); o.near = q.length >= 2 ? users.filter(u => u.n !== q && (u.n.includes(q) || q.includes(u.n))).slice(0, 8).map(({ n, ...u }) => u) : []; }
           return o;
         });
@@ -1047,17 +1052,17 @@ export class Vault extends DurableObject {
         const rid = String(body.rid ?? ''), st = body.st === 'dismiss' ? 'dismiss' : 'done';
         const r = this.sql.exec("SELECT rid FROM idreq WHERE rid = ? AND st = 'wait'", rid).toArray()[0];
         if (!r) return J({ error: '이미 처리했거나 없는 요청이에요' }, 404);
-        this.sql.exec("UPDATE idreq SET st = ?, dts = ?, phone = '' WHERE rid = ?", st, now, rid);
+        this.sql.exec("UPDATE idreq SET st = ?, dts = ?, phone = '', email = '' WHERE rid = ?", st, now, rid);
         return J({ ok: true });
       }
       if (op === 'admin-pwreqs') {
         this.sql.exec("DELETE FROM pwreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
-        const rows = this.sql.exec('SELECT p.rid, p.id, p.phone, p.memo, p.ts, p.st, p.dts, u.data, u.created, u.seen, u.tmp_exp FROM pwreq p LEFT JOIN users u ON u.id = p.id ORDER BY p.ts DESC LIMIT 200').toArray();
+        const rows = this.sql.exec('SELECT p.rid, p.id, p.phone, p.email, p.memo, p.ts, p.st, p.dts, u.data, u.created, u.seen, u.tmp_exp FROM pwreq p LEFT JOIN users u ON u.id = p.id ORDER BY p.ts DESC LIMIT 200').toArray();
         const list = rows.map(r => {
           const d = pj(r.data), sm = saveSum(d), o = d && d.name;
           const nick = o && typeof o === 'object' ? (nameStr(o) || (typeof o.nk === 'string' ? cleanNickOp(o.nk) || '' : '')) : '';
           let book = 0; if (d && d.book && typeof d.book === 'object') for (const [k, v] of Object.entries(d.book)) if (v && SPECIES.has(k)) book++;
-          return { rid: r.rid, id: r.id, phone: r.st === 'wait' && r.phone ? phoneFmt(r.phone) : '', sms: r.st === 'wait' ? r.phone || '' : '', memo: r.st === 'wait' ? r.memo || '' : '', ts: r.ts, st: r.st, dts: r.dts || 0,
+          return { rid: r.rid, id: r.id, email: r.st === 'wait' ? r.email || '' : '', phone: r.st === 'wait' && r.phone ? phoneFmt(r.phone) : '', sms: r.st === 'wait' ? r.phone || '' : '', memo: r.st === 'wait' ? r.memo || '' : '', ts: r.ts, st: r.st, dts: r.dts || 0,
             nick, created: r.created || 0, seen: r.seen || 0, book, rod: sm ? Math.max(0, ...sm.gear.rods, sm.gear.rod) : 0, money: sm ? Math.floor(sm.money) : 0, tmp: (r.tmp_exp || 0) > now ? r.tmp_exp : 0 };
         });
         return J({ ok: true, list, bookTotal: SPECIES.size, wait: list.filter(x => x.st === 'wait').length });
@@ -1066,7 +1071,7 @@ export class Vault extends DurableObject {
         const rid = String(body.rid ?? ''), st = body.st === 'dismiss' ? 'dismiss' : 'done';
         const r = this.sql.exec("SELECT rid FROM pwreq WHERE rid = ? AND st = 'wait'", rid).toArray()[0];
         if (!r) return J({ error: '이미 처리했거나 없는 요청이에요' }, 404);
-        this.sql.exec("UPDATE pwreq SET st = ?, dts = ?, phone = '', memo = '' WHERE rid = ?", st, now, rid);
+        this.sql.exec("UPDATE pwreq SET st = ?, dts = ?, phone = '', email = '', memo = '' WHERE rid = ?", st, now, rid);
         return J({ ok: true });
       }
       if (op === 'admin-tmppw') {

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-11-30d">
+<meta name="amollang-build" content="2026-11-30f">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -899,10 +899,10 @@ body.cine .lgpop{opacity:0}
   <button class="flink" id="authFindId" type="button">🪪 아이디를 잊었어요 (아이디 찾기)</button>
   <div class="fi" id="authIdBox"><div class="rshead">🪪 아이디 찾기</div>
    <div id="authFiForm">
-    <div class="note rsnote">캐릭터 이름과 휴대폰 번호를 남겨 주시면 운영자가 확인한 뒤<br><b>문자로 아이디</b>를 보내 드려요.</div>
+    <div class="note rsnote">캐릭터 이름과 이메일 주소를 남겨 주시면 운영자가 확인한 뒤<br><b>메일로 아이디</b>를 보내 드려요.</div>
     <label for="authFiNick">캐릭터 이름</label><input id="authFiNick" maxlength="20" autocomplete="off" spellcheck="false" placeholder="게임 속 내 캐릭터 이름(닉네임)">
-    <label for="authFiPh">휴대폰 번호</label><input id="authFiPh" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-1234-5678">
-    <label class="agree"><input type="checkbox" id="authFiAg"><span><b>[필수] 개인정보 수집·이용 동의</b><br>· 모으는 것: 캐릭터 이름, 휴대폰 번호<br>· 쓰는 곳: 아이디 확인과 아이디 문자 보내기<br>· 보관: 문자를 보내면 바로 지워요 (처리 전이면 14일 뒤 자동 삭제)<br>· 동의하지 않을 수 있지만, 그러면 요청할 수 없어요</span></label>
+    <label for="authFiPh">이메일 주소</label><input id="authFiPh" type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="example@naver.com">
+    <label class="agree"><input type="checkbox" id="authFiAg"><span><b>[필수] 개인정보 수집·이용 동의</b><br>· 모으는 것: 캐릭터 이름, 이메일 주소<br>· 쓰는 곳: 아이디 확인과 아이디 메일 보내기<br>· 보관: 메일을 보내면 바로 지워요 (처리 전이면 14일 뒤 자동 삭제)<br>· 동의하지 않을 수 있지만, 그러면 요청할 수 없어요</span></label>
     <div class="aerr" id="authFiErr"></div>
     <button class="primary" id="authFiGo">아이디 찾기 요청</button>
    </div>
@@ -911,11 +911,11 @@ body.cine .lgpop{opacity:0}
   <button class="flink" id="authFind" type="button">🔑 비밀번호를 잊었어요 (임시 비밀번호 받기)</button>
   <div class="fd" id="authFindBox"><div class="rshead">🔑 비밀번호 찾기</div>
    <div id="authFdForm">
-    <div class="note rsnote">아이디와 휴대폰 번호를 남겨 주시면 운영자가 확인한 뒤<br><b>문자로 임시 비밀번호</b>를 보내 드려요.</div>
+    <div class="note rsnote">아이디와 이메일 주소를 남겨 주시면 운영자가 확인한 뒤<br><b>메일로 임시 비밀번호</b>를 보내 드려요.</div>
     <label for="authFdId">아이디</label><input id="authFdId" maxlength="12" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="게임 로그인 아이디">
-    <label for="authFdPh">휴대폰 번호</label><input id="authFdPh" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-1234-5678">
+    <label for="authFdPh">이메일 주소</label><input id="authFdPh" type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="example@naver.com">
     <label for="authFdMemo">본인 확인 메모 <span class="opt">(선택 · 빨리 확인하는 데 도움이 돼요)</span></label><input id="authFdMemo" maxlength="100" placeholder="예: 닉네임, 가입일, 최종 접속일, 가진 아이템">
-    <label class="agree"><input type="checkbox" id="authFdAg"><span><b>[필수] 개인정보 수집·이용 동의</b><br>· 모으는 것: 아이디, 휴대폰 번호, 본인 확인 메모<br>· 쓰는 곳: 본인 확인과 임시 비밀번호 문자 보내기<br>· 보관: 문자를 보내면 바로 지워요 (처리 전이면 14일 뒤 자동 삭제)<br>· 동의하지 않을 수 있지만, 그러면 요청할 수 없어요</span></label>
+    <label class="agree"><input type="checkbox" id="authFdAg"><span><b>[필수] 개인정보 수집·이용 동의</b><br>· 모으는 것: 아이디, 이메일 주소, 본인 확인 메모<br>· 쓰는 곳: 본인 확인과 임시 비밀번호 메일 보내기<br>· 보관: 메일을 보내면 바로 지워요 (처리 전이면 14일 뒤 자동 삭제)<br>· 동의하지 않을 수 있지만, 그러면 요청할 수 없어요</span></label>
     <div class="aerr" id="authFdErr"></div>
     <button class="primary" id="authFdGo">임시 비밀번호 받기</button>
    </div>
@@ -4845,7 +4845,7 @@ let authTab='login';
 function showAuth(){const s=(()=>{try{return JSON.parse(localStorage.getItem(ACCT_KEY)||'null');}catch(e){return null;}})();authTab=s&&s.id?'login':'register';
  $('auth').classList.remove('hidden');$('authQuick').classList.toggle('hidden',!(s&&s.token&&s.id));if(s&&s.id)$('authQuickBtn').textContent=`▶ ‘${s.id}’(으)로 계속하기`;renderAuthTab();}
 function renderAuthTab(){document.querySelectorAll('#auth .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===authTab));$('authPw2Row').classList.toggle('hidden',authTab!=='register');$('authFind').classList.toggle('hidden',authTab!=='login');$('authFindId').classList.toggle('hidden',authTab!=='login');
- $('authGo').textContent=authTab==='login'?'로그인하고 섬으로':'아이디 만들기';$('authNote').innerHTML=authTab==='register'?'지금 이 기기에서 모은 기록(물고기·수조·옷 등)이 새 아이디에 담겨요.<br>⚠ 비밀번호를 꼭 기억해 두세요. 잊었다면 로그인 화면의 [비밀번호를 잊었어요]로 임시 비밀번호를 받을 수 있어요. 다른 사이트와 같은 비밀번호는 쓰지 마세요.':'아이디와 비밀번호를 넣으면 지난번 기록(옷·물고기·몰랑·장비·수조)을 그대로 불러와요.<br>운영자에게 문자로 받은 <b>임시 비밀번호</b>로 로그인하면 새 비밀번호를 정할 수 있어요.';$('authErr').textContent='';}
+ $('authGo').textContent=authTab==='login'?'로그인하고 섬으로':'아이디 만들기';$('authNote').innerHTML=authTab==='register'?'지금 이 기기에서 모은 기록(물고기·수조·옷 등)이 새 아이디에 담겨요.<br>⚠ 비밀번호를 꼭 기억해 두세요. 잊었다면 로그인 화면의 [비밀번호를 잊었어요]로 임시 비밀번호를 받을 수 있어요. 다른 사이트와 같은 비밀번호는 쓰지 마세요.':'아이디와 비밀번호를 넣으면 지난번 기록(옷·물고기·몰랑·장비·수조)을 그대로 불러와요.<br>운영자에게 메일로 받은 <b>임시 비밀번호</b>로 로그인하면 새 비밀번호를 정할 수 있어요.';$('authErr').textContent='';}
 async function authCall(op,body){let r;try{r=await fetch('/api/acct/'+op,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});}catch(e){throw new Error('인터넷 연결을 확인해 주세요');}let j={};try{j=await r.json();}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error||(r.status===404||r.status===405?'서버 파일(src/index.js)이 아직 예전 버전이에요 (오류 '+r.status+')':'서버와 연결하지 못했어요 (오류 '+r.status+')')),{j});return j;}
 async function authSubmit(){const id=$('authId').value.trim().toLowerCase(),pw=$('authPw').value,pw2=$('authPw2').value;const err=$('authErr');err.textContent='';
  if(!/^[a-z0-9가-힣_]{3,12}$/.test(id)){err.textContent='아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요';return;}if(pw.length<4){err.textContent='비밀번호는 4자 이상이에요';return;}
@@ -4857,21 +4857,22 @@ function showPwReset(id,pw){RS={id,pw};const c=$('auth').querySelector('.card');
 function showPwFind(){const c=$('auth').querySelector('.card');c.classList.remove('reset','findid');c.classList.add('find');$('authFdId').value=$('authId').value.trim().toLowerCase();$('authFdErr').textContent='';$('authFdForm').style.display='';$('authFdDone').classList.remove('on');$('authFdGo').disabled=false;setTimeout(()=>{try{($('authFdId').value?$('authFdPh'):$('authFdId')).focus();}catch(e){}},50);}
 function showIdFind(){const c=$('auth').querySelector('.card');c.classList.remove('reset','find');c.classList.add('findid');try{if(!$('authFiNick').value&&NAME&&typeof NAME.nk==='string'&&NAME.nk.trim())$('authFiNick').value=NAME.nk.trim();}catch(e){}$('authFiErr').textContent='';$('authFiForm').style.display='';$('authFiDone').classList.remove('on');$('authFiGo').disabled=false;setTimeout(()=>{try{($('authFiNick').value?$('authFiPh'):$('authFiNick')).focus();}catch(e){}},50);}
 function hideIdFind(){$('auth').querySelector('.card').classList.remove('findid');}
-async function idFindSubmit(){const nick=$('authFiNick').value.replace(/\s+/g,' ').trim(),ph=$('authFiPh').value.replace(/[^0-9]/g,''),er=$('authFiErr');er.textContent='';
+async function idFindSubmit(){const nick=$('authFiNick').value.replace(/\s+/g,' ').trim(),em=emClean($('authFiPh').value),er=$('authFiErr');er.textContent='';
  if(Array.from(nick).length<2){er.textContent='캐릭터 이름을 2자 이상 적어 주세요';return;}
- if(!/^01[016789][0-9]{7,8}$/.test(ph)){er.textContent='휴대폰 번호를 확인해 주세요 (예: 010-1234-5678)';return;}
+ if(!EM_RE.test(em)){er.textContent='이메일 주소를 확인해 주세요 (예: amollang@naver.com)';return;}
  if(!$('authFiAg').checked){er.textContent='개인정보 수집·이용에 동의해 주세요';return;}
  $('authFiGo').disabled=true;$('authFiGo').textContent='보내는 중…';
- try{await authCall('id-req',{nick,phone:ph,agree:true});$('authFiForm').style.display='none';const dn=$('authFiDone');dn.innerHTML=`✅ <b>요청을 보냈어요!</b><br>운영자가 캐릭터 이름 <b>${nick.replace(/[<>&]/g,'')}</b>을(를) 확인한 뒤<br><b>${fdPhoneFmt(ph)}</b>(으)로 아이디를 문자로 보내 드려요.<br><span style="font-size:12.5px;color:#5a6a5a">비밀번호도 잊었다면 아이디를 받은 뒤<br>[비밀번호를 잊었어요]로 임시 비밀번호를 요청해 주세요.</span>`;dn.classList.add('on');$('authFiPh').value='';$('authFiAg').checked=false;}
+ try{await authCall('id-req',{nick,email:em,agree:true});$('authFiForm').style.display='none';const dn=$('authFiDone');dn.innerHTML=`✅ <b>요청을 보냈어요!</b><br>운영자가 캐릭터 이름 <b>${nick.replace(/[<>&]/g,'')}</b>을(를) 확인한 뒤<br><b style="word-break:break-all">${emEsc(em)}</b>(으)로 아이디를 메일로 보내 드려요.<br><span style="font-size:12.5px;color:#5a6a5a">메일이 안 보이면 스팸함도 확인해 주세요.</span><br><span style="font-size:12.5px;color:#5a6a5a">비밀번호도 잊었다면 아이디를 받은 뒤<br>[비밀번호를 잊었어요]로 임시 비밀번호를 요청해 주세요.</span>`;dn.classList.add('on');$('authFiPh').value='';$('authFiAg').checked=false;}
  catch(e){er.textContent=e.message;$('authFiGo').disabled=false;}finally{$('authFiGo').textContent='아이디 찾기 요청';}}
 function hidePwFind(){$('auth').querySelector('.card').classList.remove('find');}
 function fdPhoneFmt(v){const d=v.replace(/[^0-9]/g,'').slice(0,11);return d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.length<11?d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6):d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);}
-async function pwFindSubmit(){const id=$('authFdId').value.trim().toLowerCase(),ph=$('authFdPh').value.replace(/[^0-9]/g,''),memo=$('authFdMemo').value.trim(),er=$('authFdErr');er.textContent='';
+const EM_RE=/^[^\s@<>"'(),;:]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$/;const emClean=v=>String(v||'').trim().toLowerCase();const emEsc=v=>v.replace(/[<>&"]/g,'');
+async function pwFindSubmit(){const id=$('authFdId').value.trim().toLowerCase(),em=emClean($('authFdPh').value),memo=$('authFdMemo').value.trim(),er=$('authFdErr');er.textContent='';
  if(!/^[a-z0-9가-힣_]{3,12}$/.test(id)){er.textContent='아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요';return;}
- if(!/^01[016789][0-9]{7,8}$/.test(ph)){er.textContent='휴대폰 번호를 확인해 주세요 (예: 010-1234-5678)';return;}
+ if(!EM_RE.test(em)){er.textContent='이메일 주소를 확인해 주세요 (예: amollang@naver.com)';return;}
  if(!$('authFdAg').checked){er.textContent='개인정보 수집·이용에 동의해 주세요';return;}
  $('authFdGo').disabled=true;$('authFdGo').textContent='보내는 중…';
- try{await authCall('pw-req',{id,phone:ph,memo,agree:true});$('authFdForm').style.display='none';const dn=$('authFdDone');dn.innerHTML=`✅ <b>요청을 보냈어요!</b><br>운영자가 확인한 뒤 <b>${fdPhoneFmt(ph)}</b>(으)로<br>임시 비밀번호를 문자로 보내 드려요.<br><span style="font-size:12.5px;color:#5a6a5a">받은 임시 비밀번호로 로그인하면<br>새 비밀번호를 정할 수 있어요.</span>`;dn.classList.add('on');$('authId').value=id;$('authFdPh').value='';$('authFdMemo').value='';$('authFdAg').checked=false;}
+ try{await authCall('pw-req',{id,email:em,memo,agree:true});$('authFdForm').style.display='none';const dn=$('authFdDone');dn.innerHTML=`✅ <b>요청을 보냈어요!</b><br>운영자가 확인한 뒤 <b style="word-break:break-all">${emEsc(em)}</b>(으)로<br>임시 비밀번호를 메일로 보내 드려요.<br><span style="font-size:12.5px;color:#5a6a5a">메일이 안 보이면 스팸함도 확인해 주세요.</span><br><span style="font-size:12.5px;color:#5a6a5a">받은 임시 비밀번호로 로그인하면<br>새 비밀번호를 정할 수 있어요.</span>`;dn.classList.add('on');$('authId').value=id;$('authFdPh').value='';$('authFdMemo').value='';$('authFdAg').checked=false;}
  catch(e){er.textContent=e.message;$('authFdGo').disabled=false;}finally{$('authFdGo').textContent='임시 비밀번호 받기';}}
 function hidePwReset(){RS=null;$('auth').querySelector('.card').classList.remove('reset');}
 async function pwResetSubmit(){if(!RS)return;const np=$('authNp').value,np2=$('authNp2').value,er=$('authRsErr');er.textContent='';
@@ -5123,8 +5124,12 @@ const HARD_D=0.16;
 function starRangeTxt(){const R=GS.rod;if(R>=7)return`★7 물고기까지 모두`;const hi=Math.min(7,effStar()+1),lo=R+1;return`★${R} 물고기까지 편하게 · ★${lo===hi?lo:lo+'~★'+hi}는 어렵지만 도전 가능`;}
 function hardTxt(sp){const st=starOf(sp),R=GS.rod;return`🔥 ★${st} 물고기가 걸렸어요! 내 낚싯대(★${R})보다 ${st-R>1?'두':'한'} 단계 위라 난이도가 높아요${st<7?' · 잡으면 몰랑 3배':''}`;}
 function hardTag(sp){return`🔥 ★${starOf(sp)} 물고기 · ${starOf(sp)-GS.rod>1?'두':'한'} 단계 위${starOf(sp)<7?' · 잡으면 몰랑 3배':' · 난이도 최고'}`;}
-const NEWS_VER='2026-11-27b';
+const NEWS_VER='2026-11-30a';
 const NEWS=[
+ {d:'11월 30일',t:'🔑 아이디·비밀번호를 잊어도 찾을 수 있어요',n:true,i:[
+  '🪪 로그인 화면 아래 <b>[아이디를 잊었어요]</b>에 캐릭터 이름과 이메일 주소를 남기면, 운영자가 확인한 뒤 <b>메일로 아이디</b>를 보내 드려요.',
+  '🔑 <b>[비밀번호를 잊었어요]</b>에 아이디와 이메일 주소를 남기면 <b>메일로 임시 비밀번호</b>를 보내 드려요. 임시 비밀번호로 로그인하면 새 비밀번호를 정할 수 있어요 (임시 비밀번호는 3일 동안만 쓸 수 있어요).',
+  '📧 남겨 주신 이메일 주소는 메일을 보내면 바로 지워요. 메일이 안 보이면 스팸함도 확인해 주세요.']},
  {d:'11월 27일',t:'📱 휴대폰 화면을 조금 더 다듬었어요',n:true,i:[
   '🔁 왼쪽 위 버튼 순서가 위에서부터 <b>자동 처리 → 🐠 수조 → 🎒 가방 → 💬 채팅 → 😊 이모티콘</b>으로 바뀌었어요.',
   '🎣 낚시 중 <b>일어나기</b> 옆 안내는 던진 곳의 <b>구역 이름</b>(예: 🐠 부두 끝 먼 바다)만 굵게 보여 주고, 설명은 아래 줄에 작게 나와요. 던질 때마다 화면 가운데에 뜨던 안내는 없앴어요.']},
@@ -6503,7 +6508,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-11-30d';
+const BUILD='2026-11-30f';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -9038,7 +9043,7 @@ $('profCv').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundi
 $('toBag').addEventListener('click',()=>{if(!fish)return;if(!bagAdd(fish.sp.id,fish.size,fishBonus(fish))){toast(`가방이 꽉 찼어요 (${bagCap()}마리). 상점에서 팔거나 놓아주세요${bagFullTip()}`,3800);return;}$('catch').classList.add('hidden');sfx.pop();toast(`🎒 가방에 넣었어요 (${GS.bag.length}/${bagCap()}) · 상점 가격 ${fmtM(priceOf(fish.sp.id,fish.size)*fishBonus(fish))}몰랑${fishBonus(fish)===3?' (🔥 보너스 ×3)':''}`,2600);fish=null;setF('idle');});
 $('tinfoBag').addEventListener('click',tankToBag);
 document.querySelectorAll('#auth .tabs button').forEach(b=>b.addEventListener('click',()=>{authTab=b.dataset.tab;renderAuthTab();}));
-$('authGo').addEventListener('click',authSubmit);$('authRsGo').addEventListener('click',pwResetSubmit);$('authFind').addEventListener('click',showPwFind);$('authFindId').addEventListener('click',showIdFind);$('authFiBack').addEventListener('click',()=>{hideIdFind();authTab='login';renderAuthTab();});$('authFiGo').addEventListener('click',idFindSubmit);$('authFiPh').addEventListener('input',e=>{const el=e.target,v=fdPhoneFmt(el.value);if(el.value!==v)el.value=v;});['authFiNick','authFiPh'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();idFindSubmit();}}));$('authFdBack').addEventListener('click',()=>{hidePwFind();authTab='login';renderAuthTab();});$('authFdGo').addEventListener('click',pwFindSubmit);$('authFdPh').addEventListener('input',e=>{const el=e.target,v=fdPhoneFmt(el.value);if(el.value!==v)el.value=v;});['authFdId','authFdPh','authFdMemo'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pwFindSubmit();}}));$('authRsBack').addEventListener('click',()=>{hidePwReset();$('authPw').value='';renderAuthTab();});['authNp','authNp2'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pwResetSubmit();}}));$('authGuest').addEventListener('click',authGuest);$('authQuickBtn').addEventListener('click',authQuick);
+$('authGo').addEventListener('click',authSubmit);$('authRsGo').addEventListener('click',pwResetSubmit);$('authFind').addEventListener('click',showPwFind);$('authFindId').addEventListener('click',showIdFind);$('authFiBack').addEventListener('click',()=>{hideIdFind();authTab='login';renderAuthTab();});$('authFiGo').addEventListener('click',idFindSubmit);['authFiNick','authFiPh'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();idFindSubmit();}}));$('authFdBack').addEventListener('click',()=>{hidePwFind();authTab='login';renderAuthTab();});$('authFdGo').addEventListener('click',pwFindSubmit);['authFdId','authFdPh','authFdMemo'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pwFindSubmit();}}));$('authRsBack').addEventListener('click',()=>{hidePwReset();$('authPw').value='';renderAuthTab();});['authNp','authNp2'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pwResetSubmit();}}));$('authGuest').addEventListener('click',authGuest);$('authQuickBtn').addEventListener('click',authQuick);
 ['authId','authPw','authPw2'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();authSubmit();}}));
 cv.addEventListener('pointerdown',e=>{tapD={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId};});
 cv.addEventListener('pointerup',e=>{const d0=tapD;tapD=null;if(!d0||d0.id!==e.pointerId)return;if(Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>9||performance.now()-d0.t>380)return;if(!entered||mode!=='walk'||modalOpen())return;onTap(e.clientX,e.clientY);});
