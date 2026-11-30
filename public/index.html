@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-11-30zl">
+<meta name="amollang-build" content="2026-11-30zm">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -1427,14 +1427,8 @@ function initAudio(){
  try{
  master=AC.createGain();master.gain.value=soundMode===2?0:0.9;master.connect(AC.destination);
  sfxBus=AC.createGain();sfxBus.gain.value=(soundMode===0||soundMode===1)?1:0;sfxBus.connect(master);
- const sr=AC.sampleRate,len=sr*4;
- const nb=AC.createBuffer(1,len,sr),nd=nb.getChannelData(0);let lv=0;
- for(let i=0;i<len;i++){const w=Math.random()*2-1;lv=(lv+0.02*w)/1.02;nd[i]=lv*3.5;}
+ const sr=AC.sampleRate;
  whiteBuf=AC.createBuffer(1,sr*2,sr);const wd=whiteBuf.getChannelData(0);for(let i=0;i<wd.length;i++)wd[i]=Math.random()*2-1;
- const s1=AC.createBufferSource();s1.buffer=nb;s1.loop=true;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=620;
- waveG=AC.createGain();waveG.gain.value=0;s1.connect(lp);lp.connect(waveG);waveG.connect(sfxBus);s1.start();
- const s2=AC.createBufferSource();s2.buffer=whiteBuf;s2.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=0.6;
- washG=AC.createGain();washG.gain.value=0;s2.connect(bp);bp.connect(washG);washG.connect(sfxBus);s2.start();
  bgmGain=AC.createGain();bgmGain.gain.value=0;bgmGain.connect(master);try{bgmEng=makeBgm(AC,bgmGain);}catch(e){bgmEng=null;}
  if(AC.state==='suspended')AC.resume().catch(()=>{});
  }catch(e){AC=null;}
@@ -6556,7 +6550,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-11-30zl';
+const BUILD='2026-11-30zm';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
