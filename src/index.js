@@ -616,11 +616,14 @@ export class Vault extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS baks(id TEXT, ts INTEGER, why TEXT, data TEXT, PRIMARY KEY(id, ts))');
     this.sql.exec('CREATE TABLE IF NOT EXISTS ops(id TEXT PRIMARY KEY, ts INTEGER)');
     // 🔑 임시 비밀번호 요청: 휴대폰 번호는 문자를 보내고 '완료'하면 바로 지우고, 처리 안 한 요청은 14일 뒤 자동으로 지워요
+    // 🪪 아이디 찾기 요청: 캐릭터 이름 + 휴대폰 번호 (보관 규칙은 비밀번호 요청과 같아요)
+    this.sql.exec("CREATE TABLE IF NOT EXISTS idreq(rid TEXT PRIMARY KEY, nick TEXT, phone TEXT, ts INTEGER, st TEXT DEFAULT 'wait', dts INTEGER DEFAULT 0)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS pwreq(rid TEXT PRIMARY KEY, id TEXT, phone TEXT, memo TEXT, ts INTEGER, st TEXT DEFAULT 'wait', dts INTEGER DEFAULT 0)");
     this.sql.exec('CREATE TABLE IF NOT EXISTS gifts(gid TEXT PRIMARY KEY, ts INTEGER, target TEXT, n INTEGER, items TEXT, msg TEXT)');
     this.adminFail = new Map();
     this.regByIp = new Map();
     this.pwReqByIp = new Map();
+    this.idReqByIp = new Map();
     this.sql.exec('CREATE TABLE IF NOT EXISTS hof(id TEXT PRIMARY KEY, s REAL, n TEXT, ts INTEGER, ip TEXT)');
     // 기록 주인(k: a_계정 또는 g_기기): 이름을 바꾸면 그 사람 기록의 이름도 함께 바꿔요
     if (!new Set(this.sql.exec('PRAGMA table_info(hof)').toArray().map(r => r.name)).has('k')) this.sql.exec('ALTER TABLE hof ADD COLUMN k TEXT');
@@ -897,6 +900,21 @@ export class Vault extends DurableObject {
       let data = null; try { data = row.data ? JSON.parse(row.data) : null; } catch { data = null; }
       return J({ ok: true, id, token: this.newSession(id), data, rev: row.rev | 0, sids: (pj(row.sids) || []).map(x => x.s), dsid: dsidOut(row.dsid) });
     }
+    if (op === 'id-req') {
+      const nick = String(body.nick ?? '').replace(/[\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+      const phone = String(body.phone ?? '').replace(/[^0-9]/g, '');
+      if (Array.from(nick).length < 2) return J({ error: '캐릭터 이름을 2자 이상 적어 주세요' }, 400);
+      if (!PHONE_RE.test(phone)) return J({ error: '휴대폰 번호를 확인해 주세요 (예: 010-1234-5678)' }, 400);
+      if (body.agree !== true) return J({ error: '개인정보 수집·이용에 동의해야 요청할 수 있어요' }, 400);
+      const ipKey = ip.slice(0, 64), list = (this.idReqByIp.get(ipKey) || []).filter(x => now - x < 3600e3);
+      if (list.length >= 3) return J({ error: '요청을 너무 많이 보냈어요. 1시간 뒤에 다시 해 주세요' }, 429);
+      list.push(now); this.idReqByIp.set(ipKey, list);
+      this.sql.exec("DELETE FROM idreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
+      const old = this.sql.exec("SELECT rid FROM idreq WHERE phone = ? AND st = 'wait'", phone).toArray()[0];
+      if (old) this.sql.exec('UPDATE idreq SET nick = ?, ts = ? WHERE rid = ?', nick, now, old.rid);
+      else this.sql.exec("INSERT INTO idreq(rid, nick, phone, ts, st) VALUES (?, ?, ?, ?, 'wait')", 'i' + now.toString(36) + randHex(3), nick, phone, now);
+      return J({ ok: true });
+    }
     if (op === 'pw-req') {
       const id = String(body.id ?? '').trim().toLowerCase();
       const phone = String(body.phone ?? '').replace(/[^0-9]/g, '');
@@ -972,6 +990,32 @@ export class Vault extends DurableObject {
       if (fails.length >= 10) return J({ error: '관리자 키를 너무 많이 틀렸어요. 1시간 뒤에 다시 해 주세요' }, 429);
       const okKey = this.env.ADMIN_KEY && typeof body.admin === 'string' && sameStr(body.admin, String(this.env.ADMIN_KEY));
       if (!okKey) { fails.push(now); this.adminFail.set(ipKey, fails); return J({ error: this.env.ADMIN_KEY ? '관리자 키가 맞지 않아요' : '서버에 ADMIN_KEY가 설정되어 있지 않아요' }, 403); }
+      if (op === 'admin-idreqs') {
+        this.sql.exec("DELETE FROM idreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
+        const reqs = this.sql.exec('SELECT rid, nick, phone, ts, st, dts FROM idreq ORDER BY ts DESC LIMIT 200').toArray();
+        const waits = reqs.filter(r => r.st === 'wait');
+        // 기다리는 요청이 있을 때만 회원들의 지금 캐릭터 이름을 훑어 후보를 찾아요 (띄어쓰기·대소문자 무시)
+        const norm = t => String(t || '').replace(/\s+/g, '').toLowerCase();
+        let users = [];
+        if (waits.length) users = this.sql.exec("SELECT id, json_extract(data, '$.name') AS nm, json_extract(data, '$.book') AS bk, json_extract(data, '$.gs.money') AS mo, json_extract(data, '$.gs.rods') AS rods, json_extract(data, '$.gs.rod') AS rod, created, seen FROM users WHERE data IS NOT NULL").toArray().map(r => {
+          const o = pj(r.nm); const nick = o && typeof o === 'object' ? (nameStr(o) || (typeof o.nk === 'string' ? cleanNickOp(o.nk) || '' : '')) : '';
+          let book = 0; const b = pj(r.bk); if (b && typeof b === 'object') for (const [k, v] of Object.entries(b)) if (v && SPECIES.has(k)) book++;
+          const rs = (pj(r.rods) || []).map(x => x | 0); return { id: r.id, nick, n: norm(nick), book, money: Math.floor(+r.mo || 0), rod: Math.max(1, r.rod | 0, ...rs), created: r.created || 0, seen: r.seen || 0 };
+        }).filter(u => u.n);
+        const list = reqs.map(r => {
+          const o = { rid: r.rid, nick: r.nick, ts: r.ts, st: r.st, dts: r.dts || 0, phone: r.st === 'wait' && r.phone ? phoneFmt(r.phone) : '', sms: r.st === 'wait' ? r.phone || '' : '' };
+          if (r.st === 'wait') { const q = norm(r.nick); o.exact = users.filter(u => u.n === q).map(({ n, ...u }) => u); o.near = q.length >= 2 ? users.filter(u => u.n !== q && (u.n.includes(q) || q.includes(u.n))).slice(0, 8).map(({ n, ...u }) => u) : []; }
+          return o;
+        });
+        return J({ ok: true, list, bookTotal: SPECIES.size, wait: waits.length });
+      }
+      if (op === 'admin-idreq-done') {
+        const rid = String(body.rid ?? ''), st = body.st === 'dismiss' ? 'dismiss' : 'done';
+        const r = this.sql.exec("SELECT rid FROM idreq WHERE rid = ? AND st = 'wait'", rid).toArray()[0];
+        if (!r) return J({ error: '이미 처리했거나 없는 요청이에요' }, 404);
+        this.sql.exec("UPDATE idreq SET st = ?, dts = ?, phone = '' WHERE rid = ?", st, now, rid);
+        return J({ ok: true });
+      }
       if (op === 'admin-pwreqs') {
         this.sql.exec("DELETE FROM pwreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
         const rows = this.sql.exec('SELECT p.rid, p.id, p.phone, p.memo, p.ts, p.st, p.dts, u.data, u.created, u.seen, u.tmp_exp FROM pwreq p LEFT JOIN users u ON u.id = p.id ORDER BY p.ts DESC LIMIT 200').toArray();
@@ -1171,7 +1215,7 @@ export default {
     if (url.pathname.startsWith('/api/acct/') || url.pathname.startsWith('/api/board/') || url.pathname.startsWith('/api/hof/')) {
       const isBoard = url.pathname.startsWith('/api/board/'), isHof = url.pathname.startsWith('/api/hof/');
       const op = isBoard ? 'board-' + url.pathname.slice('/api/board/'.length) : isHof ? 'hof-' + url.pathname.slice('/api/hof/'.length) : url.pathname.slice('/api/acct/'.length);
-      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'admin-users', 'admin-tmppw', 'admin-pwreqs', 'admin-pwreq-done', 'pw-req', 'pw-reset', 'opt'].includes(op)) return J({ error: 'not found' }, 404);
+      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'admin-users', 'admin-tmppw', 'admin-pwreqs', 'admin-pwreq-done', 'pw-req', 'admin-idreqs', 'admin-idreq-done', 'id-req', 'pw-reset', 'opt'].includes(op)) return J({ error: 'not found' }, 404);
       if (op !== 'board-list' && op !== 'hof-list' && request.method !== 'POST') return J({ error: 'POST only' }, 405);
       if (!env.VAULT) return J({ error: '서버 설정 파일(wrangler.jsonc)에 계정 저장소(VAULT)가 없어요. 새 wrangler.jsonc를 올려 주세요' }, 500);
       try {
