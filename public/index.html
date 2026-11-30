@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-11-30zb">
+<meta name="amollang-build" content="2026-11-30zd">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -778,7 +778,7 @@ body.cine .lgpop{opacity:0}
 <div id="loading"><div class="ld-logo">🏝️</div><div>아몰랑아일랜드로 가는 중…</div></div>
 <div id="err" class="err hidden"></div>
 <div id="labels"></div>
-<div class="hud"><div class="s" id="hudS"></div><div class="s2" id="hudG"></div><div class="s2" id="hudE"></div><div class="s2 buff" id="hudF"></div><div class="s2 moon" id="hudM"></div><div class="s2 rb" id="hudR"></div></div>
+<div class="hud"><div class="s" id="hudS"></div><div class="s2 moon" id="hudM"></div><div class="s2 rb" id="hudR"></div><div class="s2" id="hudG"></div><div class="s2" id="hudE"></div><div class="s2 buff" id="hudF"></div></div>
 <div class="btns">
   <button class="ic news" id="bNews" title="업데이트 공지사항">📢<span>공지</span><i id="newsDot" class="ndot hidden"></i></button>
   <button class="ic hidden" id="bTank" title="내 수조">🐠<span>수조</span></button>
@@ -6541,7 +6541,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-11-30zb';
+const BUILD='2026-11-30zd';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -8382,7 +8382,7 @@ function peopleCount(){let n=1;for(const r of remote.values())if(!r.leaving)n++;
 let toastTimer=0;
 function toast(m,ms){const r=toast_(m,ms);layoutTopStack();return r;}
 function toast_(msg,ms=2600){const el=$('toast');el.textContent=msg;el.classList.remove('rwup','rwdn');el.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),ms);}
-function updateHUD(){const ph=PHASES[phaseOf(hourNow())];const cl=cycleLeft();const tm=timeMode==='real'?(cl.isDay?`밤까지 ${cl.txt}${fullMoonNight()?'':' · 🎡 오늘 밤 룰렛 타임'}`:`아침까지 ${cl.txt}${fullMoonNight()?'':' · 🎡 룰렛 타임'}`):'미리보기';
+function updateHUD(){const ph=PHASES[phaseOf(hourNow())];const cl=cycleLeft();const tm=timeMode==='real'?(cl.isDay?`밤까지 ${cl.txt}`:`아침까지 ${cl.txt}`):'미리보기';
  const who=roomState==='online'?(netMode==='ws'?`${wsIsland}번 섬 · ${peopleCount()}명`:`이 섬에 ${peopleCount()}명`):roomState==='connecting'?'연결 중…':'혼자 모드';const cp=hudCompact();document.body.classList.toggle('hudc',cp);$('hudS').textContent=cp?`${hudDay()} · ${who}`:`${ph.em} ${ph.ko} · ${tm} · ${who}`;if(cp){$('hudG').textContent='';$('hudG').classList.remove('buff');}setHudM();}
 
 const _k=(...a)=>a.map(x=>`<kbd>${x}</kbd>`).join('');
@@ -8411,7 +8411,7 @@ function hudDay(){const ph=PHASES[phaseOf(hourNow())];const cl=cycleLeft();retur
 function hudRain(){if(!rainbowOn())return'';const rs=rbResumeMs();return(legendOn()?'🎉 축하 무지개':'🌈 무지개')+` · ★7 확률 4배 · ${mmss(rainbowLeftMs())}`+(rs>0?` → 🌈 ${mmss(rs)} 이어서`:'');}
 function setHudM(){const hm=$('hudM');if(!hm)return;const v=hudMoon();if(hm.textContent!==v)hm.textContent=v;hm.classList.toggle('rwt',v.startsWith('🎡'));}
 /* 왼쪽 위 보름달 줄 */
-function hudMoon(){if(timeMode!=='real')return'';const dy=cycleLeft().isDay;if(!fullMoonNight())return HUDC?(dy?'🎡 오늘 밤 룰렛 타임 (당첨 배당 2배)':'🎡 룰렛 타임 · 당첨 배당 2배'):'';return dy?'🌕 오늘 밤 보름달 (밤에 ✨희귀종 2배)':'🌕 보름달 밤 · ✨희귀종 2배';}
+function hudMoon(){if(timeMode!=='real')return'';const dy=cycleLeft().isDay;if(!fullMoonNight())return dy?'🎡 오늘 밤 룰렛 타임':'🎡 룰렛 타임';return dy?'🌕 오늘 밤 보름달 (밤에 ✨희귀종 2배)':'🌕 보름달 밤 · ✨희귀종 2배';}
 /* 위쪽 버튼 줄과 겹칠 만큼 화면이 좁으면 폰처럼 줄을 나눠 보여줘요 */
 var HUDC=false;function hudCompact(){if(W<520)return HUDC=true;const b=document.querySelector('.btns');if(!b)return HUDC=false;const r=b.getBoundingClientRect();return HUDC=r.width>0&&r.left<480;}
 function bagHud(){const n=GS.bag.length,cap=bagCap();return `🎒${n}/${cap}${n>=cap?' 가득!':''}`;}
