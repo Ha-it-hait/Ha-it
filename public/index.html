@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-11-30p">
+<meta name="amollang-build" content="2026-11-30s">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -145,7 +145,7 @@ button{font-family:inherit}
 .card canvas{width:100%;height:auto;border-radius:14px;display:block}
 .badge{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#ff5a5f;color:#fff;font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;z-index:2}
 .cname{font-size:22px;font-weight:900;margin-top:12px}
-.csize{font-size:30px;font-weight:900;letter-spacing:-.01em;margin-top:2px}
+.csize{font-size:30px;font-weight:900;letter-spacing:-.01em;margin-top:2px}.szp{display:inline-block;vertical-align:middle;font-size:12px;font-weight:900;letter-spacing:0;line-height:1;padding:4px 8px;border-radius:999px;background:#eef1f5;color:#5a6476;white-space:nowrap}.csize .szp{font-size:14px;padding:5px 10px;margin-left:4px;vertical-align:4px}.itx .szp{font-size:11px;padding:3px 7px;margin-left:2px}.szp.s30{background:#e7f4ff;color:#2f6bb5}.szp.s10{background:#fff1dc;color:#c0611a}.szp.s1{background:linear-gradient(90deg,#ffe58a,#ffc94d);color:#7a4a00}
 .cstars{color:#e0a21b;font-size:16px;letter-spacing:2px;margin-top:2px}
 .cflavor{font-size:13.5px;color:#6b604c;margin:8px 0 2px;line-height:1.5}
 .cmeta{font-size:12px;color:#9a8f7a}
@@ -965,6 +965,7 @@ body.cine .lgpop{opacity:0}
     </ol>
     <div class="btitle">💡 물고기 찾기 팁</div>
     <ul class="tips">
+      <li>📏 크기 옆 <b>상위 N%</b>는 같은 물고기 중에서 얼마나 큰지예요. <b>상위 10%</b>면 같은 물고기 100마리 중 10등 안에 드는 크기예요 (힘 90%로 던졌을 때 나오는 크기 기준 · 👑 상위 1%는 거의 최대 크기). 잡았을 때, 🎒 가방, 🐠 수조(물고기를 누르면)에서 볼 수 있어요.</li>
       <li>바다·강·호수마다 사는 생물이 달라요. 바다 44종(물고기·게·새우·문어·상어·열대어), 강·호수 21종으로 모두 65종이에요.</li>
       <li>섬의 하루는 20분이에요. 낮 10분, 밤 10분이 번갈아 와요.</li>
       <li>🎯 게이지 <b>90% 이상</b>(금색 구간)에서 손을 떼고 물고기를 걸면 <b>연속 정확 던지기</b> 콤보가 쌓여요. <b>3·5·7·10연속</b>이면 큰 크기 쪽 상위 50% 대물이 나올 기회가 생겨요 (대물 찬스 8% · 16% · 24% · 34%, 10연속부터는 34% 그대로). 90% 미만으로 던지면 콤보가 처음부터 시작돼요. 입질 전에 회수하거나 챔질을 놓치면 콤보는 그대로예요. 게이지 속도는 던질 때마다 조금씩 달라져요.</li>
@@ -1619,7 +1620,7 @@ function drawFishBase(c,sp,x,y,L,sil){if(sp.rare&&!c.__rr&&!sil){rareOverlay(c,s
 
 const HAB_KO={sea:'🌊 바다',river:'🏞️ 강',pond:'🪷 호수'};
 function showCatch(f,rec){if(acSkip)acSkip=false;else if(autoCatch(f,rec))return;
- $('cName').textContent=f.sp.name;$('cSize').textContent=fmtSize(f.size);
+ $('cName').textContent=f.sp.name;$('cSize').innerHTML=`${fmtSize(f.size)} ${sizeTopHTML(f.sp,f.size)}`;
  $('cStars').textContent=starStr(starOf(f.sp));$('cPrice').textContent=fishBonus(f)===3?`💰 상점 가격 ${fmtM(priceOf(f.sp.id,f.size)*3)}몰랑 · 🔥 한 단계 위 도전 성공! 몰랑 3배`:`💰 상점 가격 ${fmtM(priceOf(f.sp.id,f.size))}몰랑`;
  $('cFlavor').textContent=f.sp.flavor;const ph=PHASES[phaseOf(hourNow())];$('cMeta').textContent=`${ph.em} ${ph.ko} · ${HAB_KO[habitat]} · ${castMeters}m`+(f.bigC?` · 👑 대물 찬스! (🎯 ${COMBO.n}연속)`:'');
  const b=$('cBadge');if(rec.isNew){b.textContent='도감 새로 등록!';b.hidden=false;}else if(rec.isBest){b.textContent='최고 기록!';b.hidden=false;}else b.hidden=true;
@@ -2042,7 +2043,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(tankOp
 function openTank(){closeEmoPanel();$('tank').classList.remove('hidden');tankOpen=true;tankSel=null;tankFit();requestAnimationFrame(()=>{buildTank();tankLast=performance.now();cancelAnimationFrame(tankRAF);tankRAF=requestAnimationFrame(tankLoop);});}
 function closeTank(){$('tank').classList.add('hidden');tankOpen=false;cancelAnimationFrame(tankRAF);}
 function showTinfo(){const tx=$('tinfoTxt'),rb=$('tinfoRel');$('tinfoBag').classList.add('hidden');if(!tankSel){tx.textContent=tank.length?'물고기를 누르면 이름과 크기가 보여요 · 수조 물고기는 구경 전용이에요(가방으로 옮기기·팔기 ✕)':'';rb.classList.add('hidden');return;}
- const sp=tankSel.sp;tx.textContent=`${sp.name} · ${fmtSize(tankSel.o.s)} · ${starStr(starOf(sp))}`;rb.classList.remove('hidden');}
+ const sp=tankSel.sp;tx.textContent=`${sp.name} · ${fmtSize(tankSel.o.s)} (${sizeTopTxt(sp,tankSel.o.s)}) · ${starStr(starOf(sp))}`;rb.classList.remove('hidden');}
 function tankToBag(){if(!tankSel)return;toast('수조에 있는 물고기는 가방으로 옮길 수 없어요. 구경하거나 놓아주기만 할 수 있어요',3200);return;if(GS.bag.length>=bagCap()){toast(`가방이 꽉 찼어요 (${bagCap()}마리)${bagFullTip()}`,3400);return;}const k=tankSel.key;const o=tankSel.o;tank=tank.filter(x=>x!==o);GS.bag.push({id:o.id,s:o.s,t:newT(),...(o.x===3?{x:3}:{})});saveTank();tankSel=null;buildTank();sfx.pop();toast(`🎒 ${SP_BY[o.id].name}을(를) 가방으로 옮겼어요`);}
 function releaseFromTank(){if(!tankSel)return;const k=tankSel.key;const sp=tankSel.sp;tank=tank.filter(o=>o!==tankSel.o);saveTank();tankSel=null;buildTank();sfx.splash(0.2);toast(`잘 가, ${sp.name}! ${sp.hab==='fresh'?'강':'바다'}로 돌려보냈어요`);}
 function keepFish0(){if(!fish)return;if(tank.length>=tankCap()){toast(`수조가 꽉 찼어요 (${tankCap()}마리). 🐠 수조에서 몇 마리 놓아주거나 🐉 상점에서 큰 수조로 바꿔 보세요`,3600);return;}
@@ -4157,7 +4158,7 @@ function renderBag(){$('bagMoney').textContent=`${fmtM(GS.money)} 몰랑`;
   if(!GS.bag.length){const e=document.createElement('div');e.className='empty';e.innerHTML='가방이 비어 있어요.<br>물고기를 잡은 뒤 <b>‘🎒 가방에 넣기’</b>를 눌러 보세요.';box.appendChild(e);}
   else{const h2=document.createElement('div');h2.className='bsub';h2.textContent='🔓 보호를 누르면 🔒 판매 보호가 걸려서 상점의 ‘전부 팔기’에서 빠져요. 다시 누르면 풀려요.';box.appendChild(h2);}
   const list=document.createElement('div');list.className='ilist';
-  groupFish(GS.bag,(a,b)=>b.s-a.s).forEach(([gk,ga])=>{list.appendChild(fishGrpHead(gk,ga.length,'마리'));ga.forEach(it=>{const sp=SP_BY[it.id];if(!sp)return;const row=itemRow(sp,it.s,`${starStr(starOf(sp))} · ${fmtM(itemPrice(it))} 몰랑${it.x===3?' · 🔥×3':''}${it.k?' · <b class="lkt">🔒 판매 보호</b>':''}`);if(it.k)row.classList.add('locked');row.querySelector('.acts').appendChild(lockBtn(it,renderBag));
+  groupFish(GS.bag,(a,b)=>b.s-a.s).forEach(([gk,ga])=>{list.appendChild(fishGrpHead(gk,ga.length,'마리'));ga.forEach(it=>{const sp=SP_BY[it.id];if(!sp)return;const row=itemRow(sp,it.s,`${starStr(starOf(sp))} · ${fmtM(itemPrice(it))} 몰랑${it.x===3?' · 🔥×3':''}${it.k?' · <b class="lkt">🔒 판매 보호</b>':''}`,true);if(it.k)row.classList.add('locked');row.querySelector('.acts').appendChild(lockBtn(it,renderBag));
    const b1=document.createElement('button');b1.textContent='🐠 수조로';b1.onclick=()=>{if(tank.length>=tankCap()){toast(`수조가 꽉 찼어요 (${tankCap()}마리) · 🐉 상점에서 큰 수조로 바꿀 수 있어요`,3400);return;}tankConfirm(()=>{if(!GS.bag.includes(it)||tank.length>=tankCap())return;GS.bag=GS.bag.filter(x=>x!==it);tank.push({id:it.id,s:it.s,t:newT(),...(it.x===3?{x:3}:{})});saveTank();markSave();sfx.pop();renderBag();toast(`🐠 ${sp.name}을(를) 수조에 넣었어요`);});};
    const b2=document.createElement('button');b2.className='ghost';b2.textContent='놓아주기';b2.onclick=()=>{GS.bag=GS.bag.filter(x=>x!==it);markSave();sfx.splash(0.2);renderBag();toast(`잘 가, ${sp.name}!`);};
    row.querySelector('.acts').append(b1,b2);list.appendChild(row);});});box.appendChild(list);}
@@ -4196,10 +4197,15 @@ function fishGrpKey(sp){return sp.rare?'r':String(starOf(sp));}
 function groupFish(items,cmp){const m={};for(const it of items){const sp=SP_BY[it.id];if(!sp)continue;const k=fishGrpKey(sp);(m[k]=m[k]||[]).push(it);}return FGRP_ORDER.filter(k=>m[k]).map(k=>[k,cmp?m[k].sort(cmp):m[k]]);}
 function fishGrpHead(k,n,unit,sfx){k=String(k);sfx=sfx||'';const d=document.createElement('div');d.className='fgrp'+(k==='7'?' g7':k==='r'?' gr':'');
  d.innerHTML=k==='7'?`<b class="g7t">🌈 ★7 무지개 전설</b>${sfx} · ${n}${unit}`:k==='r'?`<b class="grt">✨ 희귀종</b>${sfx} · ${n}${unit}`:`<b>${starStr(+k)}</b> ★${k}${sfx} · ${n}${unit}`;return d;}
-function itemRow(sp,size,sub){const row=document.createElement('div');row.className='irow';const c=document.createElement('canvas');c.width=120;c.height=72;
+const SZ_K=0.94;
+function sizeTop(sp,size){if(!sp||!(sp.max>sp.min))return null;const f=clamp((+size-sp.min)/(sp.max-sp.min),0,1);return 100*(1-Math.pow(f,1/SZ_K));}
+function sizeTopN(sp,size){const t=sizeTop(sp,size);return t==null?null:Math.max(1,Math.min(99,Math.ceil(t-1e-9)));}
+function sizeTopHTML(sp,size){const n=sizeTopN(sp,size);if(n==null)return'';return`<span class="szp${n<=1?' s1':n<=10?' s10':n<=30?' s30':''}">${n<=1?'👑 ':n<=10?'🔥 ':''}상위 ${n}%</span>`;}
+function sizeTopTxt(sp,size){const n=sizeTopN(sp,size);return n==null?'':`${n<=1?'👑 ':n<=10?'🔥 ':''}상위 ${n}%`;}
+function itemRow(sp,size,sub,szp){const row=document.createElement('div');row.className='irow';const c=document.createElement('canvas');c.width=120;c.height=72;
  drawFish(c.getContext('2d'),sp,60+(sp.shape==='beak'?6:0),36,fishL(sp,100,30),false);
  const kind=sp.rare?'r':starOf(sp)>=7?'l':'';if(kind)row.classList.add(kind==='r'?'rarei':'rainbow');
- const tx=document.createElement('div');tx.className='itx';tx.innerHTML=`${kind==='r'?'<span class="fbdg r">✨ 희귀종</span>':kind==='l'?'<span class="fbdg l">🌈 ★7 무지개 전설</span>':''}<b>${sp.name} <em>${fmtSize(size)}</em></b><small>${sub}</small>`;
+ const tx=document.createElement('div');tx.className='itx';tx.innerHTML=`${kind==='r'?'<span class="fbdg r">✨ 희귀종</span>':kind==='l'?'<span class="fbdg l">🌈 ★7 무지개 전설</span>':''}<b>${sp.name} <em>${fmtSize(size)}</em>${szp?' '+sizeTopHTML(sp,size):''}</b><small>${sub}</small>`;
  const acts=document.createElement('div');acts.className='acts';row.append(c,tx,acts);return row;}
 function equipRod(lv){if(!GS.rods.includes(lv))return;GS.rod=lv;setCharRod(P.char,lv);markSave();markPresence();sfx.pop();toast(`🎣 ${RODS[lv].name} 장착! ${starRangeTxt(effStar())}`);updateHUD();floatRodCheck();}
 
@@ -4731,9 +4737,9 @@ function buildMapBase(){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
  mapBase=cv;}
 /* 지도 아이콘·글씨: 서로 겹치지 않게 자리를 잡아요 */
 function mapItems(){const L=[];const add=(x,z,em,label,sz,pri)=>L.push({x,z,em,label,sz:sz||1,pri:pri||5});
- add(PLAZA.x,PLAZA.z,'🔥','모닥불 · 요리',1,1);add(SHOP.x,SHOP.z,'🐉','용왕님 상점',1,1);if(BOARD_G)add(BOARD_G.position.x,BOARD_G.position.z,'📋','게시판',0.85,2);
- add(RW_POS.x,RW_POS.z,'🎰','아몰랑 룰렛',0.95,2);add(LH.x,LH.z,'🗼','등대 전망대',1.15,1);add(WFALL.x,WFALL.z+2,'💦','폭포',0.95,2);
- add(RES.x,RES.z-6,'🪷','호수',1.05,1);add(SEATS[3].x+(SEATS[4].x-SEATS[3].x)/2,SEATS[3].z+4,'🪑','좌대 낚시터',0.85,2);
+ add(PLAZA.x,PLAZA.z,'🔥','',1,1);add(SHOP.x,SHOP.z,'🐉','상점',1,1);if(BOARD_G)add(BOARD_G.position.x,BOARD_G.position.z,'📋','',0.85,2);
+ add(RW_POS.x,RW_POS.z,'🎰','룰렛',0.95,2);add(LH.x,LH.z,'🗼','등대 전망대',1.15,1);add(WFALL.x,WFALL.z+2,'💦','폭포',0.95,2);
+ add(RES.x,RES.z-6,'🪷','호수',1.05,1);
  const rv=RIVER[7];add(rv[0]+5,rv[1]+2,'🏞️','강',0.9,3);add(-12,-86,'⛰️','',1,3);if(XMAS.g)add(XMAS.x,XMAS.z,'🎄','크리스마스 트리',1.15,1);
  add(0,DOCK.z1-2,'⚓','부두',0.8,3);for(const d of DOCKS)if(!d.main)add(d.ux*(d.s1-2),d.uz*(d.s1-2),d.boat?'🚤':'⚓',d.boat?'배 타는 부두':'부두',d.boat?1:0.8,2);
  for(const h of[[-25.7,0.2],[16,-8],[-4.5,-21.4]])add(h[0],h[1],'🏠','',0.7,9);
@@ -6529,7 +6535,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-11-30p';
+const BUILD='2026-11-30s';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
