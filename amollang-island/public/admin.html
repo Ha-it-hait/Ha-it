@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>아몰랑아일랜드 · 기록 복구 (관리자)</title>
+<title>아몰랑아일랜드 · 관리자</title>
 <style>
  body{font:15px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin:0;background:#f3f6fb;color:#1f2a3a}
  main{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
@@ -19,16 +19,29 @@
  table{width:100%;border-collapse:collapse;font-size:13.5px}td.gear{font-size:12.5px;white-space:normal;min-width:150px;color:#34405a}td.gear b{color:#c2384d}th,td{padding:7px 6px;border-bottom:1px solid #e6ebf3;text-align:left;white-space:nowrap}
  th{font-size:12px;color:#56637a}td.n{text-align:right}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:180px}
  #msg{font-weight:700;margin:8px 0}.err{color:#c0392b}.ok{color:#1e8449}
+ #gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#f3f6fb;padding:16px}.gcard{background:#fff;border-radius:18px;padding:26px 22px;box-shadow:0 6px 24px rgba(0,0,0,.1);width:min(380px,100%);display:flex;flex-direction:column;gap:12px;text-align:center}.gem{font-size:38px}.gt{font-size:17px}#gErr{color:#c0392b;font-weight:700;font-size:13.5px;min-height:18px}
+ .ulist td.no{color:#56637a;text-align:right}.ulist td.bk{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.ulist td a{color:#2f6bd8;cursor:pointer;font-weight:700;text-decoration:underline}.ulist .est{color:#9aa4b5;font-size:11.5px}
  pre{white-space:pre-wrap;word-break:break-all;background:#0f1726;color:#cfe3ff;border-radius:10px;padding:10px;font-size:12px;max-height:320px;overflow:auto}
 </style>
+<style>.atabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:2px solid #dfe5ef}.atabs button{background:none;color:#56637a;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:0;padding:10px 14px;font-weight:800;font-size:15px;box-shadow:none;cursor:pointer}.atabs button.on{color:#1d2a44;border-bottom-color:#2f6bd8}
+.tbadge[hidden]{display:none!important}.tbadge{display:inline-block;min-width:18px;padding:1px 6px;margin-left:6px;border-radius:999px;background:#e0444f;color:#fff;font-size:12px;line-height:18px;text-align:center}.warnbox{background:#fff6e5;border:1px solid #f3d39a;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#6b4a12;line-height:1.6;margin:8px 0 0}.prt td{vertical-align:top;white-space:normal}.prt .act button,.prt .act a{margin:2px 4px 2px 0}.prt .real{font-size:12px;color:#34405a;line-height:1.6}.prt .memo{background:#f6f9ff;border-radius:8px;padding:4px 7px;font-size:12.5px}.prt a.smsb{display:inline-block;background:#2f8a5b;color:#fff;border-radius:10px;padding:7px 12px;font-weight:800;text-decoration:none;font-size:13px}.cand{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:#f9fbff;border:1px solid #e1e8f4;border-radius:10px;padding:8px 10px;margin:4px 0}.cand .real{font-size:12px;color:#34405a}.okt{background:#e3f5ea;color:#22764a;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:800}.nrt{background:#fff1dc;color:#9a6a12;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:800}.prt .cand a.smsb,.prt .cand button{margin:2px 4px 2px 0}.ntf{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #dfe5ef;border-radius:12px;padding:8px 12px;margin:-4px 0 12px;font-size:13px}.ntf .on{color:#22764a;font-weight:800}.ntf .off{color:#9a6a12;font-weight:800}.pwbox{background:#f6f9ff;border:1px solid #d7e2f5;border-radius:12px;padding:12px 14px}.pwbox .pw{font:800 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;color:#1d2a44;background:#fff;border:2px dashed #2f6bd8;border-radius:10px;padding:8px 14px;display:inline-block;margin:6px 8px 6px 0;user-select:all}.pwbox .msgtxt{white-space:pre-wrap;background:#fff;border:1px solid #d7e2f5;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}</style>
 </head>
 <body>
-<main>
+<div id="gate"><form class="gcard" id="gateF" autocomplete="off"><div class="gem">🔐</div><b class="gt">아몰랑아일랜드 관리자 키를 입력하세요</b><input id="gk" type="password" autocomplete="off" placeholder="관리자 키" autofocus><button id="gGo" type="submit">확인</button><div id="gErr"></div></form></div>
+<main id="main" hidden>
+ <nav class="atabs"><button type="button" data-t="tabA" class="on">🛠️ 회원·기록 관리</button><button type="button" data-t="tabI">🪪 아이디 찾기<span class="tbadge" id="irBadge" hidden></span></button><button type="button" data-t="tabP">🔑 비밀번호 찾기<span class="tbadge" id="prBadge" hidden></span></button></nav>
+ <div id="tabA">
  <h1>🛟 계정 기록 복구 (관리자 전용)</h1>
  <p class="note">저장본 목록의 <b>장비</b> 칸에서 시점별로 가진 낚싯대(★)·가방·찌·릴·수조·무료 복권을 볼 수 있어요(굵은 숫자 = 그때 끼운 것). [보기]를 누르면 이름까지 자세히 나와요. 서버는 계정마다 예전 저장본을 최근 40개까지 남겨 둬요(약 20분 간격, 물고기가 크게 줄면 바로). 유저가 “물고기가 사라졌다”고 하면 아이디를 넣고, 사라지기 전 저장본을 골라 <b>합쳐 넣기</b>를 누르세요. “내가 잡지 않은 물고기가 생겼다”면 <b>현재 기록 › 보기</b>에서 그 물고기를 골라 지우거나, 생기기 전 저장본에서 <b>이 상태로 되돌리기</b>를 누르세요. 그 저장본에 있던 물고기·도감·장비가 <b>지금 기록에 다시 더해져요</b> (지금 있는 물고기는 그대로, 몰랑은 둘 중 큰 값). 합치기 직전 상태도 따로 저장본으로 남아요.</p>
+ <div class="card" id="uCard">
+  <b style="font-size:16px">👥 회원 목록</b> <span class="note" id="uSum"></span>
+  <p class="note" style="margin-top:4px">가입한 순서대로 보여요. <b>순서</b> = 몇 번째로 가입했는지 · <b>마지막 접속</b> = 마지막으로 게임에 들어오거나 저장한 때. <b>도감</b> = 게임 도감과 같은 기준으로 한 번이라도 잡은 생물 종류 수 / 전체 종류. 아이디를 누르면 아래 기록 복구에서 그 유저를 불러와요.</p>
+  <div class="row"><div><input id="uQ" placeholder="아이디·닉네임으로 찾기" autocomplete="off"></div><div style="flex:0"><select id="uSort" style="padding:9px;border-radius:10px;border:1px solid #c9d3e2"><option value="new">최근 가입 순</option><option value="old">처음 가입 순</option><option value="seen">최근 접속 순</option><option value="book">도감 많은 순</option></select></div><div style="flex:0"><button class="ghost" id="uLoad">새로고침</button></div></div>
+  <div id="uOut" style="margin-top:8px;max-height:460px;overflow:auto"></div>
+ </div>
  <div class="card">
   <div class="row">
-   <div><label>관리자 키 (Cloudflare의 ADMIN_KEY)</label><input id="k" type="password" autocomplete="off"></div>
+   <input id="k" type="hidden">
    <div><label>유저 아이디</label><input id="u" autocomplete="off"></div>
    <div style="flex:0"><button id="go">불러오기</button></div>
   </div>
@@ -44,6 +57,9 @@
   <label>🎯 찌</label><div class="chips" data-k="floats"><label><input type="checkbox" value="1"> 🦈 상어 지느러미찌</label><label><input type="checkbox" value="2"> 💡 꼬마 등대찌</label><label><input type="checkbox" value="3"> 🏰 용궁 산호성 찌</label></div>
   <label>🧵 릴</label><div class="chips" data-k="reels"><label><input type="checkbox" value="1"> 🐚 소라 껍데기 릴</label><label><input type="checkbox" value="2"> 🐋 황금 고래 릴</label></div>
   <label>🎣 낚싯대</label><div class="chips" data-k="rods"><label><input type="checkbox" value="2"> ★2</label><label><input type="checkbox" value="3"> ★3</label><label><input type="checkbox" value="4"> ★4</label><label><input type="checkbox" value="5"> ★5</label><label><input type="checkbox" value="6"> ★6</label><label><input type="checkbox" value="7"> ★7</label></div>
+  <label>🧺 통발</label><div class="chips" data-k="traps"><label><input type="checkbox" value="2"> 대나무 바구니 통발</label><label><input type="checkbox" value="3"> 산호 그물 통발</label><label><input type="checkbox" value="4"> 달빛 은사 통발</label><label><input type="checkbox" value="5"> 용궁 자개 통발</label><label><input type="checkbox" value="6"> 여의주 황금 통발</label></div>
+  <div class="row"><div><label>🪱 낚시 미끼 · 🔮 프리즘 구슬 (개)</label><input id="gBt7" type="number" min="0" max="10000" placeholder="0"></div><div><label>🪱 낚시 미끼 · 🍡 용궁 떡집 경단 (개)</label><input id="gBtR" type="number" min="0" max="10000" placeholder="0"></div></div>
+  <div class="row"><div><label>🧺 통발 미끼 · 🍯 용궁 꿀떡 주머니 (개)</label><input id="gTbr" type="number" min="0" max="10000" placeholder="0"></div><div><label>🧺 통발 미끼 · 💎 칠색 진주 이슬 (개)</label><input id="gTbp" type="number" min="0" max="10000" placeholder="0"></div></div>
   <label>🐟 물고기 되찾아 주기 <span class="note">(목록에서 물고기를 고르고 크기(cm)를 적어 주세요 · 한 번에 30마리까지)</span></label>
   <div id="gFish"></div>
   <p style="margin:6px 0 4px"><button class="ghost" id="gFishAdd" type="button">➕ 물고기 한 마리 더</button></p>
@@ -66,18 +82,53 @@
  </div>
  <div class="card" id="res" hidden></div>
  <div class="card" id="view" hidden></div>
+ </div>
+ <div id="tabI" hidden>
+  <h1>🪪 아이디 찾기</h1>
+  <div class="ntf"><span class="ntxt">📧 메일 알림 확인 중…</span> <button type="button" class="ghost ntest" style="padding:5px 12px">테스트 메일 보내기</button></div>
+  <div class="card">
+   <b style="font-size:16px">📨 아이디 찾기 요청</b> <span class="note" id="irSum"></span> <button type="button" class="ghost" id="irRf" style="padding:5px 12px;margin-left:6px">새로고침</button>
+   <p class="note" style="margin-top:4px">회원이 게임 로그인 화면의 <b>[아이디를 잊었어요]</b>에서 <b>캐릭터 이름 + 이메일 주소</b>를 남긴 요청이에요. 서버가 지금 캐릭터 이름이 같은 계정을 찾아 보여 줘요(띄어쓰기·대소문자 무시). <b>[📧 이 아이디 메일로 보내기]</b> → <b>[✅ 메일 보냈어요]</b>를 누르면 끝나요. 완료하거나 삭제하면 <b>이메일 주소는 바로 지워지고</b>, 처리하지 않은 요청은 14일 뒤 자동으로 지워져요.</p>
+   <p class="warnbox">⚠️ 캐릭터 이름은 게임 안에서 다른 사람에게도 보여요. 아이디만으로는 로그인할 수 없지만, 아이디를 알려 준 뒤 같은 사람이 비밀번호 찾기까지 요청할 수 있으니 <b>비밀번호 찾기 요청은 따로 꼼꼼히 확인</b>해 주세요. 같은 이름의 계정이 여러 개면 마지막 접속·가입일로 구분해 보거나 메일로 추가 질문을 해 주세요.</p>
+   <div id="irOut" style="margin-top:8px"></div>
+  </div>
+ </div>
+ <div id="tabP" hidden>
+  <h1>🔑 비밀번호 찾기 (임시 비밀번호 발급)</h1>
+  <div class="ntf"><span class="ntxt">📧 메일 알림 확인 중…</span> <button type="button" class="ghost ntest" style="padding:5px 12px">테스트 메일 보내기</button></div>
+  <div class="card" id="prCard">
+   <b style="font-size:16px">📨 임시 비밀번호 요청</b> <span class="note" id="prSum"></span> <button type="button" class="ghost" id="prRf" style="padding:5px 12px;margin-left:6px">새로고침</button>
+   <p class="note" style="margin-top:4px">회원이 게임 로그인 화면의 <b>[비밀번호를 잊었어요]</b>에서 보낸 요청이에요. <b>[임시 비밀번호 만들기]</b> → 메일로 보내기 → <b>[✅ 메일 보냈어요]</b>를 누르면 끝나요. 완료하거나 삭제하면 <b>이메일 주소는 바로 지워지고</b>, 처리하지 않은 요청은 14일 뒤 자동으로 지워져요.</p>
+   <p class="warnbox">⚠️ 계정에는 이메일 주소가 등록돼 있지 않아서, 요청한 사람이 진짜 주인인지 서버가 알 수 없어요. 다른 사람이 남의 아이디로 요청할 수도 있으니, 회원이 적은 <b>본인 확인 메모</b>와 오른쪽의 <b>실제 계정 정보</b>(닉네임·가입일·마지막 접속·도감·낚싯대·몰랑)를 비교해 맞을 때만 보내 주세요. 애매하면 메일로 추가 질문을 해도 좋아요.</p>
+   <p class="note" style="margin:6px 0 0">💡 [메일로 보내기]는 이 컴퓨터·폰의 메일 앱을 열어요. 보내는 사람 주소가 회원에게 보이니 <b>개인 메일 대신 운영용 메일 주소</b>로 보내는 걸 추천해요.</p>
+   <div id="prOut" style="margin-top:8px"></div>
+  </div>
+  <div class="card"><b style="font-size:16px">✍️ 아이디로 직접 만들기</b>
+   <p class="note" style="margin-top:0">회원 비밀번호는 서버에 <b>되돌릴 수 없게 암호화</b>되어 저장돼서 관리자도 원래 비밀번호를 볼 수 없어요. 대신 아이디를 넣으면 <b>임시 비밀번호</b>를 새로 만들어 드려요.</p>
+   <ul class="note" style="margin:6px 0 10px;padding-left:18px;line-height:1.7">
+    <li>임시 비밀번호를 만들면 <b>그 회원의 예전 비밀번호는 바로 쓸 수 없게 되고</b>, 로그인돼 있던 기기도 모두 로그아웃돼요 (게임 기록은 그대로예요).</li>
+    <li>임시 비밀번호는 <b>3일 동안</b>만 쓸 수 있어요. 지나면 여기서 다시 만들어 주세요.</li>
+    <li>회원이 게임 로그인 화면에서 아이디 + 임시 비밀번호로 로그인하면 <b>새 비밀번호 정하기</b> 화면이 나오고, 바꾼 뒤 새 비밀번호로 다시 로그인해요.</li>
+    <li>임시 비밀번호는 이 화면에서 <b>한 번만</b> 보여요. 회원에게 전달할 때는 본인이 맞는지 꼭 확인해 주세요.</li>
+   </ul>
+   <form class="row" id="pwF" autocomplete="off"><div><label>회원 아이디</label><input id="pwId" autocomplete="off" placeholder="게임 로그인 아이디"></div><div style="flex:0"><button id="pwGo" type="submit" style="background:#c2384d">임시 비밀번호 만들기</button></div></form>
+   <div id="pwOut" style="margin-top:10px"></div>
+  </div>
+ </div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const NM={"goby": ["망둥어", 1], "halfbeak": ["학꽁치", 1], "jack": ["전갱이", 1], "mackerel": ["고등어", 2], "rockfish": ["볼락", 2], "greenling": ["노래미", 2], "schlegeli": ["우럭", 3], "porgy": ["감성돔", 4], "bass": ["농어", 4], "flounder": ["광어", 5], "starfish": ["불가사리", 0], "chub": ["피라미", 1], "crucian": ["붕어", 1], "loach": ["미꾸라지", 1], "carp": ["잉어", 3], "catfish": ["메기", 3], "mandarin": ["쏘가리", 4], "goldfish": ["금붕어", 5], "filefish": ["쥐치", 2], "puffer": ["복어", 3], "redbream": ["참돔", 4], "oplegnathus": ["돌돔", 4], "hairtail": ["갈치", 3], "mullet": ["숭어", 1], "dodari": ["도다리", 2], "stingray": ["노랑가오리", 3], "moray": ["곰치", 3], "tuna": ["참치", 5], "sunfish": ["개복치", 5], "octopus": ["문어", 3], "squid": ["오징어", 3], "webfoot": ["주꾸미", 2], "seahorse": ["해마", 4], "bluecrab": ["꽃게", 2], "snowcrab": ["대게", 4], "prawn": ["대하", 2], "spinylobster": ["닭새우", 4], "jellyfish": ["해파리", 1], "urchin": ["성게", 1], "catshark": ["두툽상어", 3], "blueshark": ["청새리상어", 4], "hammerhead": ["귀상어", 5], "whaleshark": ["고래상어", 5], "clownfish": ["흰동가리", 3], "bluetang": ["블루탱", 3], "emperorangel": ["황제엔젤피시", 4], "butterfly": ["나비고기", 2], "mandarinfish": ["만다린피시", 4], "lionfish": ["쏠배감펭", 4], "parrotfish": ["앵무고기", 3], "boxfish": ["거북복", 3], "medaka": ["송사리", 1], "minnow": ["버들치", 1], "kkeokji": ["꺽지", 2], "sweetfish": ["은어", 3], "masu": ["산천어", 3], "snakehead": ["가물치", 4], "eel": ["뱀장어", 4], "crayfish": ["가재", 2], "freshshrimp": ["새뱅이", 1], "turtle": ["남생이", 5], "koi": ["비단잉어", 4], "guppy": ["구피", 3], "betta": ["베타", 4], "arowana": ["아로와나", 5], "seal": ["물개", 6], "dolphin": ["돌고래", 6], "orca": ["아기 범고래", 6], "seaotter": ["해달", 6], "otter": ["수달", 6], "anchovy": ["멸치", 1], "bekasquid": ["꼴뚜기", 1], "hermitcrab": ["소라게", 1], "seacucumber": ["해삼", 1], "sandlance": ["까나리", 1], "shorecrab": ["칠게", 1], "bitterling": ["납자루", 1], "topmouth": ["참붕어", 1], "gizzardshad": ["전어", 2], "yellowcroaker": ["참조기", 2], "saury": ["꽁치", 2], "herring": ["청어", 2], "flatfish": ["참가자미", 2], "wrasse": ["용치놀래기", 2], "sillago": ["보리멸", 2], "damsel": ["자리돔", 2], "darkchub": ["갈겨니", 2], "sandgudgeon": ["모래무지", 2], "monkfish": ["아귀", 3], "scorpionfish": ["쏨뱅이", 3], "spanishmack": ["삼치", 3], "croaker": ["민어", 3], "cuttlefish": ["갑오징어", 3], "conger": ["붕장어", 3], "gurnard": ["성대", 3], "yellowtang": ["노랑탱", 3], "bagrid": ["동자개", 3], "skygager": ["강준치", 3], "amberjack": ["부시리", 4], "yellowtail": ["방어", 4], "kobudai": ["혹돔", 4], "bigfinsquid": ["무늬오징어", 4], "hairycrab": ["털게", 4], "sevenband": ["능성어", 4], "lobster": ["바닷가재", 4], "moorishidol": ["깃대돔", 4], "triggerfish": ["피카소트리거피시", 4], "leopardshark": ["표범상어", 4], "lenok": ["열목어", 4], "stickleback": ["가시고기", 4], "giantgrouper": ["대왕바리", 5], "marlin": ["청새치", 6], "swordfish": ["황새치", 5], "sailfish": ["돛새치", 5], "kingcrab": ["킹크랩", 5], "giantoctopus": ["대왕문어", 5], "dumbo": ["덤보문어", 5], "vampiresquid": ["흡혈오징어", 5], "opah": ["붉평치", 5], "tigershark": ["뱀상어", 5], "greatwhite": ["백상아리", 5], "thresher": ["환도상어", 5], "footballfish": ["초롱아귀", 5], "napoleon": ["나폴레옹피시", 5], "chimaera": ["은상어", 5], "giantmoray": ["대왕곰치", 5], "sturgeon": ["철갑상어", 5], "giantcatfish": ["메콩대왕메기", 5], "mutae": ["무태장어", 5], "goldkoi": ["황금 비단잉어", 5], "humpback": ["아기 혹등고래", 6], "bluewhale": ["아기 대왕고래", 6], "spermwhale": ["아기 향유고래", 6], "beluga": ["벨루가", 6], "narwhal": ["일각고래", 6], "sealion": ["바다사자", 6], "walrus": ["바다코끼리", 6], "dugong": ["듀공", 6], "manatee": ["매너티", 6], "leatherback": ["장수거북", 6], "greenturtle": ["푸른바다거북", 6], "giantsquid": ["대왕오징어", 6], "oarfish": ["산갈치", 6], "coelacanth": ["실러캔스", 6], "mantaray": ["쥐가오리", 6], "leafyseadragon": ["나뭇잎해룡", 6], "goldmandarin": ["황쏘가리", 6], "eoreumchi": ["어름치", 6], "arapaima": ["피라루쿠", 6], "mihojonggae": ["미호종개", 6], "rainbowwhale": ["무지개고래", 7], "auroraray": ["오로라 가오리", 7], "rainbowflyer": ["칠색 날치", 7], "prismjelly": ["프리즘 해파리", 7], "rainbowseahorse": ["무지개 해마", 7], "chaeunryong": ["채운룡", 7], "chilbokoi": ["칠보 잉어", 7], "rainbowtrout": ["무지개다리 송어", 7], "rainbowveil": ["무지개 꼬리 금붕어", 7], "rainbowsturgeon": ["무지개 철갑상어", 7], "seal_r": ["인절미 물개", 6], "dolphin_r": ["딸기우유 돌고래", 6], "orca_r": ["민트초코 범고래", 6], "seaotter_r": ["솜사탕 해달", 6], "otter_r": ["우유식빵 수달", 6], "marlin_r": ["버터구이 청새치", 6], "humpback_r": ["블루베리 혹등고래", 6], "bluewhale_r": ["바나나우유 대왕고래", 6], "spermwhale_r": ["백설기 향유고래", 6], "beluga_r": ["구운 마시멜로 벨루가", 6], "narwhal_r": ["마카롱 일각고래", 6], "sealion_r": ["치즈볼 바다사자", 6], "walrus_r": ["팥빙수 바다코끼리", 6], "dugong_r": ["녹차라떼 듀공", 6], "manatee_r": ["단호박 매너티", 6], "leatherback_r": ["곶감 장수거북", 6], "greenturtle_r": ["딸기모찌 푸른바다거북", 6], "giantsquid_r": ["먹물파스타 대왕오징어", 6], "oarfish_r": ["금박 산갈치", 6], "coelacanth_r": ["호박엿 실러캔스", 6], "mantaray_r": ["블루하와이 쥐가오리", 6], "leafyseadragon_r": ["단풍튀김 해룡", 6], "goldmandarin_r": ["흑임자 쏘가리", 6], "eoreumchi_r": ["수박화채 어름치", 6], "arapaima_r": ["떡볶이 피라루쿠", 6], "mihojonggae_r": ["초고추장 미호종개", 6]};
-const GN={rods:['','대나무','산호초','월광 은빛','폭풍의 삼지창','용왕의 여의주','떡상기원 불빠따','럭키비키 무지개'],packs:['기본 가방','🦈 아기 상어 가방','👼 아기 천사 날개 가방'],floats:['기본 찌','🦈 상어 지느러미찌','💡 꼬마 등대찌','🏰 용궁 산호성 찌'],reels:['기본 릴','🐚 소라 껍데기 릴','🐋 황금 고래 릴']};
+const GN={rods:['','대나무','산호초','월광 은빛','폭풍의 삼지창','용왕의 여의주','떡상기원 불빠따','럭키비키 무지개'],packs:['기본 가방','🦈 아기 상어 가방','👼 아기 천사 날개 가방'],floats:['기본 찌','🦈 상어 지느러미찌','💡 꼬마 등대찌','🏰 용궁 산호성 찌'],reels:['기본 릴','🐚 소라 껍데기 릴','🐋 황금 고래 릴'],traps:['','','대나무 바구니 통발','산호 그물 통발','달빛 은사 통발','용궁 자개 통발','여의주 황금 통발']};
 // 목록용 짧은 장비 요약
 function gearShort(G){if(!G)return'-';const eq=(a,v)=>a.map(x=>x===v?`<b>${x}</b>`:x).join(',');const p=[];
  p.push(`🎣${G.rods.length?eq(G.rods,G.rod):'-'}`);if(G.packs.length)p.push(`🎒${eq(G.packs,G.pack)}`);if(G.floats.length)p.push(`🎯${eq(G.floats,G.float)}`);if(G.reels.length)p.push(`🧵${eq(G.reels,G.reel)}`);
- if(G.tankUp)p.push(`🐠+${G.tankUp*10}`);if(G.freeLot)p.push(`🎫${G.freeLot}`);return p.join(' ');}
+ if(G.tankUp)p.push(`🐠+${G.tankUp*10}`);if(G.freeLot)p.push(`🎫${G.freeLot}`);if(G.traps&&G.traps.length)p.push(`🧺${G.traps.join(',')}`);if(G.bt7||G.btR)p.push(`🔮${G.bt7|0} 🍡${G.btR|0}`);if(G.tbr||G.tbp)p.push(`🍯${G.tbr|0} 💎${G.tbp|0}`);return p.join(' ');}
 // 보기 화면용 자세한 장비
 function gearFull(g){g=g||{};const L=k=>(Array.isArray(g[k])?g[k]:[]).map(x=>x|0).filter(x=>x>0).sort((a,b)=>a-b);const row=(t,k,names,eqv,base)=>{const a=L(k);const items=(base?[0,...a]:a).map(x=>`${x===eqv?'✅ ':''}${x&&k==='rods'?'★'+x+' ':''}${names[x]||x}`);return`<tr><td>${t}</td><td style="white-space:normal">${items.length?items.join(' · '):'(없음)'}</td></tr>`;};
  return`<table><tr><th style="width:90px">장비</th><th>가진 것 (✅ = 지금 끼운 것)</th></tr>${row('🎣 낚싯대','rods',GN.rods,g.rod|0)}${row('🎒 가방','packs',GN.packs,g.pack|0,true)}${row('🎯 찌','floats',GN.floats,g.float|0,true)}${row('🧵 릴','reels',GN.reels,g.reel|0,true)}
+ <tr><td>🧺 통발</td><td style="white-space:normal">${L('traps').map(x=>GN.traps[x]||x).join(' · ')||'(없음)'}${g.trap&&g.trap.lv?` · 지금 쳐 둔 통발: ${GN.traps[g.trap.lv]||g.trap.lv}`:''}</td></tr>
+ <tr><td>🪱 낚시 미끼</td><td>🔮 프리즘 구슬 ${g.bt7|0}개 · 🍡 용궁 떡집 경단 ${g.btR|0}개</td></tr><tr><td>🧺 통발 미끼</td><td>🍯 용궁 꿀떡 주머니 ${g.tbr|0}개 · 💎 칠색 진주 이슬 ${g.tbp|0}개</td></tr>
  <tr><td>🐠 수조</td><td>${50+(g.tankUp|0)*10}칸 (+${(g.tankUp|0)*10}칸 · ${g.tankUp|0}단계)</td></tr><tr><td>🎫 복권</td><td>무료 복권 ${g.freeLot|0}장${g.lotPend?' · 긁지 않은 복권 1장':''}${g.stats&&g.stats.lotN?` · 지금까지 ${g.stats.lotN}장`:''}</td></tr></table>`;}
 const nm=id=>NM[id]?`${NM[id][0]} ★${Math.max(1,NM[id][1])}`:id;
 const ikey=(o,i)=>o.id+'|'+(+o.t||(1000+i))+'|'+(+o.s);
@@ -118,8 +169,8 @@ async function restore(ts,mode){if(!confirm(mode==='replace'?`${fmt(ts)} 저장�
  try{const j=await call('admin-restore',{ts,mode:mode||'merge'});msg(`${mode==='replace'?'되돌렸어요':'합쳐 넣었어요'} · 수조 ${j.sum.tank} · 가방 ${j.sum.bag} · 도감 ${j.sum.book}종. 유저가 게임을 켜 두었다면 몇 분 안에 자동으로 반영돼요.`,true);setTimeout(load,800);}catch(e){msg(e.message,false);}}
 function chk(k){return[...document.querySelectorAll(`.chips[data-k=${k}] input:checked`)].map(x=>+x.value);}
 const NAMES={floats:['','🦈 상어 지느러미찌','💡 꼬마 등대찌','🏰 용궁 산호성 찌'],reels:['','🐚 소라 껍데기 릴','🐋 황금 고래 릴']};
-function itTxt(it){it=it||{};const a=[];if(it.money)a.push(`💰 ${(+it.money).toLocaleString()} 몰랑`);if(it.lot)a.push(`🎫 무료 복권 ${it.lot}장`);(it.floats||[]).forEach(x=>a.push(NAMES.floats[x]));(it.reels||[]).forEach(x=>a.push(NAMES.reels[x]));(it.rods||[]).forEach(x=>a.push(`🎣 ★${x} 낚싯대`));if(it.tank)a.push(`🐠 수조 +${it.tank*10}칸`);(it.fish||[]).forEach(f=>a.push(`🐟 ${NM[f.id]?NM[f.id][0]:f.id} ${f.s}cm → ${f.to==='tank'?'수조':'가방'}`));return a.join(' · ')||'(메시지만)';}
-async function sendGift(){const all=$('gAll').checked;const body={all,money:+$('gMoney').value||0,lot:+$('gLot').value||0,tank:+$('gTank').value||0,floats:chk('floats'),reels:chk('reels'),rods:chk('rods'),msg:$('gMsg').value.trim()};const FL=fishList();if(FL.bad.length){msg(`물고기 ${FL.bad.join(', ')}번째 줄: 물고기 종류와 크기(1~2000cm)를 모두 넣어 주세요`,false);$('gOut').innerHTML=`<p class="err" style="font-weight:700">물고기 ${FL.bad.join(', ')}번째 줄을 확인해 주세요 (종류와 크기 모두 필요)</p>`;return;}body.fish=FL.out;
+function itTxt(it){it=it||{};const a=[];if(it.money)a.push(`💰 ${(+it.money).toLocaleString()} 몰랑`);if(it.lot)a.push(`🎫 무료 복권 ${it.lot}장`);(it.floats||[]).forEach(x=>a.push(NAMES.floats[x]));(it.reels||[]).forEach(x=>a.push(NAMES.reels[x]));(it.rods||[]).forEach(x=>a.push(`🎣 ★${x} 낚싯대`));(it.traps||[]).forEach(x=>a.push(`🧺 ${GN.traps[x]||x}`));if(it.bt7)a.push(`🔮 프리즘 구슬 ${it.bt7}개`);if(it.btR)a.push(`🍡 용궁 떡집 경단 ${it.btR}개`);if(it.tbr)a.push(`🍯 용궁 꿀떡 주머니 ${it.tbr}개`);if(it.tbp)a.push(`💎 칠색 진주 이슬 ${it.tbp}개`);if(it.tank)a.push(`🐠 수조 +${it.tank*10}칸`);(it.fish||[]).forEach(f=>a.push(`🐟 ${NM[f.id]?NM[f.id][0]:f.id} ${f.s}cm → ${f.to==='tank'?'수조':'가방'}`));return a.join(' · ')||'(메시지만)';}
+async function sendGift(){const all=$('gAll').checked;const body={all,money:+$('gMoney').value||0,lot:+$('gLot').value||0,tank:+$('gTank').value||0,floats:chk('floats'),reels:chk('reels'),rods:chk('rods'),traps:chk('traps'),bt7:+$('gBt7').value||0,btR:+$('gBtR').value||0,tbr:+$('gTbr').value||0,tbp:+$('gTbp').value||0,msg:$('gMsg').value.trim()};const FL=fishList();if(FL.bad.length){msg(`물고기 ${FL.bad.join(', ')}번째 줄: 물고기 종류와 크기(1~2000cm)를 모두 넣어 주세요`,false);$('gOut').innerHTML=`<p class="err" style="font-weight:700">물고기 ${FL.bad.join(', ')}번째 줄을 확인해 주세요 (종류와 크기 모두 필요)</p>`;return;}body.fish=FL.out;
  if(!all&&!$('u').value.trim()){msg('보상을 받을 유저 아이디를 위에 넣어 주세요',false);return;}
  const who=all?'⚠ 모든 유저':`‘${$('u').value.trim()}’`;if(!confirm(`${who}에게 보낼까요?\n\n${itTxt(body)}${body.msg?'\n메시지: '+body.msg:''}`))return;
  if(all&&!confirm('정말 모든 유저에게 보낼까요? 되돌리기 어려워요.'))return;
@@ -137,6 +188,24 @@ function addFishRow(){if($('gFish').children.length>=30){alert('한 번에 30마
 function fishList(){const out=[],bad=[];[...$('gFish').children].forEach((r,i)=>{const id=r.querySelector('.fsp').value,s=+r.querySelector('.fsz').value,to=r.querySelector('.fto').value;if(!id&&!s)return;if(!id||!(s>=1&&s<=2000))bad.push(i+1);else out.push({id,s:Math.round(s*10)/10,to});});return{out,bad};}
 $('gFishAdd').onclick=addFishRow;addFishRow();
 $('gSend').onclick=sendGift;$('gHist').onclick=giftHist;
+/* 🔐 관리자 키 → 맞으면 관리자 화면 */
+let ULIST=[],UBT=0,UOLD=false;
+/* 서버가 예전 버전이면 닉네임이 {"a":..,"b":..,"nk":..} 묶음 그대로 와요 → 게임과 같은 규칙으로 닉네임 글자로 바꿔요 */
+const N_ADJ=['졸린','느긋한','수줍은','배고픈','행복한','조용한','용감한','꼼꼼한','엉뚱한','다정한','새벽의','반짝이는','동글동글한','씩씩한','몽글몽글한','하품하는','기다리는','낭만적인','차분한','깜찍한','부지런한','느릿느릿한','콧노래하는','멍때리는','설레는','포근한','잔잔한','노을빛','별빛','따끈한','말랑한','성실한','수상한','신난','꿈꾸는','해맑은','소심한','당당한','폭신한','산책하는'],N_NOUN=['망둥어','갈매기','고등어','볼락','우럭','광어','문어','해파리','소라','조개','꽃게','전갱이','붕어','잉어','메기','낚시꾼','선장','등대지기','파도','물결','돌고래','해달','펭귄','수달','불가사리','오징어','새우','미역','거북이','물개','복어','고래','해마','다람쥐','너구리','토끼','고양이','강아지','부엉이','반딧불이'];
+function nickTxt(v){if(typeof v!=='string')return '';const t=v.trim();if(t[0]!=='{')return t;try{const o=JSON.parse(t);if(typeof o.nk==='string'&&o.nk.trim())return o.nk.trim();if(Number.isInteger(o.a)&&Number.isInteger(o.b))return N_ADJ[Math.abs(o.a)%N_ADJ.length]+' '+N_NOUN[Math.abs(o.b)%N_NOUN.length];}catch(e){}return '';}
+function uSet(j){UOLD=!(j&&typeof j.bookTotal==='number');UBT=(j&&j.bookTotal)||0;ULIST=((j&&j.list)||[]).map(x=>({...x,nick:nickTxt(x.nick)}));uShow();}
+async function gate(e){e&&e.preventDefault();const key=$('gk').value;if(!key){$('gErr').textContent='관리자 키를 입력해 주세요';return;}$('gGo').disabled=true;$('gErr').textContent='';
+ try{const r=await fetch('/api/acct/admin-users',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({admin:key})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||('오류 '+r.status));
+  $('k').value=key;$('gk').value='';$('gate').remove();$('main').hidden=false;uSet(j);try{prLoad(true);irLoad(true);ntfLoad();}catch(er){}}catch(err){$('gErr').textContent=err.message;$('gGo').disabled=false;$('gk').select();}}
+$('gateF').onsubmit=gate;
+function uShow(){const q=$('uQ').value.trim().toLowerCase(),srt=$('uSort').value;let L=ULIST.slice();if(q)L=L.filter(x=>x.id.toLowerCase().includes(q)||(x.nick||'').toLowerCase().includes(q));
+ if(srt==='new')L.reverse();else if(srt==='seen')L.sort((a,b)=>(b.seen||0)-(a.seen||0));else if(srt==='book')L.sort((a,b)=>(b.book||0)-(a.book||0)||a.no-b.no);
+ const d=ts=>ts?new Date(ts).toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'-';
+ $('uSum').textContent=`· 전체 ${ULIST.length}명${q?` · 찾은 ${L.length}명`:''}`;
+ $('uOut').innerHTML=(UOLD?'<p class="err" style="margin:0 0 8px">⚠️ 게임 서버(src/index.js)가 아직 예전 버전이라 도감 수를 받아오지 못했어요. zip의 src/index.js를 올려 배포하면 도감 수가 나와요.</p>':'')+'<table class="ulist"><tr><th style="text-align:right">순서</th><th>가입한 날</th><th>아이디</th><th>닉네임</th><th style="text-align:right">도감</th><th>마지막 접속</th></tr>'+(L.length?L.map(x=>`<tr><td class="no">${x.no}번째</td><td>${d(x.created)}</td><td><a data-u="${hEsc(x.id)}">${hEsc(x.id)}</a></td><td>${x.nick?hEsc(x.nick):'<span class="est">(아직 기록 없음)</span>'}</td><td class="bk">${UOLD?'<span class="est">서버 업데이트 필요</span>':`${x.book||0} / ${UBT} <span class="est">(${Math.round((x.book||0)/UBT*100)}%)</span>`}</td><td>${d(x.seen)}${x.est?' <span class="est">(추정)</span>':''}</td></tr>`).join(''):'<tr><td colspan="6">맞는 유저가 없어요</td></tr>')+'</table>'+(ULIST.some(x=>x.est)?'<p class="note" style="margin-top:6px">(추정) = 이번 업데이트 전부터 접속하지 않은 계정이에요. 마지막 정기 저장·로그인 기록으로 계산했어요. 다음 접속부터는 정확히 기록돼요.</p>':'');
+ $('uOut').querySelectorAll('[data-u]').forEach(a=>a.onclick=()=>{$('u').value=a.dataset.u;load();$('u').scrollIntoView({behavior:'smooth',block:'center'});});}
+async function uLoad(){try{const j=await call('admin-users',{});uSet(j);}catch(e){$('uOut').innerHTML=`<p class="err">${hEsc(e.message)}</p>`;}}
+$('uQ').oninput=uShow;$('uSort').onchange=uShow;$('uLoad').onclick=uLoad;
 $('go').onclick=load;$('u').addEventListener('keydown',e=>{if(e.key==='Enter')load();});
 /* 🏆 명예의 전당 이름 정리 */
 const hEsc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -156,6 +225,83 @@ function opShow(list){const o=$('opOut');if(!list.length){o.innerHTML='<p class=
  o.querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{if(!confirm(b.dataset.op+' 계정의 운영자 등록을 해제할까요?'))return;try{const j=await call('admin-opdel',{opid:b.dataset.op});opShow(j.list);}catch(e){alert(e.message);}});}
 $('opAdd').onclick=async()=>{const id=$('opId').value.trim().toLowerCase();if(!id){alert('아이디를 적어 주세요');return;}try{const j=await call('admin-opadd',{opid:id});opShow(j.list);$('opId').value='';}catch(e){$('opOut').innerHTML=`<p class="err">${hEsc(e.message)}</p>`;}};
 $('opLs').onclick=async()=>{try{const j=await call('admin-opls',{});opShow(j.list);}catch(e){$('opOut').innerHTML=`<p class="err">${hEsc(e.message)}</p>`;}};$('hNoOwn').onchange=()=>{if($('hOut').querySelector('table'))hLoad();};
+
+/* ---------- 🔑 비밀번호 찾기 탭 ---------- */
+document.querySelectorAll('.atabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.atabs button').forEach(x=>x.classList.toggle('on',x===b));for(const t of['tabA','tabI','tabP'])$(t).hidden=t!==b.dataset.t;if(b.dataset.t==='tabP')setTimeout(()=>$('pwId').focus(),0);});
+$('pwF').onsubmit=async e=>{e.preventDefault();const id=$('pwId').value.trim().toLowerCase(),out=$('pwOut');out.innerHTML='';
+ if(!/^[a-z0-9가-힣_]{3,12}$/.test(id)){out.innerHTML='<p class="err">아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요</p>';return;}
+ if(!confirm(`'${id}' 회원의 임시 비밀번호를 만들까요?\n\n지금 쓰던 비밀번호는 바로 쓸 수 없게 되고, 로그인돼 있던 기기는 모두 로그아웃돼요.`))return;
+ $('pwGo').disabled=true;
+ try{const j=await call('admin-tmppw',{id});const ex=new Date(j.exp).toLocaleString('ko-KR');
+  const msg=`[아몰랑아일랜드] ${j.id} 님의 임시 비밀번호는 ${j.tmp} 이에요.\n게임 로그인 화면에서 아이디와 임시 비밀번호로 로그인하면 새 비밀번호를 정할 수 있어요.\n임시 비밀번호는 ${ex}까지 쓸 수 있어요.`;
+  out.innerHTML=`<div class="pwbox"><div>✅ <b>${hEsc(j.id)}</b>${j.nick?` (${hEsc(j.nick)})`:''} 회원의 임시 비밀번호를 만들었어요 <span class="note">· 가입 ${j.created?new Date(j.created).toLocaleDateString('ko-KR'):'-'} · 마지막 접속 ${j.seen?new Date(j.seen).toLocaleString('ko-KR'):'-'}</span></div>
+   <div><span class="pw">${hEsc(j.tmp)}</span><button type="button" id="pwCp1" class="ghost">비밀번호 복사</button> <button type="button" id="pwCp2" class="ghost">안내 문구 복사</button></div>
+   <div class="note">⏰ ${hEsc(ex)}까지 쓸 수 있어요 · 이 창을 벗어나면 다시 볼 수 없어요</div>
+   <div class="msgtxt">${hEsc(msg)}</div></div>`;
+  const cp=(t,b)=>{const done=()=>{const o=b.textContent;b.textContent='복사했어요 ✓';setTimeout(()=>b.textContent=o,1500);};try{navigator.clipboard.writeText(t).then(done,()=>{prompt('복사해 주세요',t);});}catch(er){prompt('복사해 주세요',t);}};
+  $('pwCp1').onclick=()=>cp(j.tmp,$('pwCp1'));$('pwCp2').onclick=()=>cp(msg,$('pwCp2'));
+ }catch(er){out.innerHTML=`<p class="err">${hEsc(er.message)}${/not found|404/.test(er.message)?' — 서버 파일(src/index.js)을 새 버전으로 올려 주세요':''}</p>`;}
+ finally{$('pwGo').disabled=false;}};
+
+/* ---------- 📨 임시 비밀번호 요청 목록 ---------- */
+let PRL=[],PRBT=0;const prTmp={};
+const SUBJ_PW='[아몰랑아일랜드] 임시 비밀번호 안내',SUBJ_ID='[아몰랑아일랜드] 아이디 안내';
+function ctTxt(x){return x.email?`<span style="white-space:nowrap">📧 <b>${hEsc(x.email)}</b></span>`:x.phone?`<span style="white-space:nowrap">📱 <b>${hEsc(x.phone)}</b></span> <span class="note">(예전 휴대폰 요청)</span>`:'<span class="note">(연락처 없음)</span>';}
+function sendA(x,subj,body,label,extra){return x.email?`<a class="smsb"${extra||''} href="mailto:${hEsc(x.email).replace(/[?#&]/g,'')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}">📧 ${label} 메일로 보내기</a>`:x.sms?`<a class="smsb"${extra||''} href="sms:${hEsc(x.sms)}?&body=${encodeURIComponent(body)}">📱 ${label} 문자로 보내기</a>`:'';}
+const prAgo=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?'방금':m<60?`${m}분 전`:m<1440?`${Math.floor(m/60)}시간 전`:`${Math.floor(m/1440)}일 전`;};
+const prD=t=>t?new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
+function prMsg(id,tmp,exp){return `[아몰랑아일랜드] ${id} 님의 임시 비밀번호는 ${tmp} 이에요.\n게임 로그인 화면에서 아이디와 임시 비밀번호로 로그인하면 새 비밀번호를 정할 수 있어요.\n임시 비밀번호는 ${new Date(exp).toLocaleString('ko-KR')}까지 쓸 수 있어요.`;}
+async function prLoad(quiet){try{const j=await call('admin-pwreqs',{});PRL=j.list||[];PRBT=j.bookTotal||0;prShow();}catch(e){if(!quiet)$('prOut').innerHTML=`<p class="err">${hEsc(e.message)}${/not found|404/.test(e.message)?' — 서버 파일(src/index.js)을 새 버전으로 올려 주세요':''}</p>`;else $('prOut').innerHTML=`<p class="err">${hEsc(e.message)}</p>`;}}
+function prShow(){const W=PRL.filter(x=>x.st==='wait'),D=PRL.filter(x=>x.st!=='wait');const bd=$('prBadge');bd.hidden=!W.length;bd.textContent=W.length;$('prSum').textContent=`· 기다리는 요청 ${W.length}건`;
+ let h=W.length?'<table class="prt"><tr><th>요청</th><th>아이디 · 이메일</th><th>본인 확인 메모 (회원이 적은 것)</th><th>실제 계정 정보</th><th>처리</th></tr>'+W.map(x=>{const t=prTmp[x.rid];
+  return `<tr data-r="${hEsc(x.rid)}"><td>${prAgo(x.ts)}<br><span class="note">${prD(x.ts)}</span></td>
+  <td><b>${hEsc(x.id)}</b><br>${ctTxt(x)}</td>
+  <td>${x.memo?`<div class="memo">${hEsc(x.memo)}</div>`:'<span class="note">(적지 않음)</span>'}</td>
+  <td class="real">닉네임 <b>${x.nick?hEsc(x.nick):'-'}</b><br>가입 ${prD(x.created)}<br>마지막 접속 ${prD(x.seen)}<br>도감 ${x.book} / ${PRBT} · 낚싯대 ★${x.rod||1} · ${Number(x.money).toLocaleString('ko-KR')}몰랑${x.tmp?`<br><span style="color:#c2384d">🔑 임시 비밀번호 발급됨 (${prD(x.tmp)}까지)</span>`:''}</td>
+  <td class="act">${t?`<div class="pwbox" style="padding:8px 10px"><span class="pw" style="font-size:20px">${hEsc(t.tmp)}</span><br>
+   ${sendA(x,SUBJ_PW,prMsg(x.id,t.tmp,t.exp),'임시 비밀번호')}<button type="button" class="ghost" data-a="cp">안내 문구 복사</button><br>
+   <button type="button" data-a="done" style="background:#2f8a5b">✅ 메일 보냈어요 (완료)</button></div>`
+   :`<button type="button" data-a="tmp" style="background:#c2384d">임시 비밀번호 만들기</button><br>`}<button type="button" class="warn" data-a="del" style="padding:5px 10px">요청 삭제</button></td></tr>`;}).join('')+'</table>':'<p class="note">기다리는 요청이 없어요.</p>';
+ if(D.length)h+=`<details style="margin-top:10px"><summary class="note" style="cursor:pointer">처리한 요청 ${D.length}건 (최근 30일 · 이메일 주소는 지워졌어요)</summary><table><tr><th>요청한 때</th><th>아이디</th><th>결과</th><th>처리한 때</th></tr>${D.map(x=>`<tr><td>${prD(x.ts)}</td><td>${hEsc(x.id)}</td><td>${x.st==='done'?'✅ 보냄':'🗑️ 삭제'}</td><td>${prD(x.dts)}</td></tr>`).join('')}</table></details>`;
+ $('prOut').innerHTML=h;}
+$('prRf').onclick=()=>prLoad();
+$('prOut').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const tr=b.closest('tr');const rid=tr&&tr.dataset.r;const x=PRL.find(q=>q.rid===rid);if(!x)return;const a=b.dataset.a;
+ try{if(a==='tmp'){if(!confirm(`'${x.id}' 회원의 임시 비밀번호를 만들까요?\n\n본인 확인 메모와 실제 계정 정보가 맞는지 확인했나요?\n지금 쓰던 비밀번호는 바로 쓸 수 없게 되고, 로그인돼 있던 기기는 모두 로그아웃돼요.`))return;b.disabled=true;const j=await call('admin-tmppw',{id:x.id});prTmp[rid]={tmp:j.tmp,exp:j.exp};x.tmp=j.exp;prShow();}
+  else if(a==='cp'){const t=prTmp[rid];const m=prMsg(x.id,t.tmp,t.exp);try{await navigator.clipboard.writeText(m);const o=b.textContent;b.textContent='복사했어요 ✓';setTimeout(()=>b.textContent=o,1500);}catch(er){prompt('복사해 주세요',m);}}
+  else if(a==='done'){if(!confirm(`'${x.id}' 회원에게 메일을 보냈나요?\n완료하면 이메일 주소는 지워져요.`))return;await call('admin-pwreq-done',{rid,st:'done'});delete prTmp[rid];prLoad();}
+  else if(a==='del'){if(!confirm(`'${x.id}' 회원의 요청을 삭제할까요? (이메일 주소도 지워져요)${prTmp[rid]?'\n\n⚠️ 이미 만든 임시 비밀번호는 그대로 남아 있어요.':''}`))return;await call('admin-pwreq-done',{rid,st:'dismiss'});delete prTmp[rid];prLoad();}
+ }catch(er){alert(er.message);b.disabled=false;}};
+document.querySelector('.atabs button[data-t="tabP"]').addEventListener('click',()=>prLoad(true));
+
+/* ---------- 🪪 아이디 찾기 요청 목록 ---------- */
+let IRL=[],IRBT=0;
+function irMsg(nick,id){return `[아몰랑아일랜드] 캐릭터 '${nick}'의 아이디는 ${id} 이에요.\n비밀번호도 잊으셨다면 게임 로그인 화면의 [비밀번호를 잊었어요]에서 임시 비밀번호를 요청해 주세요.`;}
+function irNoMsg(nick){return `[아몰랑아일랜드] 알려 주신 캐릭터 이름 '${nick}'(으)로 가입된 아이디를 찾지 못했어요. 캐릭터 이름을 다시 확인해 게임 로그인 화면의 [아이디를 잊었어요]에서 다시 요청해 주세요.`;}
+async function irLoad(quiet){try{const j=await call('admin-idreqs',{});IRL=j.list||[];IRBT=j.bookTotal||0;irShow();}catch(e){$('irOut').innerHTML=`<p class="err">${hEsc(e.message)}${/not found|404/.test(e.message)?' — 서버 파일(src/index.js)을 새 버전으로 올려 주세요':''}</p>`;}}
+function irCand(x,u,tag){return `<div class="cand"><div><b style="font-size:15px">${hEsc(u.id)}</b> ${tag} <span class="note">닉네임 ${hEsc(u.nick)}</span><br><span class="real">가입 ${prD(u.created)} · 마지막 접속 ${prD(u.seen)} · 도감 ${u.book} / ${IRBT} · 낚싯대 ★${u.rod} · ${Number(u.money).toLocaleString('ko-KR')}몰랑</span></div>
+ <div>${sendA(x,SUBJ_ID,irMsg(x.nick,u.id),'이 아이디')}<button type="button" class="ghost" data-a="cp" data-id="${hEsc(u.id)}">문구 복사</button></div></div>`;}
+function irShow(){const W=IRL.filter(x=>x.st==='wait'),D=IRL.filter(x=>x.st!=='wait');const bd=$('irBadge');bd.hidden=!W.length;bd.textContent=W.length;$('irSum').textContent=`· 기다리는 요청 ${W.length}건`;
+ let h=W.length?'<table class="prt"><tr><th style="width:130px">요청</th><th style="width:200px">캐릭터 이름 · 이메일</th><th>캐릭터 이름이 맞는 계정</th><th style="width:150px">처리</th></tr>'+W.map(x=>`<tr data-r="${hEsc(x.rid)}"><td>${prAgo(x.ts)}<br><span class="note">${prD(x.ts)}</span></td>
+  <td><b>${hEsc(x.nick)}</b><br>${ctTxt(x)}</td>
+  <td>${x.exact.length?x.exact.map(u=>irCand(x,u,'<span class="okt">이름 같음</span>')).join(''):`<div class="note" style="margin-bottom:6px">❌ 캐릭터 이름이 똑같은 계정이 없어요.</div>${sendA(x,SUBJ_ID,irNoMsg(x.nick),"'못 찾았어요'",' style="background:#7a8597"')}<button type="button" class="ghost" data-a="cpno">문구 복사</button>`}
+   ${x.near.length?`<details style="margin-top:6px"${x.exact.length?'':' open'}><summary class="note" style="cursor:pointer">비슷한 이름 ${x.near.length}개</summary>${x.near.map(u=>irCand(x,u,'<span class="nrt">비슷함</span>')).join('')}</details>`:''}</td>
+  <td class="act"><button type="button" data-a="done" style="background:#2f8a5b">✅ 메일 보냈어요 (완료)</button><br><button type="button" class="warn" data-a="del" style="padding:5px 10px">요청 삭제</button></td></tr>`).join('')+'</table>':'<p class="note">기다리는 요청이 없어요.</p>';
+ if(D.length)h+=`<details style="margin-top:10px"><summary class="note" style="cursor:pointer">처리한 요청 ${D.length}건 (최근 30일 · 이메일 주소는 지워졌어요)</summary><table><tr><th>요청한 때</th><th>캐릭터 이름</th><th>결과</th><th>처리한 때</th></tr>${D.map(x=>`<tr><td>${prD(x.ts)}</td><td>${hEsc(x.nick)}</td><td>${x.st==='done'?'✅ 보냄':'🗑️ 삭제'}</td><td>${prD(x.dts)}</td></tr>`).join('')}</table></details>`;
+ $('irOut').innerHTML=h;}
+$('irRf').onclick=()=>irLoad();
+$('irOut').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const tr=b.closest('tr[data-r]');const rid=tr&&tr.dataset.r;const x=IRL.find(q=>q.rid===rid);if(!x)return;const a=b.dataset.a;
+ const cp=async m=>{try{await navigator.clipboard.writeText(m);const o=b.textContent;b.textContent='복사했어요 ✓';setTimeout(()=>b.textContent=o,1500);}catch(er){prompt('복사해 주세요',m);}};
+ try{if(a==='cp')await cp(irMsg(x.nick,b.dataset.id));else if(a==='cpno')await cp(irNoMsg(x.nick));
+  else if(a==='done'){if(!confirm(`'${x.nick}' 요청에 메일을 보냈나요?\n완료하면 이메일 주소는 지워져요.`))return;await call('admin-idreq-done',{rid,st:'done'});irLoad();}
+  else if(a==='del'){if(!confirm(`'${x.nick}' 요청을 삭제할까요? (이메일 주소도 지워져요)`))return;await call('admin-idreq-done',{rid,st:'dismiss'});irLoad();}
+ }catch(er){alert(er.message);}};
+document.querySelector('.atabs button[data-t="tabI"]').addEventListener('click',()=>irLoad(true));
+
+/* ---------- 📧 메일 알림 상태 ---------- */
+let NTF=null;
+function ntfShow(msg){document.querySelectorAll('.ntf .ntxt').forEach(e=>e.innerHTML=msg||(NTF&&NTF.on?`📧 메일 알림 <span class="on">켜짐</span> · 요청이 오면 <b>${hEsc(NTF.to)}</b>(으)로 알려 드려요`:`📧 메일 알림 <span class="off">꺼짐</span> · Cloudflare 비밀값 <b>RESEND_API_KEY</b>와 <b>NOTIFY_EMAIL</b>을 넣으면 켜져요`));document.querySelectorAll('.ntf .ntest').forEach(b=>b.hidden=!(NTF&&NTF.on));}
+async function ntfLoad(){try{NTF=await call('admin-notify',{});ntfShow();}catch(e){ntfShow(`📧 메일 알림 상태를 못 불러왔어요 (${hEsc(e.message)}${/not found|404/.test(e.message)?' — 서버 파일(src/index.js)을 새 버전으로 올려 주세요':''})`);}}
+document.querySelectorAll('.ntf .ntest').forEach(b=>b.onclick=async()=>{b.disabled=true;const o=b.textContent;b.textContent='보내는 중…';try{await call('admin-notify',{test:true});b.textContent='보냈어요 ✓ 메일함을 확인해 주세요';setTimeout(()=>b.textContent=o,4000);}catch(e){alert('테스트 메일을 보내지 못했어요: '+e.message);b.textContent=o;}finally{b.disabled=false;}});
 </script>
 </body>
 </html>
