@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-03a">
+<meta name="amollang-build" content="2026-12-03b">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -515,6 +515,7 @@ body.hudt1 .hud .t{font-size:13px;letter-spacing:0}body.hudt1 .btns{gap:3px}body
 .tkcard{max-width:360px;width:100%;background:#fffaf0;border-radius:18px;padding:20px 18px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);color:#3a2f22}
 .tkcard .tkem{font-size:34px}.tkcard b{display:block;font-size:17px;margin:4px 0 8px}.tkcard p{font-size:13.5px;line-height:1.6;margin:0 0 12px}.tkcard p em{font-style:normal;color:#c0392b;font-weight:800}
 .tkchk{display:flex;gap:7px;align-items:center;justify-content:center;font-size:13px;color:#5a4c3a;margin-bottom:14px;cursor:pointer}.tkchk input{width:17px;height:17px}
+.tkcard p{margin-bottom:16px}.tkcard b.tkn{display:block;font-size:14.5px;margin:0 0 6px;color:#2a5f86}.tkbtns button.rel{background:#2f8fc4}
 .tkbtns{display:flex;gap:8px}.tkbtns button{flex:1;border:0;border-radius:12px;padding:11px 8px;font:800 14.5px "AmoEmoji",system-ui,sans-serif;cursor:pointer;background:#3aa0d8;color:#fff}.tkbtns button.ghost{background:#ece3d2;color:#5a4c3a}
 .irow.tnk canvas{width:96px;height:70px;background:linear-gradient(#f2fbff,#d9f0fb);border-radius:10px}.irow.tnk{background:linear-gradient(90deg,#eaf8ff,#fff)}.irow.tnk.on{border-color:#4cc38a}
 @media (max-width:520px){.irow.tnk canvas{width:70px;height:52px}#shop .tabs{gap:4px}#shop .tabs button{font-size:12.5px;padding-left:2px;padding-right:2px;white-space:nowrap;letter-spacing:-0.4px;min-width:0}}
@@ -4204,7 +4205,7 @@ function renderBag(){$('bagMoney').textContent=`${fmtM(GS.money)} 몰랑`;
   const list=document.createElement('div');list.className='ilist';
   groupFish(GS.bag,(a,b)=>b.s-a.s).forEach(([gk,ga])=>{list.appendChild(fishGrpHead(gk,ga.length,'마리'));ga.forEach(it=>{const sp=SP_BY[it.id];if(!sp)return;const row=itemRow(sp,it.s,`${starStr(starOf(sp))} · ${fmtM(itemPrice(it))} 몰랑${it.x===3?' · 🔥×3':''}${it.k?' · <b class="lkt">🔒 판매 보호</b>':''}`,true);if(it.k)row.classList.add('locked');row.querySelector('.acts').appendChild(lockBtn(it,renderBag));
    const b1=document.createElement('button');b1.textContent='🐠 수조로';b1.onclick=()=>{if(tank.length>=tankCap()){toast(`수조가 꽉 찼어요 (${tankCap()}마리) · 🐉 상점에서 큰 수조로 바꿀 수 있어요`,3400);return;}tankConfirm(()=>{if(!GS.bag.includes(it)||tank.length>=tankCap())return;GS.bag=GS.bag.filter(x=>x!==it);tank.push({id:it.id,s:it.s,t:newT(),...(it.x===3?{x:3}:{})});saveTank();markSave();sfx.pop();renderBag();toast(`🐠 ${sp.name}을(를) 수조에 넣었어요`);});};
-   const b2=document.createElement('button');b2.className='ghost';b2.textContent='놓아주기';b2.onclick=()=>{GS.bag=GS.bag.filter(x=>x!==it);markSave();sfx.splash(0.2);renderBag();toast(`잘 가, ${sp.name}!`);};
+   const b2=document.createElement('button');b2.className='ghost';b2.textContent='놓아주기';b2.onclick=()=>{releaseConfirm(sp,it.s,()=>{if(!GS.bag.includes(it))return;GS.bag=GS.bag.filter(x=>x!==it);markSave();sfx.splash(0.2);renderBag();toast(`잘 가, ${sp.name}!`);});};
    row.querySelector('.acts').append(b1,b2);list.appendChild(row);});});box.appendChild(list);}
  if(bagTab==='gear'){
   const baitTop=baitCnt(BAITS.b7)>0||baitCnt(BAITS.br)>0||(GS.tbr|0)>0||(GS.tbp|0)>0;if(baitTop)renderBaitGear(box);
@@ -6621,7 +6622,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-03a';
+const BUILD='2026-12-03b';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -7084,25 +7085,24 @@ function renderTankShop(box){const lv=GS.tankUp|0,cap=tankCap(),max=lv>=TANK_LV_
  if(max){b.textContent='최대';b.disabled=true;}else{b.innerHTML=`${fmtM(TANK_PRICE)}<small>몰랑</small>`;b.className='buy'+(GS.money<TANK_PRICE?' poor':'');b.onclick=buyTankUp;}
  acts.appendChild(b);row.append(c,tx,acts);list.appendChild(row);box.appendChild(list);}
 /* ---------- v40: 수조는 '구경 전용' — 수조 물고기는 가방으로 못 옮기고 팔 수 없어요 ---------- */
-const TANKASK_KEY='monggeul-tank-noask';
-function tankAskOff(){try{return localStorage.getItem(TANKASK_KEY)==='1';}catch(e){return false;}}
+const TANKASK_KEY='monggeul-tank-noask';try{localStorage.removeItem(TANKASK_KEY);}catch(e){}
+function tankAskOff(){return false;}
 let tankAskCb=null;
-function tankConfirm(cb){if(tankAskOff()){cb();return;}tankAskCb=cb;let el=$('tankAsk');
- if(!el){el=document.createElement('div');el.id='tankAsk';el.className='tkask';
-  el.innerHTML=`<div class="tkcard"><div class="tkem">🐠</div><b>수조에 넣을까요?</b>
-  <p>수조에 넣은 물고기는 <em>다시 가방으로 옮기거나 팔 수 없어요.</em><br>수조에서는 헤엄치는 모습을 구경하고, 놓아주기만 할 수 있어요.</p>
-  <label class="tkchk"><input type="checkbox" id="tankAskNo"> 다시 띄우지 않음 (다음부터 바로 수조에 넣어요)</label>
-  <div class="tkbtns"><button class="ghost" id="tankAskCancel">취소</button><button id="tankAskOk">🐠 수조에 넣기</button></div></div>`;
-  document.body.appendChild(el);
-  $('tankAskOk').onclick=()=>tankAskClose(true);$('tankAskCancel').onclick=()=>tankAskClose(false);
+/* 공용 확인창: 수조에 넣기 · 놓아주기 (항상 물어요) */
+function fishAsk(o,cb){tankAskCb=cb;let el=$('tankAsk');
+ if(!el){el=document.createElement('div');el.id='tankAsk';el.className='tkask';document.body.appendChild(el);
   el.addEventListener('click',e=>{if(e.target===el)tankAskClose(false);});}
- $('tankAskNo').checked=false;el.classList.add('on');}
+ el.innerHTML=`<div class="tkcard"><div class="tkem">${o.em}</div><b>${o.t}</b><p>${o.p}</p>
+  <div class="tkbtns"><button class="ghost" id="tankAskCancel">취소</button><button id="tankAskOk"${o.cls?` class="${o.cls}"`:''}>${o.ok}</button></div></div>`;
+ $('tankAskOk').onclick=()=>tankAskClose(true);$('tankAskCancel').onclick=()=>tankAskClose(false);
+ el.classList.add('on');}
+function tankConfirm(cb){fishAsk({em:'🐠',t:'정말 수조에 넣을까요?',p:'수조에 넣은 물고기는 <em>다시 가방으로 옮기거나 팔 수 없어요.</em><br>수조에서는 헤엄치는 모습을 구경하고, 놓아주기만 할 수 있어요.',ok:'🐠 수조에 넣기'},cb);}
+function releaseConfirm(sp,size,cb){fishAsk({em:'🌊',t:'정말 놓아줄까요?',p:`<b class="tkn">🐟 ${sp.name}${size?` · ${fmtSize(size)}`:''}</b>놓아준 물고기는 <em>다시 되돌릴 수 없어요.</em>`,ok:'🌊 놓아주기',cls:'rel'},cb);}
 function tankAskClose(ok){const el=$('tankAsk');if(!el||!el.classList.contains('on'))return;el.classList.remove('on');
- if(ok&&$('tankAskNo').checked){try{localStorage.setItem(TANKASK_KEY,'1');}catch(e){}}
  const cb=tankAskCb;tankAskCb=null;if(ok&&cb)cb();}
 window.addEventListener('keydown',e=>{const el=$('tankAsk');if(!el||!el.classList.contains('on'))return;
  if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();tankAskClose(true);}else if(e.code==='Escape'){e.preventDefault();tankAskClose(false);}
- else if(e.code==='Space'&&e.target!==$('tankAskNo')){e.preventDefault();$('tankAskNo').checked=!$('tankAskNo').checked;}
+ else if(e.code==='Space'){e.preventDefault();}
  e.stopImmediatePropagation();},true);
 function keepFish(){if(!fish)return;if(tank.length>=tankCap()){keepFish0();return;}tankConfirm(()=>{if(fish)keepFish0();});}
 /* ---------- v42: 🧵 릴 (소라 껍데기 릴 · 황금 고래 릴) ---------- */
