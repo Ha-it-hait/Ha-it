@@ -29,9 +29,9 @@
 <body>
 <div id="gate"><form class="gcard" id="gateF" autocomplete="off"><div class="gem">🔐</div><b class="gt">아몰랑아일랜드 관리자 키를 입력하세요</b><input id="gk" type="password" autocomplete="off" placeholder="관리자 키" autofocus><button id="gGo" type="submit">확인</button><div id="gErr"></div></form></div>
 <main id="main" hidden>
- <nav class="atabs"><button type="button" data-t="tabA" class="on">🛠️ 회원·기록 관리</button><button type="button" data-t="tabI">🪪 아이디 찾기<span class="tbadge" id="irBadge" hidden></span></button><button type="button" data-t="tabP">🔑 비밀번호 찾기<span class="tbadge" id="prBadge" hidden></span></button></nav>
+ <nav class="atabs"><button type="button" data-t="tabA" class="on">🛠️ 회원·기록 관리</button><button type="button" data-t="tabI">🆔 아이디 찾기<span class="tbadge" id="irBadge" hidden></span></button><button type="button" data-t="tabP">🔑 비밀번호 찾기<span class="tbadge" id="prBadge" hidden></span></button></nav>
  <div id="tabA">
- <h1>🛟 계정 기록 복구 (관리자 전용)</h1>
+ <h1>🔄 계정 기록 복구 (관리자 전용)</h1>
  <p class="note">저장본 목록의 <b>장비</b> 칸에서 시점별로 가진 낚싯대(★)·가방·찌·릴·수조·무료 복권을 볼 수 있어요(굵은 숫자 = 그때 끼운 것). [보기]를 누르면 이름까지 자세히 나와요. 서버는 계정마다 예전 저장본을 최근 40개까지 남겨 둬요(약 20분 간격, 물고기가 크게 줄면 바로). 유저가 “물고기가 사라졌다”고 하면 아이디를 넣고, 사라지기 전 저장본을 골라 <b>합쳐 넣기</b>를 누르세요. “내가 잡지 않은 물고기가 생겼다”면 <b>현재 기록 › 보기</b>에서 그 물고기를 골라 지우거나, 생기기 전 저장본에서 <b>이 상태로 되돌리기</b>를 누르세요. 그 저장본에 있던 물고기·도감·장비가 <b>지금 기록에 다시 더해져요</b> (지금 있는 물고기는 그대로, 몰랑은 둘 중 큰 값). 합치기 직전 상태도 따로 저장본으로 남아요.</p>
  <div class="card" id="uCard">
   <b style="font-size:16px">👥 회원 목록</b> <span class="note" id="uSum"></span>
@@ -58,7 +58,7 @@
   <label>🧵 릴</label><div class="chips" data-k="reels"><label><input type="checkbox" value="1"> 🐚 소라 껍데기 릴</label><label><input type="checkbox" value="2"> 🐋 황금 고래 릴</label></div>
   <label>🎣 낚싯대</label><div class="chips" data-k="rods"><label><input type="checkbox" value="2"> ★2</label><label><input type="checkbox" value="3"> ★3</label><label><input type="checkbox" value="4"> ★4</label><label><input type="checkbox" value="5"> ★5</label><label><input type="checkbox" value="6"> ★6</label><label><input type="checkbox" value="7"> ★7</label></div>
   <label>🧺 통발</label><div class="chips" data-k="traps"><label><input type="checkbox" value="2"> 대나무 바구니 통발</label><label><input type="checkbox" value="3"> 산호 그물 통발</label><label><input type="checkbox" value="4"> 달빛 은사 통발</label><label><input type="checkbox" value="5"> 용궁 자개 통발</label><label><input type="checkbox" value="6"> 여의주 황금 통발</label></div>
-  <div class="row"><div><label>🪱 낚시 미끼 · 🔮 프리즘 구슬 (개)</label><input id="gBt7" type="number" min="0" max="10000" placeholder="0"></div><div><label>🪱 낚시 미끼 · 🍡 용궁 떡집 경단 (개)</label><input id="gBtR" type="number" min="0" max="10000" placeholder="0"></div></div>
+  <div class="row"><div><label>🐛 낚시 미끼 · 🔮 프리즘 구슬 (개)</label><input id="gBt7" type="number" min="0" max="10000" placeholder="0"></div><div><label>🐛 낚시 미끼 · 🍡 용궁 떡집 경단 (개)</label><input id="gBtR" type="number" min="0" max="10000" placeholder="0"></div></div>
   <div class="row"><div><label>🧺 통발 미끼 · 🍯 용궁 꿀떡 주머니 (개)</label><input id="gTbr" type="number" min="0" max="10000" placeholder="0"></div><div><label>🧺 통발 미끼 · 💎 칠색 진주 이슬 (개)</label><input id="gTbp" type="number" min="0" max="10000" placeholder="0"></div></div>
   <label>🐟 물고기 되찾아 주기 <span class="note">(목록에서 물고기를 고르고 크기(cm)를 적어 주세요 · 한 번에 30마리까지)</span></label>
   <div id="gFish"></div>
@@ -84,7 +84,7 @@
  <div class="card" id="view" hidden></div>
  </div>
  <div id="tabI" hidden>
-  <h1>🪪 아이디 찾기</h1>
+  <h1>🆔 아이디 찾기</h1>
   <div class="ntf"><span class="ntxt">📧 메일 알림 확인 중…</span> <button type="button" class="ghost ntest" style="padding:5px 12px">테스트 메일 보내기</button></div>
   <div class="card">
    <b style="font-size:16px">📨 아이디 찾기 요청</b> <span class="note" id="irSum"></span> <button type="button" class="ghost" id="irRf" style="padding:5px 12px;margin-left:6px">새로고침</button>
@@ -128,7 +128,7 @@ function gearShort(G){if(!G)return'-';const eq=(a,v)=>a.map(x=>x===v?`<b>${x}</b
 function gearFull(g){g=g||{};const L=k=>(Array.isArray(g[k])?g[k]:[]).map(x=>x|0).filter(x=>x>0).sort((a,b)=>a-b);const row=(t,k,names,eqv,base)=>{const a=L(k);const items=(base?[0,...a]:a).map(x=>`${x===eqv?'✅ ':''}${x&&k==='rods'?'★'+x+' ':''}${names[x]||x}`);return`<tr><td>${t}</td><td style="white-space:normal">${items.length?items.join(' · '):'(없음)'}</td></tr>`;};
  return`<table><tr><th style="width:90px">장비</th><th>가진 것 (✅ = 지금 끼운 것)</th></tr>${row('🎣 낚싯대','rods',GN.rods,g.rod|0)}${row('🎒 가방','packs',GN.packs,g.pack|0,true)}${row('🎯 찌','floats',GN.floats,g.float|0,true)}${row('🧵 릴','reels',GN.reels,g.reel|0,true)}
  <tr><td>🧺 통발</td><td style="white-space:normal">${L('traps').map(x=>GN.traps[x]||x).join(' · ')||'(없음)'}${g.trap&&g.trap.lv?` · 지금 쳐 둔 통발: ${GN.traps[g.trap.lv]||g.trap.lv}`:''}</td></tr>
- <tr><td>🪱 낚시 미끼</td><td>🔮 프리즘 구슬 ${g.bt7|0}개 · 🍡 용궁 떡집 경단 ${g.btR|0}개</td></tr><tr><td>🧺 통발 미끼</td><td>🍯 용궁 꿀떡 주머니 ${g.tbr|0}개 · 💎 칠색 진주 이슬 ${g.tbp|0}개</td></tr>
+ <tr><td>🐛 낚시 미끼</td><td>🔮 프리즘 구슬 ${g.bt7|0}개 · 🍡 용궁 떡집 경단 ${g.btR|0}개</td></tr><tr><td>🧺 통발 미끼</td><td>🍯 용궁 꿀떡 주머니 ${g.tbr|0}개 · 💎 칠색 진주 이슬 ${g.tbp|0}개</td></tr>
  <tr><td>🐠 수조</td><td>${50+(g.tankUp|0)*10}칸 (+${(g.tankUp|0)*10}칸 · ${g.tankUp|0}단계)</td></tr><tr><td>🎫 복권</td><td>무료 복권 ${g.freeLot|0}장${g.lotPend?' · 긁지 않은 복권 1장':''}${g.stats&&g.stats.lotN?` · 지금까지 ${g.stats.lotN}장`:''}</td></tr></table>`;}
 const nm=id=>NM[id]?`${NM[id][0]} ★${Math.max(1,NM[id][1])}`:id;
 const ikey=(o,i)=>o.id+'|'+(+o.t||(1000+i))+'|'+(+o.s);
@@ -273,7 +273,7 @@ $('prOut').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;c
  }catch(er){alert(er.message);b.disabled=false;}};
 document.querySelector('.atabs button[data-t="tabP"]').addEventListener('click',()=>prLoad(true));
 
-/* ---------- 🪪 아이디 찾기 요청 목록 ---------- */
+/* ---------- 🆔 아이디 찾기 요청 목록 ---------- */
 let IRL=[],IRBT=0;
 function irMsg(nick,id){return `[아몰랑아일랜드] 캐릭터 '${nick}'의 아이디는 ${id} 이에요.\n비밀번호도 잊으셨다면 게임 로그인 화면의 [비밀번호를 잊었어요]에서 임시 비밀번호를 요청해 주세요.`;}
 function irNoMsg(nick){return `[아몰랑아일랜드] 알려 주신 캐릭터 이름 '${nick}'(으)로 가입된 아이디를 찾지 못했어요. 캐릭터 이름을 다시 확인해 게임 로그인 화면의 [아이디를 잊었어요]에서 다시 요청해 주세요.`;}
