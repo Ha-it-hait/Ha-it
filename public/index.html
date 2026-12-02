@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-03b">
+<meta name="amollang-build" content="2026-12-03d">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -593,6 +593,23 @@ button,input,textarea,select{font-family:inherit}
 .baitc .bi{position:relative;width:54px;height:54px;border-radius:14px;background:radial-gradient(circle at 35% 30%,#fff,var(--bc));display:grid;place-items:center;flex:none}
 .baitc .bi span{font-size:30px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}.baitc .bi.prism{background:conic-gradient(from 0deg,#ffb3b3,#ffd9a6,#fff3a6,#b8f0c4,#b3d6ff,#c3c3ff,#e4c2ff,#ffb3b3)}.baitc .bi.dango{background:radial-gradient(circle at 35% 30%,#fff,#ffd6e2 55%,#c9eab8)}
 .baitc .bt{flex:1;min-width:180px;display:flex;flex-direction:column;gap:2px}.baitc .bt b{font-size:15px}.baitc .bt small{font-size:12px;color:#7a6f5e;line-height:1.45}.baitc .bt small.bm{color:#4a3a26}.baitc .bt em{color:#c0392b;font-style:normal}
+.baitc .bi .bcnt{position:absolute;right:-8px;bottom:-7px;min-width:26px;padding:2px 7px;border-radius:999px;background:#e0562b;color:#fff;font:900 14px/1.15 system-ui,sans-serif;font-style:normal;text-align:center;border:2.5px solid #fffaf0;box-shadow:0 2px 5px rgba(0,0,0,.25);letter-spacing:-.3px}
+.baitc .bi .bcnt.z{background:#b9ad9a}
+.baitc .bt .bnm{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.baitc .bt .bown{display:inline-flex;align-items:baseline;gap:2px;padding:2px 10px;border-radius:999px;background:#fff0d6;border:1.5px solid #f0b45a;color:#8a4a10;font-size:12.5px;font-weight:800}
+.baitc .bt .bown b{font-size:17px;color:#d2501e;font-weight:900;margin:0 1px}
+.baitc .bt .bown.z{background:#f1ece3;border-color:#d8cfc0;color:#8a7f70}.baitc .bt .bown.z b{color:#8a7f70}
+.irow.tpbait .itx .bnm{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.irow.tpbait .itx .bown{display:inline-flex;align-items:baseline;gap:2px;padding:2px 10px;border-radius:999px;background:#fff0d6;border:1.5px solid #f0b45a;color:#8a4a10;font-size:12.5px;font-weight:800}
+.irow.tpbait .itx .bown b{font-size:17px;color:#d2501e;font-weight:900;margin:0 1px;background:none;-webkit-text-fill-color:currentColor}
+.irow.tpbait .itx .bown.z{background:#f1ece3;border-color:#d8cfc0;color:#8a7f70}.irow.tpbait .itx .bown.z b{color:#8a7f70}
+.baitsum{background:linear-gradient(135deg,#fff4dc,#ffe9ef);border:1.5px solid #f0c98a;border-radius:14px;padding:8px 10px 10px;margin:6px 0 10px}
+.baitsum .bsh{font-size:12.5px;font-weight:900;color:#8a4a10;margin-bottom:6px}
+.baitsum .bsl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.baitsum .bsi{display:flex;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:6px 8px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.baitsum .bsi .e{font-size:22px;flex:none}.baitsum .bsi .n{flex:1;min-width:0;font-size:11.5px;color:#6a5a44;line-height:1.2;word-break:keep-all}
+.baitsum .bsi b{font-size:19px;font-weight:900;color:#d2501e;white-space:nowrap}.baitsum .bsi b small{font-size:11px;color:#8a6a4a;margin-left:1px}
+.baitsum .bsi.z{opacity:.6}.baitsum .bsi.z b{color:#9a8f80}
 .baitc .bb{display:flex;gap:6px;flex-wrap:wrap;width:100%}.baitc .bb button{flex:1;width:auto;min-width:0;margin:0;padding:8px 6px}.baitc .bb button small{display:block;font-size:11px;opacity:.9}
 #hint:empty{display:none!important}
 .cbar::after{content:'';position:absolute;left:0;right:0;top:0;height:10%;background:rgba(255,215,64,.3);border-bottom:2px solid #ffd54a;pointer-events:none}
@@ -2847,24 +2864,31 @@ function buyBait0(B,n,dc){const pr=baitPackPrice(B,n,dc);if(GS.money<pr){toast(`
  GS.money-=pr;GS[B.cnt]=baitCnt(B)+n;GS.stats=GS.stats||{};GS.stats.baitSpent=(+GS.stats.baitSpent||0)+pr;if(!baitWant(B))GS.bo=(GS.bo|0)|B.bit;markSave();updateHUD();sfx.coin&&sfx.coin();
  toast(`${B.em} ${B.name} ${n}개를 샀어요! (남은 돈 ${fmtM(GS.money)}몰랑) · 지금 ${baitCnt(B)}개 · 바로 켜졌어요`,3600);renderShop();}
 function baitCard(B,where){const c=baitCnt(B),w=baitWant(B),ok=effStar()>=B.minE;const d=document.createElement('div');d.className='baitc'+(w&&c?' on':'');
- d.innerHTML=`<div class="bi ${B.fx}" style="--bc:${B.col}"><span>${B.em}</span></div><div class="bt"><b>${B.name}</b><small>${B.eff} · 요리·보름달·무지개·찌와 함께 곱해져요</small><small>${B.desc}</small>
-  <small class="bm">개당 <b>${fmtM(B.price)}몰랑</b> · ★${B.minE} 이상 낚싯대(요리 ★+1 포함)에서 효과 · 멀리 던져 챔질하면 1개 써요 · 지금 <b>${c}개</b>${!ok?' · <em>지금 낚싯대로는 효과가 없어요</em>':''}</small></div>`;
+ d.innerHTML=`<div class="bi ${B.fx}" style="--bc:${B.col}"><span>${B.em}</span>${baitNumBadge(c)}</div><div class="bt"><div class="bnm"><b>${B.name}</b>${baitOwnPill(c)}</div><small>${B.eff} · 요리·보름달·무지개·찌와 함께 곱해져요</small><small>${B.desc}</small>
+  <small class="bm">개당 <b>${fmtM(B.price)}몰랑</b> · ★${B.minE} 이상 낚싯대(요리 ★+1 포함)에서 효과 · 멀리 던져 챔질하면 1개 써요${!ok?' · <em>지금 낚싯대로는 효과가 없어요</em>':''}</small></div>`;
  const row=document.createElement('div');row.className='bb';
  if(where==='shop'){for(const[n,dc]of BAIT_PACKS){const b=document.createElement('button');b.className='primary sm';b.innerHTML=`${n}개 <small>${fmtM(baitPackPrice(B,n,dc))}몰랑</small>${dc<1?`<em class="dc">${Math.round((1-dc)*100)}% 할인</em>`:''}`;b.onclick=()=>buyBait(B,n,dc);row.appendChild(b);}}
  else{const b=document.createElement('button');b.className='primary sm';b.textContent=w?'⏸ 끄기':'▶ 켜기';b.disabled=!c&&!w;b.onclick=()=>{setBait(B,!w);toast(w?`${B.em} ${B.name}${josa(B.name,'을','를')} 껐어요`:`${B.em} ${B.name}${josa(B.name,'을','를')} 켰어요 · 멀리 던져 챔질하면 1개씩 써요`,2600);renderBag();};row.appendChild(b);}
  d.appendChild(row);return d;}
-function renderBaitShop0(box){const p=document.createElement('div');p.className='bsub';p.innerHTML='🔮 <b>프리즘 구슬</b>은 ★7 무지개 전설을, 🍡 <b>용궁 떡집 경단</b>은 희귀종을 불러요. 켜고 <b>멀리 던져(★7·희귀종이 나올 수 있는 거리)</b> 챔질하면 1개씩 써요. 가까이 던지거나 입질을 놓치면 쓰지 않아요. 둘 다 켜면 둘 다 1개씩 써요.';box.appendChild(p);
+function baitNumBadge(n){return`<i class="bcnt${n?'':' z'}">×${fmtM(n)}</i>`;}
+function baitOwnPill(n){return`<span class="bown${n?'':' z'}">보유 <b>${fmtM(n)}</b>개</span>`;}
+function baitSum(box,tpOnly){const SN={b7:'프리즘 구슬',br:'떡집 경단',r:'꿀떡 주머니',p:'진주 이슬'};const L=tpOnly?[]:Object.values(BAITS).map(B=>[B.em,SN[B.key]||B.name,baitCnt(B),B.name]);
+ if(tpOnly||tpBaitShow())for(const B of Object.values(TP_BAIT))L.push([B.em,SN[B.k]||B.name,tpOwn(B.k),B.name]);
+ const d=document.createElement('div');d.className='baitsum';
+ d.innerHTML=`<div class="bsh">${tpOnly?'🎒 내 통발 미끼':'🎒 내 미끼'}</div><div class="bsl">${L.map(([em,nm,n,full])=>`<div class="bsi${n?'':' z'}" title="${full}"><span class="e">${em}</span><span class="n">${nm}</span><b>${fmtM(n)}<small>개</small></b></div>`).join('')}</div>`;
+ box.appendChild(d);}
+function renderBaitShop0(box){baitSum(box);const p=document.createElement('div');p.className='bsub';p.innerHTML='🔮 <b>프리즘 구슬</b>은 ★7 무지개 전설을, 🍡 <b>용궁 떡집 경단</b>은 희귀종을 불러요. 켜고 <b>멀리 던져(★7·희귀종이 나올 수 있는 거리)</b> 챔질하면 1개씩 써요. 가까이 던지거나 입질을 놓치면 쓰지 않아요. 둘 다 켜면 둘 다 1개씩 써요.';box.appendChild(p);
  for(const B of Object.values(BAITS))box.appendChild(baitCard(B,'shop'));
  const n=document.createElement('div');n.className='bsub';n.textContent='산 미끼는 바로 켜져요. 🎒 가방 › 🎣 장비·옷에서 켜고 끌 수 있어요.';box.appendChild(n);}
 function tpBaitShow(){return(GS.tbr|0)>0||(GS.tbp|0)>0||(GS.traps||[]).includes(6);}
-function renderBaitGear(box){const tp=tpBaitShow();if(!baitCnt(BAITS.b7)&&!baitCnt(BAITS.br)&&!tp)return;const t=document.createElement('div');t.className='btitle';t.textContent='🪱 미끼';box.appendChild(t);
+function renderBaitGear(box){const tp=tpBaitShow();if(!baitCnt(BAITS.b7)&&!baitCnt(BAITS.br)&&!tp)return;const t=document.createElement('div');t.className='btitle';t.textContent='🪱 미끼';box.appendChild(t);baitSum(box);
  for(const B of Object.values(BAITS))if(baitCnt(B)||baitWant(B))box.appendChild(baitCard(B,'bag'));
  if(tp)renderTpBaitGear(box);}
 /* 가방 › 장비·옷: 🪱 미끼 아래 🧺 통발 미끼 */
 function renderTpBaitGear(box){const t=document.createElement('div');t.className='btitle tpbg';t.textContent='🧺 통발 미끼 (★6 여의주 황금 통발 전용)';box.appendChild(t);
  const own6=(GS.traps||[]).includes(6);
  for(const B of Object.values(TP_BAIT)){const n=tpOwn(B.k);const d=document.createElement('div');d.className='baitc tpb'+(n?'':' tp0');
-  d.innerHTML=`<div class="bi ${B.fx}" style="--bc:${B.col}"><span>${B.em}</span></div><div class="bt"><b>${B.name}</b><small>${B.what}</small><small class="bm">지금 <b>${n}개</b> · 1개 = 통발 1칸 · ${own6?'🧺 통발을 칠 때 넣을 개수를 골라요':'★6 여의주 황금 통발이 있어야 쓸 수 있어요'}${n?'':' · 🐉 상점 🪱 미끼 칸 아래에서 살 수 있어요'}</small></div>`;
+  d.innerHTML=`<div class="bi ${B.fx}" style="--bc:${B.col}"><span>${B.em}</span>${baitNumBadge(n)}</div><div class="bt"><div class="bnm"><b>${B.name}</b>${baitOwnPill(n)}</div><small>${B.what}</small><small class="bm">1개 = 통발 1칸 · ${own6?'🧺 통발을 칠 때 넣을 개수를 골라요':'★6 여의주 황금 통발이 있어야 쓸 수 있어요'}${n?'':' · 🐉 상점 🪱 미끼 칸 아래에서 살 수 있어요'}</small></div>`;
   box.appendChild(d);}}
 /* 찌 주변 미끼 효과: 🔮 무지개 빛무리 · 🍡 흰분홍 단내 먼지 (내 화면 · 다른 사람 찌는 v106 remoteBaitFx) */
 const BFX={g:null,prism:[],dango:[],glow:null};
@@ -6622,7 +6646,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-03b';
+const BUILD='2026-12-03d';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -9038,7 +9062,7 @@ function buyTpBait0(k,n,dc){const B=TP_BAIT[k];if(!(GS.traps||[]).includes(6)){t
 function tpBaitShop(box){const t=document.createElement('div');t.className='btitle';t.textContent='🧺 통발 미끼 (★6 여의주 황금 통발 전용)';box.appendChild(t);
  const own6=(GS.traps||[]).includes(6);const p=document.createElement('div');p.className='bsub';p.innerHTML='통발 미끼는 <b>1개가 1칸</b>을 맡아요. 🧺 통발을 칠 때 넣을 개수를 골라요(최대 24칸). 걷을 때 아직 물고기가 안 들어온 칸의 미끼는 돌려받아요.'+(own6?'':' <b>★6 여의주 황금 통발을 가진 사람만 살 수 있어요.</b>');box.appendChild(p);
  for(const B of Object.values(TP_BAIT)){const d=document.createElement('div');d.className='baitc tpb';
-  d.innerHTML=`<div class="bi ${B.fx}" style="--bc:${B.col}"><span>${B.em}</span></div><div class="bt"><b>${B.name}</b><small>${B.what}</small><small>${B.desc}</small><small class="bm">개당 <b>${fmtM(B.price)}몰랑</b> · 1개 = 1칸 · 지금 <b>${tpOwn(B.k)}개</b></small></div>`;
+  d.innerHTML=`<div class="bi ${B.fx}" style="--bc:${B.col}"><span>${B.em}</span>${baitNumBadge(tpOwn(B.k))}</div><div class="bt"><div class="bnm"><b>${B.name}</b>${baitOwnPill(tpOwn(B.k))}</div><small>${B.what}</small><small>${B.desc}</small><small class="bm">개당 <b>${fmtM(B.price)}몰랑</b> · 1개 = 1칸</small></div>`;
   const row=document.createElement('div');row.className='bb';for(const[n,dc]of BAIT_PACKS){const b=document.createElement('button');b.className='primary sm';b.disabled=!own6;b.innerHTML=`${n}개 <small>${fmtM(baitPackPrice(B,n,dc))}몰랑</small>${dc<1?`<em class="dc">${Math.round((1-dc)*100)}% 할인</em>`:''}`;b.onclick=()=>buyTpBait(B.k,n,dc);row.appendChild(b);}
   d.appendChild(row);box.appendChild(d);}}
 function renderBaitShop(box){renderBaitShop0(box);tpBaitShop(box);}
@@ -9073,14 +9097,14 @@ function renderTrap(){if(!TPA.open)return;const box=$('trapBody');if(!box)return
  add('bsub tpnote','통발에는 무지개·보름달·요리·찌·아기 해달 효과가 적용되지 않아요. 크기는 상위 10% 안쪽(대물)은 들어오지 않고, 명예의 전당에는 아직 아무도 기록이 없는 생물일 때만 올라가요. 단, 🧺 통발 전용 생물은 최대 크기까지 들어오고 명예의 전당 기록보다 크면 바뀌어요.');}
 function tpStep(v,max,on){const w=document.createElement('div');w.className='tpstep';const mk=(txt,fn,dis)=>{const b=document.createElement('button');b.textContent=txt;b.disabled=dis;b.onclick=fn;return b;};
  const val=document.createElement('b');val.textContent=v;w.append(mk('−',()=>on(v-1),v<=0),val,mk('+',()=>on(v+1),v>=max),mk('가득',()=>on(max),v>=max),mk('0',()=>on(0),v<=0));return w;}
-function tpBaitBox(box,T){const t=document.createElement('div');t.className='btitle';t.textContent='🐉 통발 미끼 (★6 여의주 황금 통발 전용)';box.appendChild(t);
+function tpBaitBox(box,T){const t=document.createElement('div');t.className='btitle';t.textContent='🐉 통발 미끼 (★6 여의주 황금 통발 전용)';box.appendChild(t);baitSum(box,true);
  const on6=!!T&&T.lv===6,q=GS.tpq=tpqOk(GS.tpq);
  if(T&&!on6){const n=document.createElement('div');n.className='bsub tpnote';n.textContent='지금 친 통발에는 미끼를 넣을 수 없어요. ★6 여의주 황금 통발을 칠 때 넣을 개수를 미리 정해 둘 수 있어요.';box.appendChild(n);}
  for(const B of Object.values(TP_BAIT)){const row=document.createElement('div');row.className='irow tpbait';
-  const ic=document.createElement('div');ic.className='baitc tpic';ic.innerHTML=`<div class="bi ${B.fx}" style="--bc:${B.col}"><span>${B.em}</span></div>`;
+  const ic=document.createElement('div');ic.className='baitc tpic';ic.innerHTML=`<div class="bi ${B.fx}" style="--bc:${B.col}"><span>${B.em}</span>${baitNumBadge(tpOwn(B.k))}</div>`;
   const tx=document.createElement('div');tx.className='itx';const have=tpOwn(B.k);
   let st='';if(on6){const n=tpBaitN(T,B.k),lf=tpBaitLeft(T,B.k);st=n?`<em class="ok">✓ 이번 통발 ${n}칸에 넣었어요${lf<n?` (남은 칸 ${lf}개)`:''}</em>`:`<em class="no">이번 통발에는 넣지 않았어요</em>`;}
-  tx.innerHTML=`<b>${B.name}</b><small>${B.what}</small>${st}<small>가진 개수 <b>${have}개</b> · 개당 ${fmtM(B.price)}몰랑</small><small class="tpq">${on6?'다음에 다시 채울 때':'통발을 칠 때'} 넣을 개수</small>`;
+  tx.innerHTML=`<div class="bnm"><b>${B.name}</b>${baitOwnPill(have)}</div><small>${B.what}</small>${st}<small>개당 ${fmtM(B.price)}몰랑</small><small class="tpq">${on6?'다음에 다시 채울 때':'통발을 칠 때'} 넣을 개수</small>`;
   tx.appendChild(tpStep(q[B.k],24,v=>tpQSet(B.k,v)));
   if(on6){const c=tpCaught(T),cap=tpCap(T);let empty=0;for(let i=c;i<cap;i++)if(!(((T['m'+B.k]>>>0)>>>i)&1))empty++;const can=Math.min(empty,have);
    const acts=document.createElement('div');acts.className='tpadd';const b1=document.createElement('button');b1.textContent='지금 1개 더 넣기';b1.disabled=!can;b1.onclick=()=>tpBaitAdd(B.k,1);
