@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-02d">
+<meta name="amollang-build" content="2026-12-02e">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -6613,7 +6613,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-02d';
+const BUILD='2026-12-02e';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -7956,11 +7956,11 @@ function petStep(p,o,dt){const tg=petTarget(o);let dx=tg.x-p.pos.x,dz=tg.z-p.pos
 function petSync(k,want,o,dt){let p=PETS.get(k);if(!want){if(p){scene.remove(p.g);if(p.lbl)p.lbl.el.remove();PETS.delete(k);}return;}
  if(!p){p=buildOtter();const tg=petTarget(o);p.pos.set(tg.x,0,tg.z);p.yaw=o.yaw;scene.add(p.g);PETS.set(k,p);
   const bb=new THREE.Box3().setFromObject(p.g);p.lblY=Math.max(0.5,bb.max.y-p.g.position.y)+0.32;p.lbl=makeLabel(false);p.lbl.el.classList.add('ani');p.lbl.nm.textContent='🦦 둥둥이';}
- petStep(p,o,dt);if(p.lbl)placeLabel(p.lbl,p.g.position.x,p.g.position.y+p.lblY,p.g.position.z);}
+ petStep(p,o,dt);if(p.lbl){const lt=`🦦 둥둥이`+(o.nm?` 🐾${o.nm}`:'');if(p.lt!==lt){p.lt=lt;p.lbl.nm.textContent=lt;}placeLabel(p.lbl,p.g.position.x,p.g.position.y+p.lblY,p.g.position.z);}}
 function petTick(dt){
- petSync('me',entered&&petOn()&&mode!=='closet',{x:P.pos.x,z:P.pos.z,y:P.pos.y,yaw:P.yaw,bt:BOAT.on?1:0},dt);
+ petSync('me',entered&&petOn()&&mode!=='closet',{x:P.pos.x,z:P.pos.z,y:P.pos.y,yaw:P.yaw,bt:BOAT.on?1:0,nm:nameOf(NAME)},dt);
  const seen=new Set(['me']);
- for(const r of remote.values()){if(!r.char||r.leaving||r.pt!==1||!r.pos)continue;const k='r'+r.peer;seen.add(k);petSync(k,true,{x:r.pos.x,z:r.pos.z,y:r.pos.y||0,yaw:r.yaw||0,bt:r.bt===1?1:0},dt);}
+ for(const r of remote.values()){if(!r.char||r.leaving||r.pt!==1||!r.pos)continue;const k='r'+r.peer;seen.add(k);petSync(k,true,{x:r.pos.x,z:r.pos.z,y:r.pos.y||0,yaw:r.yaw||0,bt:r.bt===1?1:0,nm:r.name||''},dt);}
  for(const[k,p]of PETS)if(!seen.has(k)){scene.remove(p.g);if(p.lbl)p.lbl.el.remove();PETS.delete(k);}
  crabTick();}
 
