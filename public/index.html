@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-02k">
+<meta name="amollang-build" content="2026-12-02m">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -2091,8 +2091,8 @@ let recentEmoji=['👋','👍','😊','🎣','🌸'];
 try{const r=JSON.parse(localStorage.getItem('monggeul-emoji')||'null');if(Array.isArray(r)){const f=r.filter(e=>EMOJI_SET.has(e)).slice(0,5);if(f.length===5)recentEmoji=f;}}catch(e){}
 
 /* ---------- names & looks ---------- */
-const ADJ=['졸린','느긋한','수줍은','배고픈','행복한','조용한','용감한','꼼꼼한','엉뚱한','다정한','새벽의','반짝이는','동글동글한','씩씩한','몽글몽글한','하품하는','기다리는','낭만적인','차분한','깜찍한','부지런한','느릿느릿한','콧노래하는','멍때리는','설레는','포근한','잔잔한','노을빛','별빛','따끈한','말랑한','성실한','수상한','신난','꿈꾸는','해맑은','소심한','당당한','폭신한','산책하는'];
-const NOUN=['망둥어','갈매기','고등어','볼락','우럭','광어','문어','해파리','소라','조개','꽃게','전갱이','붕어','잉어','메기','낚시꾼','선장','등대지기','파도','물결','돌고래','해달','펭귄','수달','불가사리','오징어','새우','미역','거북이','물개','복어','고래','해마','다람쥐','너구리','토끼','고양이','강아지','부엉이','반딧불이'];
+const ADJ=['졸린','느긋한','수줍은','배고픈','행복한','조용한','용감한','꼼꼼한','엉뚱한','다정한','새벽의','반짝이는','동글동글한','씩씩한','몽글몽글한','하품하는','기다리는','낭만적인','차분한','깜찍한','부지런한','느릿느릿한','휘파람부는','멍때리는','설레는','포근한','잔잔한','노을빛','별빛','따끈한','말랑한','성실한','수상한','신난','꿈꾸는','해맑은','소심한','당당한','폭신한','산책하는','수다스러운','꾸벅꾸벅','쫀득한','보송보송한','두근대는','헤엄치는','나른한','춤추는','뒹구는','기지개켜는','반가운','귀여운','든든한','상냥한','명랑한','촉촉한','햇살같은','달빛','파도타는','물장구치는'];
+const NOUN=['망둥어','갈매기','고등어','볼락','우럭','광어','문어','해파리','소라게','조개','꽃게','전갱이','붕어','잉어','메기','낚시꾼','선장','등대지기','파도','물결','돌고래','해달','펭귄','수달','불가사리','오징어','새우','미역','거북이','물개','복어','고래','해마','다람쥐','너구리','토끼','고양이','강아지','부엉이','반딧불이','가오리','참치','연어','꽁치','멸치','전복','성게','산호','해초','물범','바다사자','가마우지','펠리컨','뱃사공','어부','모래성','조약돌','야자수','정어리','흰동가리'];
 const HAT_NAMES=['비니','버킷햇','볼캡','밀짚모자','곰돌이','토끼귀','없음','꽃게 모자'];
 const CLOTH_NAMES=['패딩','우비','낚시조끼','후드티','멜빵바지'];
 const COLORS=['#ff8a65','#ef5350','#ffca28','#9ccc65','#4fc3f7','#5c6bc0','#ba68c8','#f48fb1','#4db6ac','#fffdf5','#8d6e63','#37474f'];
@@ -6617,7 +6617,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-02k';
+const BUILD='2026-12-02m';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
