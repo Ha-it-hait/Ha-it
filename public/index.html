@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-03d">
+<meta name="amollang-build" content="2026-12-03e">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -533,7 +533,17 @@ body.hudt1 .hud .t{font-size:13px;letter-spacing:0}body.hudt1 .btns{gap:3px}body
 .irow .acts{display:flex;flex-direction:column;gap:5px;flex:none}
 .irow .acts button{border:0;background:#5aa0e6;color:#fff;font-weight:900;border-radius:11px;min-height:34px;padding:4px 11px;cursor:pointer;font-size:13px;line-height:1.1}
 .irow .acts button small{display:block;font-size:10px;font-weight:700;opacity:.9}
-.irow .acts button.buy{background:#f0a24a;min-width:78px}.irow .acts button.buy.poor{background:#c9bfae}
+.irow .acts button.buy{background:#f0a24a;min-width:78px}
+.irow .acts button.resell{background:#fff;color:#c0392b;border:2px solid #e07a6a;min-height:30px;font-size:12px;padding:3px 9px}.irow .acts button.resell small{color:#a04a3a}
+.tkbtns button.sell{background:#d9472f}
+.bsell{width:100%;margin-top:2px}
+.bsell .bsellb{width:100%;border:0;border-radius:12px;background:linear-gradient(180deg,#e2553a,#c63b22);color:#fff;font:900 14px "AmoEmoji",system-ui,sans-serif;padding:9px 10px 8px;cursor:pointer;box-shadow:0 3px 0 #94280f;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bsell .bsellb small{font-size:11.5px;font-weight:700;opacity:.95}.bsell .bsellb small b{color:#ffe08a}
+.bsell .bsellb:disabled{background:#d8cfc0;box-shadow:0 3px 0 #b9ad9a;cursor:default}
+.bsell .bsq{display:inline-block;min-width:44px;padding:1px 8px;margin:0 2px;border-radius:8px;background:#fff;color:#c63b22;border:2px dashed #ffd0c4;font-weight:900}
+.bsell .bsq.emp{color:#c9a59a;letter-spacing:1px}
+.bsqin{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0}.bsqin input{width:130px;font:900 22px system-ui,sans-serif;text-align:center;padding:8px;border:2px solid #e2b07a;border-radius:12px;background:#fff;color:#3a2f22}.bsqin span{font-weight:800}
+.bsqq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.bsqq button{border:0;border-radius:10px;background:#f1e6d2;color:#5a4c3a;font:800 12.5px system-ui,sans-serif;padding:6px 10px;cursor:pointer}.irow .acts button.buy.poor{background:#c9bfae}
 .irow .acts button.ghost{background:#e9eef3;color:#2b3b52}.irow .acts button:disabled{background:#4cc38a;opacity:.9}
 .fic{width:50px;height:50px;border-radius:12px;background:#fff3cf;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
 .empty{background:#f3ecdc;border-radius:14px;padding:16px;text-align:center;color:#7a6f5a;font-size:13.5px;line-height:1.6;margin-top:8px}
@@ -2869,7 +2879,7 @@ function baitCard(B,where){const c=baitCnt(B),w=baitWant(B),ok=effStar()>=B.minE
  const row=document.createElement('div');row.className='bb';
  if(where==='shop'){for(const[n,dc]of BAIT_PACKS){const b=document.createElement('button');b.className='primary sm';b.innerHTML=`${n}개 <small>${fmtM(baitPackPrice(B,n,dc))}몰랑</small>${dc<1?`<em class="dc">${Math.round((1-dc)*100)}% 할인</em>`:''}`;b.onclick=()=>buyBait(B,n,dc);row.appendChild(b);}}
  else{const b=document.createElement('button');b.className='primary sm';b.textContent=w?'⏸ 끄기':'▶ 켜기';b.disabled=!c&&!w;b.onclick=()=>{setBait(B,!w);toast(w?`${B.em} ${B.name}${josa(B.name,'을','를')} 껐어요`:`${B.em} ${B.name}${josa(B.name,'을','를')} 켰어요 · 멀리 던져 챔질하면 1개씩 써요`,2600);renderBag();};row.appendChild(b);}
- d.appendChild(row);return d;}
+ d.appendChild(row);if(where==='shop')baitSellRow(d,B.key);return d;}
 function baitNumBadge(n){return`<i class="bcnt${n?'':' z'}">×${fmtM(n)}</i>`;}
 function baitOwnPill(n){return`<span class="bown${n?'':' z'}">보유 <b>${fmtM(n)}</b>개</span>`;}
 function baitSum(box,tpOnly){const SN={b7:'프리즘 구슬',br:'떡집 경단',r:'꿀떡 주머니',p:'진주 이슬'};const L=tpOnly?[]:Object.values(BAITS).map(B=>[B.em,SN[B.key]||B.name,baitCnt(B),B.name]);
@@ -2877,6 +2887,77 @@ function baitSum(box,tpOnly){const SN={b7:'프리즘 구슬',br:'떡집 경단',
  const d=document.createElement('div');d.className='baitsum';
  d.innerHTML=`<div class="bsh">${tpOnly?'🎒 내 통발 미끼':'🎒 내 미끼'}</div><div class="bsl">${L.map(([em,nm,n,full])=>`<div class="bsi${n?'':' z'}" title="${full}"><span class="e">${em}</span><span class="n">${nm}</span><b>${fmtM(n)}<small>개</small></b></div>`).join('')}</div>`;
  box.appendChild(d);}
+/* ===== 💰 v250: 되팔기 ===== */
+const OL_KINDS=['rods','packs','floats','reels','traps'];
+function olOk(x){const o={};if(x&&typeof x==='object')for(const[k,v]of Object.entries(x))if(/^(rods|packs|floats|reels|traps|tank):\d+$/.test(k)&&(v|0)>0)o[k]=Math.min(1e6,v|0);return o;}
+function olMerge(a,b){a=olOk(a);b=olOk(b);for(const[k,v]of Object.entries(b))a[k]=Math.max(a[k]|0,v);return a;}
+const olSold=(ol,k)=>{const n=ol[k]|0;return n>0&&n%2===0;},olHas=(ol,k)=>(ol[k]|0)%2===1;
+/* 되판 물건은 목록에서 빼고(다시 산 물건은 넣고) · 끼운 물건이 없어졌으면 바꿔요 */
+function olApply(g){const ol=g.ol=olOk(g.ol);
+ for(const k of OL_KINDS){const L=(Array.isArray(g[k])?g[k]:[]).map(x=>x|0).filter(x=>!olSold(ol,k+':'+x));g[k]=[...new Set(L)].sort((a,b)=>a-b);}
+ if(!g.rods.includes(1))g.rods.unshift(1);
+ let tu=g.tankUp|0;while(tu>0&&olSold(ol,'tank:'+tu))tu--;g.tankUp=tu;
+ if(!g.rods.includes(g.rod|0))g.rod=Math.max(...g.rods);
+ if((g.pack|0)&&!g.packs.includes(g.pack|0))g.pack=0;
+ if((g.float|0)&&!g.floats.includes(g.float|0))g.float=0;
+ if((g.reel|0)&&!g.reels.includes(g.reel|0))g.reel=0;
+ return g;}
+function olBuy(key){const ol=GS.ol=olOk(GS.ol),n=ol[key]|0;if(n>0&&n%2===0)ol[key]=n+1;}
+function olSell(key){const ol=GS.ol=olOk(GS.ol),n=ol[key]|0;ol[key]=n%2===1?n+1:n+2;}
+const half=p=>Math.floor((+p||0)/2);
+/* 되팔 수 있는 물건 정보: {name, price(산 가격), why(못 파는 이유)} — 상점에서 파는 물건만 */
+function sellInfo(kind,lv){
+ if(kind==='rods'){const R=RODS[lv];if(!R||lv<2||!(R.price>0)||!GS.rods.includes(lv))return null;return{name:`🎣 ${R.name}`,price:R.price};}
+ if(kind==='packs'){const B=PACKS[lv];if(!B||!lv||B.att||!(B.price>0)||!(GS.packs||[]).includes(lv))return null;
+  let why='';if((GS.pack|0)===lv){const alt=[0,...(GS.packs||[]).filter(x=>x!==lv)].filter(x=>GS.bag.length<=bagCap(x));if(!alt.length)why=`🎒 가방에 물고기가 ${GS.bag.length}마리라 이 가방을 팔 수 없어요. 먼저 ${bagCap(0)}마리 이하로 줄여 주세요`;}
+  return{name:`${B.em} ${B.name}`,price:B.price,why};}
+ if(kind==='floats'){const F=FLOATS[lv];if(!F||F.lotto||!(F.price>0)||!(GS.floats||[]).includes(lv))return null;return{name:`${F.em} ${F.name}`,price:F.price};}
+ if(kind==='reels'){const R=REELS[lv];if(!R||!(R.price>0)||!(GS.reels||[]).includes(lv))return null;return{name:`${R.em} ${R.name}`,price:R.price};}
+ if(kind==='traps'){const D=TRAPS[lv];if(!D||!(D.price>0)||!(GS.traps||[]).includes(lv))return null;
+  return{name:`🧺 ${D.name}`,price:D.price,why:GS.trap&&GS.trap.lv===lv?'🧺 물가에 쳐 둔 통발은 팔 수 없어요. 통발을 걷은 뒤에 되팔아 주세요':''};}
+ if(kind==='tank'){const L=GS.tankUp|0;if(L<1)return null;const nc=tankCap(L-1);
+  return{name:`🐠 수조 넓히기 1단계 (${tankCap(L)}칸 → ${nc}칸)`,price:TANK_PRICE,why:tank.length>nc?`🐠 수조에 물고기가 ${tank.length}마리라 ${nc}칸으로 줄일 수 없어요. 먼저 ${nc}마리 이하로 놓아주세요`:''};}
+ return null;}
+function sellBtn(acts,kind,lv,after){const I=sellInfo(kind,lv);if(!I)return;const b=document.createElement('button');b.className='resell';
+ b.innerHTML=`💰 되팔기<small>${fmtM(half(I.price))}몰랑</small>`;b.onclick=e=>{e.stopPropagation();sellAsk(kind,lv,after);};acts.appendChild(b);}
+function sellAsk(kind,lv,after){const I=sellInfo(kind,lv);if(!I)return;if(I.why){toast(I.why,3800);sfx.pop();return;}
+ fishAsk({em:'💰',t:'정말 되팔까요?',p:`<b class="tkn">${I.name}</b>산 가격 ${fmtM(I.price)}몰랑의 반값인 <em>${fmtM(half(I.price))}몰랑</em>을 받아요.<br>되판 물건은 다시 사야 쓸 수 있어요.`,ok:'💰 되팔기',cls:'sell'},()=>{sellDo(kind,lv);if(after)after();});}
+function sellDo(kind,lv){const I=sellInfo(kind,lv);if(!I||I.why)return;const got=half(I.price);
+ if(kind==='rods'){GS.rods=GS.rods.filter(x=>x!==lv);if(!GS.rods.includes(1))GS.rods.unshift(1);olSell('rods:'+lv);if(GS.rod===lv){const nl=Math.max(...GS.rods);GS.rod=nl;setCharRod(P.char,nl);floatRodCheck();}}
+ else if(kind==='packs'){if((GS.pack|0)===lv){const alt=[0,...(GS.packs||[]).filter(x=>x!==lv)].filter(x=>GS.bag.length<=bagCap(x)).sort((a,b)=>bagCap(b)-bagCap(a));GS.pack=alt[0]|0;setCharPack(P.char,GS.pack);}GS.packs=(GS.packs||[]).filter(x=>x!==lv);olSell('packs:'+lv);}
+ else if(kind==='floats'){if((GS.float|0)===lv)GS.float=0;GS.floats=(GS.floats||[]).filter(x=>x!==lv);olSell('floats:'+lv);}
+ else if(kind==='reels'){if((GS.reel|0)===lv){GS.reel=0;if(P.char)setCharReel(P.char,0);}GS.reels=(GS.reels||[]).filter(x=>x!==lv);olSell('reels:'+lv);}
+ else if(kind==='traps'){GS.traps=(GS.traps||[]).filter(x=>x!==lv);olSell('traps:'+lv);try{tpHud(true);}catch(e){}}
+ else if(kind==='tank'){const L=GS.tankUp|0;olSell('tank:'+L);GS.tankUp=L-1;tankCr=[];}
+ GS.money+=got;GS.stats=GS.stats||{};GS.stats.resold=(+GS.stats.resold||0)+got;
+ markSave();markPresence();updateHUD();try{sfx.coin?sfx.coin():sfx.pop();}catch(e){}
+ const msg=`${I.name.replace(/ \(.*\)$/,'')}${josa(I.name.replace(/ \(.*\)$/,''),'을','를')} 되팔았어요 · +${fmtM(got)}몰랑`;
+ try{buyNote(msg);}catch(e){toast(msg,3000);}
+ showBubble(SHOP.label,'허허, 잘 쓰다 왔구먼. 반값은 쳐 주겠네 💰',false,3);
+ if(!$('shop').classList.contains('hidden'))renderShop();}
+/* ---- 🪱 미끼 판매: × OOO개 판매하기 ---- */
+const SELLQ={};
+function bsOwn(k){return k==='b7'?baitCnt(BAITS.b7):k==='br'?baitCnt(BAITS.br):tpOwn(k);}
+function bsDef(k){return BAITS[k]||TP_BAIT[k];}
+function baitSellRow(d,k){const B=bsDef(k),own=bsOwn(k);if(SELLQ[k]>own)SELLQ[k]=own||0;const q=SELLQ[k]|0,unit=half(B.price);
+ const w=document.createElement('div');w.className='bsell';const b=document.createElement('button');b.className='bsellb';b.disabled=!own;
+ b.innerHTML=`<span class="bsl1">${B.em} ${B.name} × <span class="bsq${q?'':' emp'}" role="button" title="개수 입력">${q?fmtM(q):'OOO'}</span>개 판매하기</span><small>${own?(q?`개당 ${fmtM(unit)}몰랑 (반값) → <b>${fmtM(unit*q)}몰랑</b> 받아요`:`OOO을 눌러 판매할 개수를 적어요 · 개당 ${fmtM(unit)}몰랑 (반값)`):'가진 미끼가 없어요'}</small>`;
+ b.onclick=e=>{if(!own)return;if(e.target.closest('.bsq')||!q){bsQty(k);return;}bsAsk(k);};
+ w.appendChild(b);d.appendChild(w);}
+function bsQty(k){const B=bsDef(k),own=bsOwn(k);if(!own)return;
+ fishAsk({em:B.em,t:'몇 개를 판매할까요?',p:`<b class="tkn">${B.name} · 보유 ${fmtM(own)}개</b><span class="bsqin"><input type="number" id="bsQIn" inputmode="numeric" min="1" max="${own}" step="1" value="${SELLQ[k]||''}" placeholder="1 ~ ${own}"><span>개</span></span>
+  <span class="bsqq">${[10,50,100].filter(n=>n<own).map(n=>`<button type="button" data-n="${n}">${n}개</button>`).join('')}<button type="button" data-n="${own}">전부 (${fmtM(own)}개)</button></span>`,ok:'확인'},()=>{});
+ const inp=$('bsQIn');setTimeout(()=>{try{inp.focus();inp.select();}catch(e){}},60);
+ document.querySelectorAll('#tankAsk .bsqq button').forEach(x=>x.onclick=()=>{inp.value=x.dataset.n;inp.focus();});
+ tankAskCb=()=>{const v=Math.floor(+inp.value||0);if(v<1){toast('판매할 개수를 1개 이상 적어 주세요',2400);return;}SELLQ[k]=Math.min(v,own);if(v>own)toast(`가진 ${fmtM(own)}개까지만 팔 수 있어서 ${fmtM(own)}개로 맞췄어요`,2800);renderShop();};}
+function bsAsk(k){const B=bsDef(k),own=bsOwn(k),q=Math.min(SELLQ[k]|0,own);if(!q){bsQty(k);return;}const got=half(B.price)*q;
+ fishAsk({em:B.em,t:`${B.name} ${fmtM(q)}개를 정말 판매하시겠습니까?`,p:`개당 ${fmtM(half(B.price))}몰랑 (산 가격 ${fmtM(B.price)}몰랑의 반값)으로<br><em>${fmtM(got)}몰랑</em>을 받아요. 판 미끼는 되돌릴 수 없어요.`,ok:'예',no:'아니요',cls:'sell'},()=>bsDo(k,q));}
+function bsDo(k,q){const B=bsDef(k),own=bsOwn(k);q=Math.min(q|0,own);if(q<1)return;const got=half(B.price)*q;
+ if(BAITS[k]){GS[B.cnt]=own-q;if(!baitCnt(B))setBait(B,false);}else tpOwnAdd(k,-q);
+ GS.money+=got;GS.stats=GS.stats||{};GS.stats.resold=(+GS.stats.resold||0)+got;SELLQ[k]=0;
+ markSave();updateHUD();try{sfx.coin?sfx.coin():sfx.pop();}catch(e){}
+ const msg=`${B.em} ${B.name} ${fmtM(q)}개를 팔았어요 · +${fmtM(got)}몰랑 · 남은 ${fmtM(bsOwn(k))}개`;try{buyNote(msg);}catch(e){toast(msg,3000);}
+ renderShop();}
 function renderBaitShop0(box){baitSum(box);const p=document.createElement('div');p.className='bsub';p.innerHTML='🔮 <b>프리즘 구슬</b>은 ★7 무지개 전설을, 🍡 <b>용궁 떡집 경단</b>은 희귀종을 불러요. 켜고 <b>멀리 던져(★7·희귀종이 나올 수 있는 거리)</b> 챔질하면 1개씩 써요. 가까이 던지거나 입질을 놓치면 쓰지 않아요. 둘 다 켜면 둘 다 1개씩 써요.';box.appendChild(p);
  for(const B of Object.values(BAITS))box.appendChild(baitCard(B,'shop'));
  const n=document.createElement('div');n.className='bsub';n.textContent='산 미끼는 바로 켜져요. 🎒 가방 › 🎣 장비·옷에서 켜고 끌 수 있어요.';box.appendChild(n);}
@@ -4304,7 +4385,7 @@ function renderShop(){$('shopMoney').textContent=`${fmtM(GS.money)} 몰랑`;docu
    if(GS.rod===lv){b.textContent='장착 중';b.disabled=true;}
    else if(own){b.textContent='장착하기';b.onclick=()=>{equipRod(lv);renderShop();};}
    else{b.innerHTML=`${fmtM(R.price)}<small>몰랑</small>`;b.className='buy'+(GS.money<R.price?' poor':'');b.onclick=()=>buyRod(lv);}
-   acts.appendChild(b);row.append(c,tx,acts);list.appendChild(row);}
+   acts.appendChild(b);sellBtn(acts,'rods',lv);row.append(c,tx,acts);list.appendChild(row);}
   box.appendChild(list);}
  else{
   const total=GS.bag.reduce((s,it)=>s+itemPrice(it),0);
@@ -4888,7 +4969,7 @@ function doCtx(){if(ctxKind==='trap'||ctxKind==='trapo'){openTrap();return;}if(c
 const SAVE_KEY='monggeul-save-v2',ACCT_KEY='monggeul-acct',GUEST_BAK='monggeul-guest-backup';
 var acct=null,cloud=null,saveBusy=false,lastSaveAt=0,lastSaveOk=0,saveErr='';
 function loveAll(){const o={};for(const d of ANIM_DEFS){try{const n=+localStorage.getItem('monggeul-love-'+d.id)||0;if(n)o[d.id]=n;}catch(e){}}return o;}
-function collectSave0(){return{v:2,at:Date.now(),look:LOOK,name:NAME,book,tank,love:loveAll(),emoji:recentEmoji,gs:{money:GS.money,rods:GS.rods,rod:GS.rod,packs:GS.packs,pack:GS.pack|0,floats:GS.floats||[],float:GS.float|0,bt7:GS.bt7|0,btR:GS.btR|0,bo:GS.bo|0,tankUp:GS.tankUp|0,reels:GS.reels||[],reel:GS.reel|0,lotPend:GS.lotPend||null,att:GS.att||null,hats:GS.hats||[],pets:GS.pets||[],pet:GS.pet|0,petT:+GS.petT||0,rwPend:GS.rwPend||null,rwDay:GS.rwDay||null,freeLot:GS.freeLot|0,bag:cookSaveBag(),food:cookSaveFood(),fb:fbOn()||null,traps:GS.traps||[],trap:GS.trap||null,tbr:GS.tbr|0,tbp:GS.tbp|0,tpq:GS.tpq||null,stats:GS.stats}};}
+function collectSave0(){return{v:2,at:Date.now(),look:LOOK,name:NAME,book,tank,love:loveAll(),emoji:recentEmoji,gs:{money:GS.money,rods:GS.rods,rod:GS.rod,packs:GS.packs,pack:GS.pack|0,floats:GS.floats||[],float:GS.float|0,bt7:GS.bt7|0,btR:GS.btR|0,bo:GS.bo|0,tankUp:GS.tankUp|0,reels:GS.reels||[],reel:GS.reel|0,lotPend:GS.lotPend||null,att:GS.att||null,hats:GS.hats||[],pets:GS.pets||[],pet:GS.pet|0,petT:+GS.petT||0,rwPend:GS.rwPend||null,rwDay:GS.rwDay||null,freeLot:GS.freeLot|0,bag:cookSaveBag(),food:cookSaveFood(),fb:fbOn()||null,traps:GS.traps||[],trap:GS.trap||null,tbr:GS.tbr|0,tbp:GS.tbp|0,tpq:GS.tpq||null,ol:GS.ol||{},stats:GS.stats}};}
 function applySave0(d){if(!d||typeof d!=='object')return false;
  const L=d.look;if(L&&[L.hat,L.hc,L.cloth,L.cc].every(Number.isInteger))LOOK={hat:clamp(L.hat,0,7),hc:clamp(L.hc,0,COLORS.length-1),cloth:clamp(L.cloth,0,4),cc:clamp(L.cc,0,COLORS.length-1)};
  if(d.name&&Number.isInteger(d.name.a)&&Number.isInteger(d.name.b)){const ck=checkNick(d.name.nk||'',true);NAME={a:d.name.a,b:d.name.b,nk:ck.ok?ck.nick:''};}
@@ -4899,7 +4980,7 @@ function applySave0(d){if(!d||typeof d!=='object')return false;
  const g=d.gs||{};GS.money=clamp(Math.floor(+g.money||0),0,1e9);GS.rods=[...new Set([1,...(Array.isArray(g.rods)?g.rods:[]).map(x=>x|0).filter(x=>x>=1&&x<=7)])].sort();GS.rod=GS.rods.includes(g.rod|0)?g.rod|0:Math.max(...GS.rods);
  GS.packs=[...new Set((Array.isArray(g.packs)?g.packs:[]).map(x=>x|0).filter(x=>x>=1&&x<PACKS.length))].sort();GS.pack=GS.packs.includes(g.pack|0)?g.pack|0:0;GS.floats=[...new Set((Array.isArray(g.floats)?g.floats:[]).map(x=>x|0).filter(x=>x>=1&&x<FLOATS.length))].sort((a,b)=>a-b);GS.float=GS.floats.includes(g.float|0)?g.float|0:0;GS.bt7=clamp(g.bt7|0,0,1e6);GS.btR=clamp(g.btR|0,0,1e6);GS.bo=clamp(g.bo|0,0,3);GS.tankUp=clamp(g.tankUp|0,0,TANK_LV_MAX);tankCr=[];GS.reels=[...new Set((Array.isArray(g.reels)?g.reels:[]).map(x=>x|0).filter(x=>x>=1&&x<REELS.length))].sort((a,b)=>a-b);GS.reel=GS.reels.includes(g.reel|0)?g.reel|0:0;GS.freeLot=clamp(g.freeLot|0,0,1000);GS.att=attOk(g.att);GS.hats=[...new Set((Array.isArray(g.hats)?g.hats:[]).map(x=>x|0).filter(x=>x===7))];GS.pets=[...new Set((Array.isArray(g.pets)?g.pets:[]).map(x=>x|0).filter(x=>x===1))];GS.pet=GS.pets.includes(g.pet|0)?g.pet|0:0;GS.petT=Math.max(0,+g.petT||0);if(GS.pets.includes(1)&&!GS.petT){GS.petT=Date.now();setTimeout(()=>{try{markSave()}catch(e){}},3000);}if(LOOK.hat===7&&!GS.hats.includes(7))LOOK.hat=6;GS.rwPend=rwPendOk(g.rwPend);GS.rwDay=rwDayOk(g.rwDay);GS.lotPend=(g.lotPend&&Array.isArray(g.lotPend.c)&&g.lotPend.c.length===6&&[0,1200,3000,6000,12000,30000,2000,5000,10000,20000,50000].includes(g.lotPend.p|0))?{p:g.lotPend.p|0,c:g.lotPend.c.map(String),n:String(g.lotPend.n||''),...(g.lotPend.f?{f:1}:{})}:null;if(P.char)setCharReel(P.char,GS.reel);if(P.char)setCharPack(P.char,GS.pack);
  GS.bag=(Array.isArray(g.bag)?g.bag:[]).filter(o=>o&&SP_BY[o.id]&&Number.isFinite(+o.s)).slice(0,1000).map(o=>({id:o.id,s:+o.s,t:+o.t||Date.now(),...(o.x===3?{x:3}:{}),...(o.k?{k:1}:{})}));
- GS.traps=[...new Set((Array.isArray(g.traps)?g.traps:[]).map(x=>x|0).filter(x=>x>=2&&x<=6))].sort((a,b)=>a-b);GS.trap=tpOk(g.trap);if(GS.trap&&!GS.traps.includes(GS.trap.lv))GS.trap=null;GS.tbr=clamp(g.tbr|0,0,1e6);GS.tbp=clamp(g.tbp|0,0,1e6);GS.tpq=tpqOk(g.tpq);
+ GS.traps=[...new Set((Array.isArray(g.traps)?g.traps:[]).map(x=>x|0).filter(x=>x>=2&&x<=6))].sort((a,b)=>a-b);GS.trap=tpOk(g.trap);if(GS.trap&&!GS.traps.includes(GS.trap.lv))GS.trap=null;GS.ol=olOk(g.ol);olApply(GS);GS.tbr=clamp(g.tbr|0,0,1e6);GS.tbp=clamp(g.tbp|0,0,1e6);GS.tpq=tpqOk(g.tpq);
  GS.food=(Array.isArray(g.food)?g.food:[]).filter(f=>f&&foodKey(f.k)).slice(0,300).map(f=>({k:foodKey(f.k),s:SP_BY[f.s]?f.s:''}));
  GS.fb=fbOk(g.fb)||((+g.buffUntil||0)>Date.now()?{k:'',st:0,r:0,e:0,u:Math.min(+g.buffUntil,Date.now()+21*60000),t:0,s:''}:null);GS.stats=Object.assign({sold:0,cooked:0,earned:0},g.stats&&typeof g.stats==='object'?g.stats:{});{const sv={leg:GS.stats.leg,legR:GS.stats.legR};if(acct&&acct.id&&LEG.u&&LEG.u!=='a_'+acct.id){LEG.n=(+sv.leg||0)|0;LEG.r=+sv.legR||0;}else{const m=legMergeSt({leg:LEG.n,legR:LEG.r},sv);LEG.n=m.leg;LEG.r=m.legR;}saveLeg();}if(Array.isArray(GS.stats.mute)){for(const x of GS.stats.mute)if(/^[0-9a-f]{12}$/.test(String(x)))MUTE_MK.add(String(x));try{localStorage.setItem('monggeul-mute',JSON.stringify([...MUTE_MK].slice(-300)));}catch(e){}}
  if(Array.isArray(GS.stats.nofol)){NOFOL.clear();for(const id of GS.stats.nofol)NOFOL.add(String(id));try{localStorage.setItem('monggeul-nofollow',JSON.stringify([...NOFOL]));}catch(e){}}
@@ -6363,7 +6444,7 @@ function renderPackShop(box){
   else if(own){b.textContent=lv?'장착하기':'바꾸기';b.onclick=()=>equipPack(lv);}
   else if(B.att){b.innerHTML=`📅 출석<small>${B.att}일</small>`;b.disabled=true;b.className='attlock';}
   else{b.innerHTML=`${fmtM(B.price)}<small>몰랑</small>`;b.className='buy'+(GS.money<B.price?' poor':'');b.onclick=()=>buyPack(lv);}
-  acts.appendChild(b);row.append(c,tx,acts);list.appendChild(row);}
+  acts.appendChild(b);sellBtn(acts,'packs',lv);row.append(c,tx,acts);list.appendChild(row);}
  box.appendChild(list);
  const n=document.createElement('div');n.className='bsub';n.textContent='산 가방은 바로 등에 메어지고, 다른 사람들에게도 보여요. 가방에 든 물고기가 더 작은 가방의 칸보다 많으면 작은 가방으로는 바꿀 수 없어요.';box.appendChild(n);}
 /* v72: 가방 › 🎣 장비·옷에서 가진 가방 바꾸기 */
@@ -6646,7 +6727,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-03d';
+const BUILD='2026-12-03e';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -6700,6 +6781,7 @@ function merge3(B,L,S){B=B&&typeof B==='object'?B:null;L=L||{};S=S||{};
   else if(typeof ls[k]==='number'||typeof ss[k]==='number')st[k]=nm(bs[k],ls[k],ss[k]);
   else st[k]=pk(bs[k],ls[k],ss[k]);}
  {const m=legMergeSt(ls,ss);st.leg=m.leg;if(m.legR)st.legR=m.legR;else delete st.legR;}
+ g.ol=olMerge(lg.ol,sg.ol);olApply(g);
  g.stats=st;M.gs=g;return M;}
 /* 어느 기록을 기준(B)으로 합칠지 정해요.
    서버는 화면(창)마다 '마지막으로 반영된 저장 번호'를 기억해요 → 이 화면이 보낸 저장 중 어디까지 반영됐는지 정확히 알 수 있어요.
@@ -6902,7 +6984,7 @@ function floatRow(F,mode){const lv=F?F.lv:0,own=!F||(GS.floats||[]).includes(lv)
  else if(own){b.textContent=F?'끼우기':'바꾸기';b.onclick=()=>{if(equipFloat(lv))mode==='shop'?renderShop():renderBag();};}
  else if(F.lotto){b.innerHTML='🎫 복권<small>특등 전용</small>';b.disabled=true;}
  else{b.innerHTML=`${fmtM(F.price)}<small>몰랑</small>`;b.className='buy'+(GS.money<F.price?' poor':'');b.onclick=()=>buyFloat(lv);}
- acts.appendChild(b);row.append(c,tx,acts);return row;}
+ acts.appendChild(b);if(mode==='shop'&&F)sellBtn(acts,'floats',lv);row.append(c,tx,acts);return row;}
 function renderFloatShop(box){const F=FLOATS[GS.float|0];
  const p=document.createElement('div');p.className='bsub';p.innerHTML=`찌를 끼우면 작은 물고기가 안 걸려서 <b>희귀한 물고기가 더 자주</b> 나와요. 지금 <b>${F?F.em+' '+F.name+(floatOn()?'':' (꺼짐)'):'🎣 기본 찌'}</b>`;box.appendChild(p);
  const list=document.createElement('div');list.className='ilist flts';list.appendChild(floatRow(null,'shop'));for(let i=1;i<FLOATS.length;i++)list.appendChild(floatRow(FLOATS[i],'shop'));box.appendChild(list);
@@ -7107,7 +7189,7 @@ function renderTankShop(box){const lv=GS.tankUp|0,cap=tankCap(),max=lv>=TANK_LV_
  tx.innerHTML=max?`<b>🐋 가장 큰 수조 (${cap}칸)</b><small>더 이상 키울 수 없어요. 섬에서 제일 큰 수조예요!</small>`:`<b>🐠 큰 수조로 바꾸기</b><small class="cap">${cap}칸 → <b>${cap+TANK_STEP}칸</b> (+${TANK_STEP}칸)</small><small>칸이 늘어날수록 물고기가 조금씩 작게 보여서 수조가 훨씬 넓어 보여요. 최대 ${tankCap(TANK_LV_MAX)}칸까지 키울 수 있어요 (${lv}/${TANK_LV_MAX}단계).</small>`;
  const acts=document.createElement('div');acts.className='acts';const b=document.createElement('button');
  if(max){b.textContent='최대';b.disabled=true;}else{b.innerHTML=`${fmtM(TANK_PRICE)}<small>몰랑</small>`;b.className='buy'+(GS.money<TANK_PRICE?' poor':'');b.onclick=buyTankUp;}
- acts.appendChild(b);row.append(c,tx,acts);list.appendChild(row);box.appendChild(list);}
+ acts.appendChild(b);sellBtn(acts,'tank',0);row.append(c,tx,acts);list.appendChild(row);box.appendChild(list);}
 /* ---------- v40: 수조는 '구경 전용' — 수조 물고기는 가방으로 못 옮기고 팔 수 없어요 ---------- */
 const TANKASK_KEY='monggeul-tank-noask';try{localStorage.removeItem(TANKASK_KEY);}catch(e){}
 function tankAskOff(){return false;}
@@ -7117,7 +7199,7 @@ function fishAsk(o,cb){tankAskCb=cb;let el=$('tankAsk');
  if(!el){el=document.createElement('div');el.id='tankAsk';el.className='tkask';document.body.appendChild(el);
   el.addEventListener('click',e=>{if(e.target===el)tankAskClose(false);});}
  el.innerHTML=`<div class="tkcard"><div class="tkem">${o.em}</div><b>${o.t}</b><p>${o.p}</p>
-  <div class="tkbtns"><button class="ghost" id="tankAskCancel">취소</button><button id="tankAskOk"${o.cls?` class="${o.cls}"`:''}>${o.ok}</button></div></div>`;
+  <div class="tkbtns"><button class="ghost" id="tankAskCancel">${o.no||'취소'}</button><button id="tankAskOk"${o.cls?` class="${o.cls}"`:''}>${o.ok}</button></div></div>`;
  $('tankAskOk').onclick=()=>tankAskClose(true);$('tankAskCancel').onclick=()=>tankAskClose(false);
  el.classList.add('on');}
 function tankConfirm(cb){fishAsk({em:'🐠',t:'정말 수조에 넣을까요?',p:'수조에 넣은 물고기는 <em>다시 가방으로 옮기거나 팔 수 없어요.</em><br>수조에서는 헤엄치는 모습을 구경하고, 놓아주기만 할 수 있어요.',ok:'🐠 수조에 넣기'},cb);}
@@ -7158,7 +7240,7 @@ function reelRow(R,mode){const lv=R?R.lv:0,own=!R||(GS.reels||[]).includes(lv),o
  if(on){b.textContent=R?'빼기':'사용 중';if(R)b.onclick=()=>{equipReel(0);mode==='shop'?renderShop():renderBag();};else b.disabled=true;}
  else if(own){b.textContent=R?'달기':'바꾸기';b.onclick=()=>{equipReel(lv);mode==='shop'?renderShop():renderBag();};}
  else{b.innerHTML=`${fmtM(R.price)}<small>몰랑</small>`;b.className='buy'+(GS.money<R.price?' poor':'');b.onclick=()=>buyReel(lv);}
- acts.appendChild(b);row.append(c,tx,acts);return row;}
+ acts.appendChild(b);if(mode==='shop'&&R)sellBtn(acts,'reels',lv);row.append(c,tx,acts);return row;}
 function renderReelShop(box){
  const p=document.createElement('div');p.className='bsub';p.textContent='릴을 달면 줄을 감는 힘이 세져서, 어려운 물고기도 더 쉽게 끌어올 수 있어요. 산 릴은 지금 든 낚싯대에 바로 달리고, 낚싯대를 바꿔도 그대로 달려 있어요.';box.appendChild(p);
  const list=document.createElement('div');list.className='ilist rels';list.appendChild(reelRow(null,'shop'));for(let i=1;i<REELS.length;i++)list.appendChild(reelRow(REELS[i],'shop'));box.appendChild(list);}
@@ -9000,7 +9082,7 @@ function renderTrapShop(box){const mr=tpMaxRod();
   if(own){b.textContent='보유 중';b.disabled=true;}
   else if(lv>mr){b.innerHTML=`🔒 ★${lv}<small>낚싯대 필요</small>`;b.disabled=true;b.className='attlock';}
   else{b.innerHTML=`${fmtM(D.price)}<small>몰랑</small>`;b.className='buy'+(GS.money<D.price||!tpLoginOk()?' poor':'');b.onclick=()=>tpBuy(lv);}
-  acts.appendChild(b);row.append(c,tx,acts);list.appendChild(row);}
+  acts.appendChild(b);sellBtn(acts,'traps',lv);row.append(c,tx,acts);list.appendChild(row);}
  box.appendChild(list);
  const n=document.createElement('div');n.className='bsub';n.innerHTML=`${TP_BAIT.r.em} <b>${TP_BAIT.r.name}</b>(개당 ${fmtM(TP_BAIT.r.price)}몰랑) · ${TP_BAIT.p.em} <b>${TP_BAIT.p.name}</b>(개당 ${fmtM(TP_BAIT.p.price)}몰랑)은 <b>★6 여의주 황금 통발 전용</b>이에요. 🪱 미끼 칸에서 사고, 통발을 칠 때 칸 수만큼 넣어요(1개 = 1칸). 통발에는 무지개·보름달·요리·찌·아기 해달 효과가 적용되지 않아요.`;box.appendChild(n);}
 /* ---------- 치기 · 꺼내기 · 걷기 ---------- */
@@ -9064,7 +9146,7 @@ function tpBaitShop(box){const t=document.createElement('div');t.className='btit
  for(const B of Object.values(TP_BAIT)){const d=document.createElement('div');d.className='baitc tpb';
   d.innerHTML=`<div class="bi ${B.fx}" style="--bc:${B.col}"><span>${B.em}</span>${baitNumBadge(tpOwn(B.k))}</div><div class="bt"><div class="bnm"><b>${B.name}</b>${baitOwnPill(tpOwn(B.k))}</div><small>${B.what}</small><small>${B.desc}</small><small class="bm">개당 <b>${fmtM(B.price)}몰랑</b> · 1개 = 1칸</small></div>`;
   const row=document.createElement('div');row.className='bb';for(const[n,dc]of BAIT_PACKS){const b=document.createElement('button');b.className='primary sm';b.disabled=!own6;b.innerHTML=`${n}개 <small>${fmtM(baitPackPrice(B,n,dc))}몰랑</small>${dc<1?`<em class="dc">${Math.round((1-dc)*100)}% 할인</em>`:''}`;b.onclick=()=>buyTpBait(B.k,n,dc);row.appendChild(b);}
-  d.appendChild(row);box.appendChild(d);}}
+  d.appendChild(row);baitSellRow(d,B.k);box.appendChild(d);}}
 function renderBaitShop(box){renderBaitShop0(box);tpBaitShop(box);}
 /* ---------- 통발 창 ---------- */
 function openTrap(){if(!entered)return;closeEmoPanel();closeChat();TPA.open=true;TPA.arm=0;renderTrap();$('trapM').classList.remove('hidden');sfx.pop();}
@@ -9207,6 +9289,11 @@ function buyNote(msg){let el=document.getElementById('buyNote');if(!el){el=docum
  const _tpb=buyTpBait;buyTpBait=function(k,n,dc){const m=GS.money;_tpb(k,n,dc);if(GS.money<m){const B=TP_BAIT[k];buyNote(`${B.em} ${B.name} ${n}개를 샀어요 · 지금 ${tpOwn(k)}개`);}};}
 
 
+/* v250: 되판 물건을 다시 사면 되판 기록을 '가짐'으로 */
+{const W=(fn,k)=>function(lv){const had=(GS[k]||[]).includes(lv);const out=fn.apply(this,arguments);if(!had&&(GS[k]||[]).includes(lv))olBuy(k+':'+lv);return out;};
+ /* 실제로 사는 함수(…0)에 걸어요 — 구매 확인창(askBuy)을 거쳐 나중에 사도 기록돼요 */
+ buyRod0=W(buyRod0,'rods');buyPack0=W(buyPack0,'packs');buyFloat0=W(buyFloat0,'floats');buyReel0=W(buyReel0,'reels');tpBuy0=W(tpBuy0,'traps');
+ const _tk=buyTankUp0;buyTankUp0=function(){const L=GS.tankUp|0;_tk();if((GS.tankUp|0)>L)olBuy('tank:'+(GS.tankUp|0));};}
 /* ---------- v143: 📱 뒤로가기 → 종료 확인 → 저장 끝나면 바로 종료 ----------
    · 폰(크롬 120+ 등)은 CloseWatcher로 뒤로가기만 살짝 가로채요 (방문 기록을 쌓지 않아서 '창 닫기'가 막히지 않아요)
    · CloseWatcher가 없는 브라우저·PC는 방문 기록을 한 칸 쌓아 두는 예전 방식 */

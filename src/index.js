@@ -462,7 +462,7 @@ const DSID_KEEP = 80;              // 화면(창)마다 '마지막으로 반영�
 const LEGACY_NEW_MS = 5 * 60e3;
 // 이 빌드보다 오래된 화면은 저장을 받지 않아요(새로고침 안내). 저장 항목이 바뀌는 업데이트를 할 때마다 올려요.
 // 막힌 화면의 기록은 그 기기에 보관됐다가, 새로고침해서 다시 로그인하면 합쳐져요.
-const MIN_CV = '2026-11-15s';
+const MIN_CV = '2026-12-03e';   // v250: 되팔기 기록(gs.ol)이 생겨서 이전 화면의 저장은 새로고침 뒤에 받아요
 const OWNED_LISTS = ['rods', 'packs', 'floats', 'reels', 'hats', 'pets', 'traps'];  // hats·pets: 출석 보상(꽃게 모자·아기 해달)    // 예전 버전 화면에서 온 저장은 최근 5분 안에 새로 잡은 물고기만 더해요
 
 // ---------- 저장 데이터 안전 합치기 (서버) ----------
@@ -511,6 +511,7 @@ function legacyMerge(S, D) {
     traps: [...new Set([...(sg.traps || []), ...(dg.traps || [])])],
     bag: itemsUnion(sg.bag, dg.bag),
   });
+  olApplyS(M.gs, olMerge(sg.ol, dg.ol));
   return M;
 }
 function saveSum(d) {
@@ -522,6 +523,19 @@ function saveSum(d) {
 const dsidOut = t => { const o = pj(t) || {}, r = {}; for (const k in o) r[k] = o[k].s; return r; };
 // 산 물건(낚싯대·가방·찌·릴·수조 크기)은 어떤 저장으로도 줄어들지 않게 지켜요.
 // 예전 화면은 새로 생긴 항목(찌·릴 등)을 몰라서 그 항목 없이 저장해요 → 서버에 있던 값을 그대로 이어 붙여요.
+// 되팔기 기록: 물건마다 산·판 횟수 (홀수 = 가짐 · 짝수 = 되팖). 두 기록을 합칠 땐 큰 값
+function olClean(x) { const o = {}; if (x && typeof x === 'object') for (const k of Object.keys(x)) { const v = x[k] | 0; if (/^(rods|packs|floats|reels|traps|tank):\d+$/.test(k) && v > 0) o[k] = Math.min(1e6, v); } return o; }
+function olMerge(a, b) { const o = olClean(a), y = olClean(b); for (const k of Object.keys(y)) o[k] = Math.max(o[k] | 0, y[k]); return o; }
+const olSold = (ol, k) => { const n = ol[k] | 0; return n > 0 && n % 2 === 0; };
+// 되판 물건은 목록에서 빼요 (수조는 맨 위 단계부터)
+function olApplyS(g, ol) {
+  if (!Object.keys(ol).length) return;
+  g.ol = ol;
+  for (const k of ['rods', 'packs', 'floats', 'reels', 'traps']) if (Array.isArray(g[k])) g[k] = g[k].filter(x => !olSold(ol, k + ':' + (x | 0)));
+  let tu = g.tankUp | 0; while (tu > 0 && olSold(ol, 'tank:' + tu)) tu--; g.tankUp = tu;
+  if (Array.isArray(g.rods) && !g.rods.includes(g.rod | 0)) g.rod = Math.max(1, ...g.rods.map(x => x | 0));
+  for (const [k, e] of [['packs', 'pack'], ['floats', 'float'], ['reels', 'reel']]) if ((g[e] | 0) && !(Array.isArray(g[k]) && g[k].includes(g[e] | 0))) g[e] = 0;
+}
 function keepOwned(old, d) {
   if (!old || typeof old !== 'object') return d;
   for (const k of Object.keys(old)) if (!(k in d)) d[k] = old[k];
@@ -530,6 +544,7 @@ function keepOwned(old, d) {
   for (const k of Object.keys(og)) if (!(k in g)) g[k] = og[k];
   for (const k of OWNED_LISTS) { const u = [...new Set([...(Array.isArray(og[k]) ? og[k] : []), ...(Array.isArray(g[k]) ? g[k] : [])].map(x => x | 0))].filter(x => x > 0).sort((a, b) => a - b); if (u.length) g[k] = u; }
   g.tankUp = Math.max(og.tankUp | 0, g.tankUp | 0);
+  olApplyS(g, olMerge(og.ol, g.ol));
   if (old.mail || d.mail) d.mail = mergeMail(old.mail, d.mail);
   return d;
 }
@@ -564,8 +579,12 @@ function applyGift(d, gift, now, gid) {
   const g = d.gs = Object.assign({}, d.gs || {}), it = gift.it;
   g.money = Math.max(0, (+g.money || 0) + it.money);
   g.freeLot = Math.max(0, (g.freeLot | 0) + it.lot);
+  const ol0 = olClean(g.ol), tu0 = g.tankUp | 0;
   g.tankUp = Math.min(GIFT_LIM.tank, (g.tankUp | 0) + it.tank);
   for (const [k, add] of [['floats', it.floats], ['reels', it.reels], ['rods', it.rods], ['traps', it.traps || []]]) if (add.length) g[k] = [...new Set([...(Array.isArray(g[k]) ? g[k] : []), ...add])].sort((a, b) => a - b);
+  { const ol = ol0; for (const [k, add] of [['floats', it.floats], ['reels', it.reels], ['rods', it.rods], ['traps', it.traps || []]]) for (const x of add) if (olSold(ol, k + ':' + x)) ol[k + ':' + x]++;
+    for (let L = tu0 + 1; L <= (g.tankUp | 0); L++) if (olSold(ol, 'tank:' + L)) ol['tank:' + L]++;
+    if (Object.keys(ol).length) g.ol = ol; }
   for (const k of ['bt7', 'btR', 'tbr', 'tbp']) if (it[k]) g[k] = Math.max(0, (g[k] | 0) + it[k]);
   if (it.fish && it.fish.length) {
     // 새 물고기는 시각(t)을 겹치지 않게 붙여서, 게임 화면의 3-way 합치기에서 '새로 생긴 물고기'로 그대로 들어가요
