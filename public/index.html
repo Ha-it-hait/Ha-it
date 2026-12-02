@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-03e">
+<meta name="amollang-build" content="2026-12-03f">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -3995,6 +3995,9 @@ function refreshPet(){const box=$('petBox');const A=(nearAnimal&&!modalOpen())?n
  const fb=$('folBtn');fb.classList.toggle('hidden',!(mine||(lvn>=FOLLOW_MIN&&S0.can)));fb.innerHTML=mine?'🏠 그만 따라오기':'🐾 따라오게 하기';fb.classList.toggle('back',!mine);}
 const REACT={dog:'꼬리를 신나게 흔들어요 💕',cat:'골골송을 불러요 💕',rabbit:'코를 씰룩씰룩해요 💕',elephant:'코를 번쩍 들어 기뻐해요 💕',panda:'데굴데굴 좋아해요 💕',redpanda:'두 팔을 번쩍 들고 좋아해요 💕',deer:'귀를 쫑긋하며 좋아해요 💕',raccoon:'눈을 가늘게 뜨고 좋아해요 💕',squirrel:'볼을 부풀리며 좋아해요 💕',fox:'꼬리를 살랑살랑 흔들어요 💕',goat:'메에~ 하고 좋아해요 💕',hedgehog:'가시를 눕히고 몸을 비벼요 💕',bear:'두 손을 모으고 좋아해요 💕',alpaca:'폭신한 목을 기대며 좋아해요 💕',capybara:'눈을 지그시 감고 좋아해요 💕',camel:'긴 속눈썹을 깜빡이며 좋아해요 💕',pig:'꿀꿀! 코를 비비며 좋아해요 💕',sheep:'메에~ 하고 몸을 비비며 좋아해요 💕'};
 function josa(w,a,b){const c=w.charCodeAt(w.length-1)-0xac00;return(c>=0&&c<=11171&&c%28)?a:b;}
+/* 🔈 맵 소리 거리 기준: 이 거리(m) 밖에서 다른 사람이 일으킨 소리는 들리지 않아요 (룰렛 바퀴 소리 기준과 같음) */
+const SND_NEAR=18;
+function sndNear(x,z){return Math.hypot(P.pos.x-x,P.pos.z-z)<SND_NEAR;}
 function animalSound(k){if(!AC)return;
  if(k==='dog'){tone(520,0,0.12,0.09,'square',300);tone(560,0.16,0.1,0.07,'square',320);}
  else if(k==='cat'){tone(700,0,0.35,0.06,'sine',950);tone(950,0.18,0.3,0.05,'sine',650);}
@@ -4007,7 +4010,7 @@ function animalSound(k){if(!AC)return;
  else if(k==='rabbit'||k==='squirrel'){tone(1400,0,0.08,0.05,'sine',1900);tone(1600,0.1,0.08,0.05,'sine',2100);}
  else tone(600,0,0.18,0.06,'triangle',820);
  [1046.5,1318.5].forEach((f,i)=>tone(f,0.25+i*0.08,0.3,0.03));}
-function animalReact(A,kind,mine,px,pz){A.happyUntil=t+1.8;A.holdUntil=t+3.4;A.reactT=t;A.reactK=kind?1:0;A.fx=px;A.fz=pz;A.catchUp=true;burstHearts(A.x,A.m.root.position.y+A.labelY*0.75,A.z,kind?9:5);animalSound(A.d.kind);showBubble(A.label,kind?'🤗':'💕',true,1.8);
+function animalReact(A,kind,mine,px,pz){A.happyUntil=t+1.8;A.holdUntil=t+3.4;A.reactT=t;A.reactK=kind?1:0;A.fx=px;A.fz=pz;A.catchUp=true;burstHearts(A.x,A.m.root.position.y+A.labelY*0.75,A.z,kind?9:5);if(mine||sndNear(A.x,A.z))animalSound(A.d.kind);showBubble(A.label,kind?'🤗':'💕',true,1.8);
  if(!mine)return;const key='monggeul-love-'+A.d.id;let n=0;try{n=(+localStorage.getItem(key)||0)+1;localStorage.setItem(key,String(n));}catch(e){}markSave();
  const d=A.d;toast(kind?`${d.name}${josa(d.name,'을','를')} 꼭 안아줬어요 🤗 (💕${n})`:`${d.name}${josa(d.name,'이','가')} ${REACT[d.kind]} (💕${n})`,2400);}
 function interact(kind){const rt=performance.now()/1000;if(!nearAnimal||rt<petCD||mode!=='walk')return;petCD=rt+0.9;const A=nearAnimal;if(PET_PIN.A===A)PET_PIN.until=performance.now()/1000+PET_SHOW_S;initAudio();
@@ -6727,7 +6730,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-03e';
+const BUILD='2026-12-03f';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -7735,7 +7738,7 @@ function rwTick(dt){if(!RWS.g)return;const st=rwPhase();const RT=rwtRound(st.r);
  else RWS.vel=0;
  if(RWS.hl){const on=st.ph==='show'&&!RWS.spin&&RWS.res.has(st.r);RWS.hl.visible=on;if(on){const q=0.75+0.35*Math.sin(performance.now()/160);RWS.hl.scale.setScalar(q);}}
  if(RWS.wheel)RWS.wheel.rotation.z=RWS.ang;
- const peg=Math.floor((RWS.ang+RW_W/2)/RW_W);if(peg!==RWS.lastPeg){RWS.lastPeg=peg;if(near<18&&(RWS.spin||st.ph==='spin')){tone(1500,0,0.025,0.018,'square');if(RWS.flap)RWS.flap.rotation.z=0.35;}}
+ const peg=Math.floor((RWS.ang+RW_W/2)/RW_W);if(peg!==RWS.lastPeg){RWS.lastPeg=peg;if(near<SND_NEAR&&(RWS.spin||st.ph==='spin')){tone(1500,0,0.025,0.018,'square');if(RWS.flap)RWS.flap.rotation.z=0.35;}}
  if(RWS.flap)RWS.flap.rotation.z=lerp(RWS.flap.rotation.z,0,0.25);
  /* 결과 요청: 근처에 있거나 걸어 둔 사람만 */
  if(st.ph!=='bet'&&!RWS.res.has(st.r)&&(near<40||RWS.open||(GS.rwPend&&GS.rwPend.r===st.r))){if(netMode==='ws'){if(performance.now()-RWS.rqT>1500){RWS.rqT=performance.now();rwSend({t:'rq',r:st.r});}}else if(rwSolo()){rwGot(st.r,Math.floor(Math.random()*RW_N));}}
