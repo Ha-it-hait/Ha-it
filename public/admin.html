@@ -97,6 +97,12 @@
    <form class="row" id="nfF" autocomplete="off"><div><label>캐릭터 이름</label><input id="nfNick" autocomplete="off" placeholder="게임 속 캐릭터 이름"></div><div style="flex:0"><button id="nfGo" type="submit">찾기</button></div></form>
    <div id="nfOut" style="margin-top:10px"></div>
   </div>
+  <div class="card"><b style="font-size:16px">📇 아이디로 계정 찾기 정보 보기</b>
+   <p class="note" style="margin-top:0">회원 아이디를 넣으면 그 계정의 <b>계정 찾기 질문 · 답 · 본인확인 이메일</b>을 보여 줘요. 답이 예전 방식으로만 저장돼 알아볼 수 없는 계정은 <b>질문만</b> 보여요. 비밀번호는 여기서도 볼 수 없어요.</p>
+   <p class="warnbox">⚠️ 답과 이메일은 회원의 개인정보예요. 문의한 사람이 본인인지 확인할 때만 보고, <b>답을 먼저 알려 주지 말고</b> 회원이 말한 답과 맞는지만 확인해 주세요.</p>
+   <form class="row" id="qiF" autocomplete="off" style="margin-top:8px"><div><label>회원 아이디</label><input id="qiId" autocomplete="off" placeholder="게임 로그인 아이디"></div><div style="flex:0"><button id="qiGo" type="submit">보기</button></div></form>
+   <div id="qiOut" style="margin-top:10px"></div>
+  </div>
   <div class="card"><b style="font-size:16px">🔑 아이디로 임시 비밀번호 만들기</b>
    <p class="note" style="margin-top:0">회원 비밀번호는 서버에 <b>되돌릴 수 없게 암호화</b>되어 저장돼서 관리자도 원래 비밀번호를 볼 수 없어요. 대신 아이디를 넣으면 <b>임시 비밀번호</b>를 새로 만들어 드려요.</p>
    <ul class="note" style="margin:6px 0 10px;padding-left:18px;line-height:1.7">
@@ -328,11 +334,29 @@ $('aqOut').addEventListener('click',async e=>{const b=e.target.closest('button[d
 /* ---------- 🔎 캐릭터 이름으로 아이디 찾기 ---------- */
 $('nfF').onsubmit=async e=>{e.preventDefault();const nick=$('nfNick').value.trim(),out=$('nfOut');if(!nick){out.innerHTML='<p class="err">캐릭터 이름을 적어 주세요</p>';return;}
  $('nfGo').disabled=true;out.innerHTML='<p class="note">찾는 중…</p>';
- try{const j=await call('admin-nickfind',{nick});const row=(u,tag)=>`<tr><td>${tag}</td><td><b>${hEsc(u.id)}</b> <button type="button" class="ghost" data-cp="${hEsc(u.id)}" style="padding:3px 8px">복사</button></td><td>${hEsc(u.nick)}</td><td>${prD(u.created)}</td><td>${prD(u.seen)}</td><td>${u.book} / ${j.bookTotal}</td><td>${(u.money||0).toLocaleString()}</td><td>${u.q?`<span class="okt">있음</span><br><span class="note">${hEsc(u.q)}</span>`:'<span class="note">없음</span>'}</td><td style="word-break:break-all">${u.email?hEsc(u.email):'<span class="note">없음</span>'}</td><td><button type="button" class="ghost" data-tmp="${hEsc(u.id)}" style="padding:4px 8px">🔑 임시 비밀번호</button></td></tr>`;
+ try{const j=await call('admin-nickfind',{nick});const row=(u,tag)=>`<tr><td>${tag}</td><td><b>${hEsc(u.id)}</b> <button type="button" class="ghost" data-cp="${hEsc(u.id)}" style="padding:3px 8px">복사</button></td><td>${hEsc(u.nick)}</td><td>${prD(u.created)}</td><td>${prD(u.seen)}</td><td>${u.book} / ${j.bookTotal}</td><td>${(u.money||0).toLocaleString()}</td><td>${u.q?`<span class="okt">있음</span><br><span class="note">${hEsc(u.q)}</span>`:'<span class="note">없음</span>'}</td><td style="word-break:break-all">${u.email?hEsc(u.email):'<span class="note">없음</span>'}</td><td><button type="button" class="ghost" data-qi="${hEsc(u.id)}" style="padding:4px 8px;margin-bottom:4px">📇 질문·답 보기</button><br><button type="button" class="ghost" data-tmp="${hEsc(u.id)}" style="padding:4px 8px">🔑 임시 비밀번호</button></td></tr>`;
   const all=[...j.exact.map(u=>row(u,'<span class="okt">이름 같음</span>')),...j.near.map(u=>row(u,'<span class="nrt">비슷함</span>'))];
   out.innerHTML=all.length?`<table class="prt"><tr><th></th><th>아이디</th><th>캐릭터 이름</th><th>가입</th><th>마지막 접속</th><th>도감</th><th>몰랑</th><th>질문</th><th>가입 메일</th><th></th></tr>${all.join('')}</table>`:'<p class="note">❌ 캐릭터 이름이 같거나 비슷한 계정이 없어요.</p>';}
  catch(er){out.innerHTML=`<p class="err">${hEsc(er.message)}${/not found|404/.test(er.message)?' — 서버 파일(src/index.js)을 새 버전으로 올려 주세요':''}</p>`;}finally{$('nfGo').disabled=false;}};
 $('nfOut').addEventListener('click',async e=>{const c=e.target.closest('button[data-cp]');if(c){try{await navigator.clipboard.writeText(c.dataset.cp);const o=c.textContent;c.textContent='✓';setTimeout(()=>c.textContent=o,1200);}catch(er){}return;}
+ const qb=e.target.closest('button[data-qi]');if(qb){$('qiId').value=qb.dataset.qi;$('qiF').scrollIntoView({behavior:'smooth',block:'center'});qiRun();return;}
+ const t=e.target.closest('button[data-tmp]');if(t){$('pwId').value=t.dataset.tmp;$('pwF').scrollIntoView({behavior:'smooth',block:'center'});$('pwId').focus();}});
+
+/* ---------- 📇 아이디로 계정 찾기 정보 보기 ---------- */
+async function qiRun(){const id=$('qiId').value.trim().toLowerCase(),out=$('qiOut');if(!id){out.innerHTML='<p class="err">회원 아이디를 적어 주세요</p>';return;}
+ $('qiGo').disabled=true;out.innerHTML='<p class="note">불러오는 중…</p>';
+ try{const j=await call('admin-qainfo',{id});
+  const tr=(k,v)=>`<tr><th style="width:150px;text-align:left;vertical-align:top">${k}</th><td style="word-break:break-all">${v}</td></tr>`;
+  const cp=v=>` <button type="button" class="ghost" data-cp="${hEsc(v)}" style="padding:3px 8px">복사</button>`;
+  let h=tr('아이디',`<b>${hEsc(j.id)}</b>${cp(j.id)}`)+tr('캐릭터 이름',j.nick?hEsc(j.nick):'<span class="note">없음</span>')+tr('가입 · 마지막 접속',`${prD(j.created)} · ${prD(j.seen)}`);
+  if(j.q){h+=tr('계정 찾기 질문',`<b>${hEsc(j.q)}</b>`);if(j.aOk)h+=tr('계정 찾기 답',`<b style="background:#fff6d6;border-radius:6px;padding:2px 8px">${hEsc(j.a)}</b> <span class="note">(띄어쓰기·대소문자는 구분하지 않아요)</span>`);
+   if(j.lock)h+=tr('답 잠금',`<span class="err" style="margin:0">답을 5번 틀려서 잠겨 있어요 · ${Math.max(1,Math.ceil((j.lock-Date.now())/60000))}분 뒤 풀려요</span>`);else if(j.fail)h+=tr('답 틀린 횟수',`${j.fail}번 (5번 틀리면 30분 잠겨요)`);}
+  else h+=tr('계정 찾기 질문','<span class="note">아직 정하지 않았어요</span>');
+  h+=tr('본인확인 이메일',j.email?`<b>${hEsc(j.email)}</b>${cp(j.email)}`:'<span class="note">아직 적지 않았어요</span>');
+  out.innerHTML=`<table class="prt">${h}</table><div style="margin-top:8px"><button type="button" class="ghost" data-tmp="${hEsc(j.id)}" style="padding:5px 10px">🔑 이 아이디로 임시 비밀번호 만들기</button></div>`;}
+ catch(er){out.innerHTML=`<p class="err">${hEsc(er.message)}${/not found|404/.test(er.message)&&!/없는 아이디/.test(er.message)?' — 서버 파일(src/index.js)을 새 버전으로 올려 주세요':''}</p>`;}finally{$('qiGo').disabled=false;}}
+$('qiF').onsubmit=e=>{e.preventDefault();qiRun();};
+$('qiOut').addEventListener('click',async e=>{const c=e.target.closest('button[data-cp]');if(c){try{await navigator.clipboard.writeText(c.dataset.cp);const o=c.textContent;c.textContent='✓';setTimeout(()=>c.textContent=o,1200);}catch(er){}return;}
  const t=e.target.closest('button[data-tmp]');if(t){$('pwId').value=t.dataset.tmp;$('pwF').scrollIntoView({behavior:'smooth',block:'center'});$('pwId').focus();}});
 
 /* ---------- 📧 메일 알림 상태 ---------- */

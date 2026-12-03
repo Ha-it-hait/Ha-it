@@ -1226,6 +1226,15 @@ export class Vault extends DurableObject {
         else this.sql.exec("UPDATE acq SET st = 'done', dts = ?, email = '' WHERE rid = ?", now, rid);
         return J({ ok: true });
       }
+      if (op === 'admin-qainfo') {
+        const id = String(body.id ?? '').trim().toLowerCase();
+        if (!ID_RE.test(id)) return J({ error: '아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요' }, 400);
+        const r = this.sql.exec("SELECT id, json_extract(data, '$.name') AS nm, created, seen, qq, qhash, qenc, qfail, qlock, email FROM users WHERE id = ?", id).toArray()[0];
+        if (!r) return J({ error: '없는 아이디예요' }, 404);
+        const hasQ = !!(r.qq && r.qhash);
+        const a = hasQ && r.qenc ? await qaDec(this.env, r.qenc) : null;
+        return J({ ok: true, id: r.id, nick: nickOfName(r.nm), created: r.created || 0, seen: r.seen || 0, q: hasQ ? r.qq : '', a: typeof a === 'string' && a ? a : '', aOk: typeof a === 'string' && !!a, email: r.email || '', lock: (r.qlock || 0) > now ? r.qlock : 0, fail: r.qfail | 0 });
+      }
       if (op === 'admin-nickfind') {
         const q = normNick(String(body.nick ?? '').slice(0, 30));
         if (!q) return J({ error: '캐릭터 이름을 적어 주세요' }, 400);
@@ -1466,7 +1475,7 @@ export default {
     if (url.pathname.startsWith('/api/acct/') || url.pathname.startsWith('/api/board/') || url.pathname.startsWith('/api/hof/')) {
       const isBoard = url.pathname.startsWith('/api/board/'), isHof = url.pathname.startsWith('/api/hof/');
       const op = isBoard ? 'board-' + url.pathname.slice('/api/board/'.length) : isHof ? 'hof-' + url.pathname.slice('/api/hof/'.length) : url.pathname.slice('/api/acct/'.length);
-      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'board-reply', 'board-rdel', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'admin-users', 'admin-tmppw', 'admin-pwreqs', 'admin-pwreq-done', 'pw-req', 'admin-idreqs', 'admin-idreq-done', 'id-req', 'admin-notify', 'pw-reset', 'opt', 'q-set', 'q-find', 'q-id', 'pw-q', 'pw-tmp', 'acct-ask', 'admin-acqs', 'admin-acq-done', 'admin-nickfind', 'name-free', 'acct-info', 'qa-view', 'qa-change', 'mail-check', 'mail-change'].includes(op)) return J({ error: 'not found' }, 404);
+      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'board-reply', 'board-rdel', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'admin-users', 'admin-tmppw', 'admin-pwreqs', 'admin-pwreq-done', 'pw-req', 'admin-idreqs', 'admin-idreq-done', 'id-req', 'admin-notify', 'pw-reset', 'opt', 'q-set', 'q-find', 'q-id', 'pw-q', 'pw-tmp', 'acct-ask', 'admin-acqs', 'admin-acq-done', 'admin-nickfind', 'admin-qainfo', 'name-free', 'acct-info', 'qa-view', 'qa-change', 'mail-check', 'mail-change'].includes(op)) return J({ error: 'not found' }, 404);
       if (op !== 'board-list' && op !== 'hof-list' && request.method !== 'POST') return J({ error: 'POST only' }, 405);
       if (!env.VAULT) return J({ error: '서버 설정 파일(wrangler.jsonc)에 계정 저장소(VAULT)가 없어요. 새 wrangler.jsonc를 올려 주세요' }, 500);
       try {
