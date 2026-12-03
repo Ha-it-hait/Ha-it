@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-03zc">
+<meta name="amollang-build" content="2026-12-03zd">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -5030,7 +5030,7 @@ function drawMap(){if(!mapOpen)return;const cv=$('mapCv');const r=cv.getBounding
   if(o.label){c.font=`800 ${fs*0.78}px "AmoEmoji",sans-serif`;c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.92)';c.strokeText(o.label,o.lx,o.ly);c.fillStyle='#2b3b52';c.fillText(o.label,o.lx,o.ly);}}
  for(const A of ANIMS){const p=w2m(A.x,A.z,N);c.fillStyle='rgba(140,90,50,.85)';c.beginPath();c.arc(p[0],p[1],N*0.006,0,7);c.fill();}
  const others=[...remote.values()].filter(x=>!x.leaving&&x.char);const now=performance.now();
- for(const rr of others){const q=w2m(rr.pos.x,rr.pos.z,N);const col=COLORS[(rr.look&&rr.look.cc)|0]||'#fff';const foc=mapFocus&&mapFocus.peer===rr.peer&&now<mapFocus.until;
+ for(const rr of others){const q=w2m(rr.pos.x,rr.pos.z,N);const col=mapCol(rr.look);const foc=mapFocus&&mapFocus.peer===rr.peer&&now<mapFocus.until;
   if(foc){const k=(now/600)%1;c.strokeStyle=`rgba(255,90,120,${1-k})`;c.lineWidth=3;c.beginPath();c.arc(q[0],q[1],N*(0.02+0.05*k),0,7);c.stroke();}
   c.save();c.translate(q[0],q[1]);c.rotate(Math.PI-rr.yaw);c.fillStyle='#2b3b52';c.beginPath();c.moveTo(0,-N*0.026);c.lineTo(N*0.009,-N*0.012);c.lineTo(-N*0.009,-N*0.012);c.closePath();c.fill();c.restore();
   const r0=Math.max(N*0.015,6.5*dpr);c.fillStyle=col;c.strokeStyle='#fff';c.lineWidth=2.5*dpr;c.beginPath();c.arc(q[0],q[1],r0,0,7);c.fill();c.stroke();c.strokeStyle='#2b3b52';c.lineWidth=1.2*dpr;c.beginPath();c.arc(q[0],q[1],r0+1.6*dpr,0,7);c.stroke();
@@ -5043,12 +5043,14 @@ function drawMap(){if(!mapOpen)return;const cv=$('mapCv');const r=cv.getBounding
  const p=w2m(P.pos.x,P.pos.z,N);const pulse=1+0.25*Math.sin(performance.now()/180);c.fillStyle='rgba(255,207,90,.35)';c.beginPath();c.arc(p[0],p[1],N*0.03*pulse,0,7);c.fill();
  c.save();c.translate(p[0],p[1]);c.rotate(Math.PI-P.yaw);c.fillStyle='#ffcf5a';c.strokeStyle='#5a3d08';c.lineWidth=2.5;c.beginPath();c.moveTo(0,-N*0.028);c.lineTo(N*0.018,N*0.016);c.lineTo(0,N*0.008);c.lineTo(-N*0.018,N*0.016);c.closePath();c.fill();c.stroke();c.restore();
  c.font=`900 ${fs*0.85}px "AmoEmoji",sans-serif`;c.textAlign='center';c.lineWidth=3.5;c.strokeStyle='#5a3d08';const myL=BOAT.on?'나 ⛵':'나';c.strokeText(myL,p[0],p[1]-N*0.045);c.fillStyle='#ffe9a0';c.fillText(myL,p[0],p[1]-N*0.045);
- $('mapInfo').textContent=`🟡 나 · 🔵 다른 사람 ${others.length}명 (상의 색깔) · ⛵ 배 타는 중 · 🟤 동물 친구들${GS.trap?' · 🧺 내 통발':''}`;if(now-mapListT>400){mapListT=now;renderMapList(others);}mapRAF=requestAnimationFrame(drawMap);}
+ $('mapInfo').textContent=`🟡 나 · 🔵 다른 사람 ${others.length}명 (모자 색깔) · ⛵ 배 타는 중 · 🟤 동물 친구들${GS.trap?' · 🧺 내 통발':''}`;if(now-mapListT>400){mapListT=now;renderMapList(others);}mapRAF=requestAnimationFrame(drawMap);}
 let mapFocus=null,mapListT=0,mapListKey='';
+/* 지도 점 색: 모자 색 (모자 '없음'이면 상의 색) */
+function mapCol(lk){if(!lk)return'#fff';return COLORS[((lk.hat|0)===6?lk.cc:lk.hc)|0]||'#fff';}
 function renderMapList(others){const box=$('mapList');const where=netMode==='ws'?`${wsIsland}번 섬`:'이 섬';
  const key=others.map(r=>r.peer+'|'+r.name).join(',');
  if(key!==mapListKey){mapListKey=key;box.innerHTML='';const h=document.createElement('div');h.className='mlh';h.textContent=others.length?`👥 ${where}에 있는 사람 ${others.length}명 · 이름을 누르면 지도에서 반짝여요`:`${where}에는 지금 나 혼자예요. 링크를 공유해 친구를 불러 보세요!`;box.appendChild(h);
-  for(const r of others){const row=document.createElement('div');row.className='mrow';row.dataset.peer=r.peer;const dot=document.createElement('i');dot.style.background=COLORS[(r.look&&r.look.cc)|0]||'#fff';
+  for(const r of others){const row=document.createElement('div');row.className='mrow';row.dataset.peer=r.peer;const dot=document.createElement('i');dot.style.background=mapCol(r.look);
    const nm=document.createElement('b');nm.textContent=r.name;const st=document.createElement('small');st.className='mst';const go=document.createElement('button');go.textContent='🚶 옆으로 가기';
    row.onclick=e=>{if(e.target===go)return;mapFocus={peer:r.peer,until:performance.now()+3500};sfx.pop();};go.onclick=()=>goNearPeer(r.peer);row.append(dot,nm,st,go);box.appendChild(row);}}
  for(const row of box.querySelectorAll('.mrow')){const r=remote.get(row.dataset.peer);if(!r)continue;const dd=Math.round(Math.hypot(r.pos.x-P.pos.x,r.pos.z-P.pos.z));const act=r.bt===1?(r.m===1?'⛵🎣 선상낚시 중':'⛵ 배 타는 중'):r.ckSt===1?'🍳 요리 중':r.m===1?'🎣 낚시 중':'🚶 산책 중';row.querySelector('.mst').textContent=`${act} · ${dd}m`;const gb=row.querySelector('button');const no=BOAT.on||r.bt===1;const gt=no?'⛵ 이동 불가':'🚶 옆으로 가기';if(gb.textContent!==gt)gb.textContent=gt;gb.classList.toggle('off',no);}}
@@ -7024,7 +7026,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-03zc';
+const BUILD='2026-12-03zd';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
