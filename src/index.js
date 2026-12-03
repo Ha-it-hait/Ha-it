@@ -516,6 +516,7 @@ function legacyMerge(S, D) {
     packs: [...new Set([...(sg.packs || []), ...(dg.packs || [])])],
     floats: [...new Set([...(sg.floats || []), ...(dg.floats || [])])],
     tankUp: Math.max(sg.tankUp | 0, dg.tankUp | 0),
+    foodUp: Math.max(sg.foodUp | 0, dg.foodUp | 0),
     freeLot: Math.max(sg.freeLot | 0, dg.freeLot | 0),
     reels: [...new Set([...(sg.reels || []), ...(dg.reels || [])])],
     hats: [...new Set([...(sg.hats || []), ...(dg.hats || [])])],
@@ -536,7 +537,7 @@ const dsidOut = t => { const o = pj(t) || {}, r = {}; for (const k in o) r[k] = 
 // 산 물건(낚싯대·가방·찌·릴·수조 크기)은 어떤 저장으로도 줄어들지 않게 지켜요.
 // 예전 화면은 새로 생긴 항목(찌·릴 등)을 몰라서 그 항목 없이 저장해요 → 서버에 있던 값을 그대로 이어 붙여요.
 // 되팔기 기록: 물건마다 산·판 횟수 (홀수 = 가짐 · 짝수 = 되팖). 두 기록을 합칠 땐 큰 값
-function olClean(x) { const o = {}; if (x && typeof x === 'object') for (const k of Object.keys(x)) { const v = x[k] | 0; if (/^(rods|packs|floats|reels|traps|tank):\d+$/.test(k) && v > 0) o[k] = Math.min(1e6, v); } return o; }
+function olClean(x) { const o = {}; if (x && typeof x === 'object') for (const k of Object.keys(x)) { const v = x[k] | 0; if (/^(rods|packs|floats|reels|traps|tank|food):\d+$/.test(k) && v > 0) o[k] = Math.min(1e6, v); } return o; }
 function olMerge(a, b) { const o = olClean(a), y = olClean(b); for (const k of Object.keys(y)) o[k] = Math.max(o[k] | 0, y[k]); return o; }
 const olSold = (ol, k) => { const n = ol[k] | 0; return n > 0 && n % 2 === 0; };
 // 되판 물건은 목록에서 빼요 (수조는 맨 위 단계부터)
@@ -545,6 +546,7 @@ function olApplyS(g, ol) {
   g.ol = ol;
   for (const k of ['rods', 'packs', 'floats', 'reels', 'traps']) if (Array.isArray(g[k])) g[k] = g[k].filter(x => !olSold(ol, k + ':' + (x | 0)));
   let tu = g.tankUp | 0; while (tu > 0 && olSold(ol, 'tank:' + tu)) tu--; g.tankUp = tu;
+  if ('foodUp' in g) { let fu = g.foodUp | 0; while (fu > 0 && olSold(ol, 'food:' + fu)) fu--; g.foodUp = fu; }
   if (Array.isArray(g.rods) && !g.rods.includes(g.rod | 0)) g.rod = Math.max(1, ...g.rods.map(x => x | 0));
   for (const [k, e] of [['packs', 'pack'], ['floats', 'float'], ['reels', 'reel']]) if ((g[e] | 0) && !(Array.isArray(g[k]) && g[k].includes(g[e] | 0))) g[e] = 0;
 }
@@ -556,6 +558,7 @@ function keepOwned(old, d) {
   for (const k of Object.keys(og)) if (!(k in g)) g[k] = og[k];
   for (const k of OWNED_LISTS) { const u = [...new Set([...(Array.isArray(og[k]) ? og[k] : []), ...(Array.isArray(g[k]) ? g[k] : [])].map(x => x | 0))].filter(x => x > 0).sort((a, b) => a - b); if (u.length) g[k] = u; }
   g.tankUp = Math.max(og.tankUp | 0, g.tankUp | 0);
+  if ('foodUp' in og || 'foodUp' in g) g.foodUp = Math.max(og.foodUp | 0, g.foodUp | 0);
   olApplyS(g, olMerge(og.ol, g.ol));
   if (old.mail || d.mail) d.mail = mergeMail(old.mail, d.mail);
   return d;
