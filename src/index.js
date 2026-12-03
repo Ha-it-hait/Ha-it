@@ -467,6 +467,7 @@ export class Island extends DurableObject {
 const ID_RE = /^[a-z0-9가-힣_]{3,12}$/;
 const PW_MIN = 4, PW_MAX = 40;
 const SITE_HOST = 'amollang.com', SITE = 'https://' + SITE_HOST;   // 🏠 대표 주소 (검색·링크·알림 메일 모두 이 주소로)
+const BOT_RE = /googlebot|google-inspectiontool|googleother|adsbot-google|mediapartners-google|bingbot|yeti\/|daumoa|duckduckbot|baiduspider|yandexbot|applebot|slurp|facebookexternalhit|facebookcatalog|twitterbot|kakaotalk-scrap|slackbot|discordbot|telegrambot|linkedinbot|pinterestbot|petalbot|crawler|spider/i;   // 검색 로봇·링크 미리보기
 const MOVE_MAX_B = 1800000, MOVE_TTL = 15 * 60e3, MOVE_IP_MAX = 12;   // 이전 주소 → 새 주소 이사: 기록 꾸러미 최대 크기 · 보관 15분 · 같은 곳에서 15분에 12번까지
 const SAVE_MAX = 300000;           // 저장 데이터 최대 크기(바이트) — 넉넉하게 (실제 저장은 보통 수십 KB 이하)
 const BAK_KEEP = 40;               // 계정마다 보관하는 예전 저장본 수 (복구용)
@@ -1553,6 +1554,8 @@ export default {
       if (host === 'www.' + SITE_HOST && get && !up) return Response.redirect(SITE + url.pathname + url.search, 301);
       // 이전 주소(workers.dev): 첫 화면은 '이사' 페이지 · 다른 화면(관리자 등)은 새 주소로 · 게임 API와 /ws는 그대로
       if (host.endsWith('.workers.dev') && get && !up && !url.pathname.startsWith('/api/') && url.pathname !== '/ws') {
+        // 검색 로봇·링크 미리보기: 기록을 옮길 일이 없으니 새 주소로 바로 (영구 이동 301 = 검색 기록도 새 주소로 넘어가요)
+        if (BOT_RE.test(request.headers.get('user-agent') || '') && url.pathname !== '/robots.txt') return Response.redirect(SITE + url.pathname + url.search, 301);
         if (url.pathname === '/' || url.pathname === '/index.html') { if (!url.searchParams.has('stay')) return movePage('out'); }
         else if (url.pathname.endsWith('.html')) return Response.redirect(SITE + url.pathname + url.search, 301);
       }
@@ -1604,7 +1607,7 @@ export default {
     }
     // 검색 노출(SEO): 주소가 바뀌어도 자동으로 맞는 robots.txt · sitemap.xml · 대표 주소
     if (url.pathname === '/robots.txt' && url.hostname !== SITE_HOST) {
-      return new Response(`User-agent: *\nDisallow: /\n\nSitemap: ${SITE}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+      return new Response(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /ws\n\nSitemap: ${SITE}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
     }
     if (url.pathname === '/robots.txt') {
       return new Response(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /ws\n\nUser-agent: Yeti\nAllow: /\nDisallow: /api/\nDisallow: /ws\n\nSitemap: ${SITE}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
