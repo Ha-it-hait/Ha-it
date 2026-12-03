@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-03o">
+<meta name="amollang-build" content="2026-12-03q">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -584,7 +584,7 @@ body.hudt1 .hud .t{font-size:13px;letter-spacing:0}body.hudt1 .btns{gap:3px}body
 .auth .card.ask>*{display:none}
 .auth .card.ask>.logo,.auth .card.ask>h2,.auth .card.ask>.fq{display:block}
 .auth #authId::placeholder{font-size:13px;letter-spacing:-.4px}
-.auth .flinks{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin-top:10px}.auth .flinks .flink{display:inline-block;margin:0}
+.auth .flinks{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px;margin-top:12px}.auth .flinks .flink{display:inline-flex;align-items:center;gap:4px;height:26px;line-height:26px;margin:0;padding:0 2px;vertical-align:middle;white-space:nowrap}.auth .flinks #authFindId,.auth .flinks #authFind,.auth .flinks #authAsk{margin:0}
 .auth textarea{width:100%;border-radius:12px;border:2px solid #eadfc6;padding:10px 12px;font-size:15px;font-family:inherit;background:#fff;color:#2a2f45;outline:none;resize:vertical;line-height:1.5;user-select:text;-webkit-user-select:text}
 .auth .qnote.mailnote,#qSetM .qnote.mailnote{background:#fff4e8;color:#7a5530}
 #qSetM label.agree{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:11.5px;line-height:1.55;color:#7a705c;background:#fbf6ea;border-radius:12px;padding:9px 10px;margin-top:10px;cursor:pointer}#qSetM label.agree input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:#ffb020}#qSetM label.agree b{color:#5a5140}
@@ -611,6 +611,8 @@ body.hudt1 .hud .t{font-size:13px;letter-spacing:0}body.hudt1 .btns{gap:3px}body
 #acctM .anote{font-size:12px;color:#8a7f6a;font-weight:600}
 #acctM .qnote{font-size:11.5px;line-height:1.55;color:#7a705c;background:#f3f8ff;border-radius:10px;padding:7px 10px;margin-top:8px}#acctM .qnote.mailnote{background:#fff4e8;color:#7a5530}
 #acctM label.agree{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:11.5px;line-height:1.55;color:#7a705c;background:#fbf6ea;border-radius:12px;padding:9px 10px;margin-top:10px;cursor:pointer}#acctM label.agree input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:#ffb020}
+.auth .qnote,.auth .qnote.mailnote,#qSetM .qnote,#qSetM .qnote.mailnote,#acctM .qnote,#acctM .qnote.mailnote{background:#fff0ee;border:1.5px solid #f4b8ae;color:#9a3b2e;font-weight:600}
+.auth .qnote b,#qSetM .qnote b,#acctM .qnote b{color:#c0392b}
 #qSetM .qscard{position:relative;max-width:420px;width:calc(100% - 28px);text-align:left;padding:22px 20px 18px}
 #qSetM .x{position:absolute;right:12px;top:12px}
 #qSetM .qsem{font-size:34px;text-align:center}#qSetM .qst{display:block;text-align:center;font-size:17px;margin:4px 0 6px;color:#2a2f45}
@@ -6945,7 +6947,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-03o';
+const BUILD='2026-12-03q';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
