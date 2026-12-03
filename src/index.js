@@ -131,14 +131,14 @@ function cleanNick(v) {
 function sanitize(d, op) {
   if (!d || typeof d !== 'object') return null;
   const p = arr(d.p, 4); if (!p) return null;
-  const n = arr(d.n, 2) || [0, 0], lk = arr(d.lk, 4) || [0, 0, 0, 0], f = arr(d.f, 2) || [0, 0];
+  const n = arr(d.n, 2) || [0, 0], lk = arr(d.lk, 6) || arr(d.lk, 4) || [0, 0, 0, 0], f = arr(d.f, 2) || [0, 0];
   const ck = arr(d.ck, 5);
   return {
     v: 3,
     n: [idx(n[0], N_ADJ), idx(n[1], N_NOUN)],
     nk: op ? cleanNickOp(d.nk) : cleanNick(d.nk),
     op: op ? 1 : 0,
-    lk: [idx(lk[0], 8), idx(lk[1], 12), idx(lk[2], 5), idx(lk[3], 12)],
+    lk: [idx(lk[0], 8), idx(lk[1], 12), idx(lk[2], 5), idx(lk[3], 12), idx(lk[4], 13), idx(lk[5], 13)],   // 모자 · 모자 색 · 상의 · 상의 색 · 하의 색 · 신발 색 (하의·신발 0번 = 기본색)
     p: [r2(num(p[0], -220, 220, 0)), r2(num(p[1], -220, 220, 0)), r2(num(p[2], -50, 50, 0)), r2(num(p[3], 0, 3, 0))],
     m: d.m === 1 ? 1 : 0,
     st: STATES.has(d.st) ? d.st : 'idle',
