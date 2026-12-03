@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-03v">
+<meta name="amollang-build" content="2026-12-03w">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -5538,8 +5538,13 @@ const HARD_D=0.16;
 function starRangeTxt(){const R=GS.rod;if(R>=7)return`★7 물고기까지 모두`;const hi=Math.min(7,effStar()+1),lo=R+1;return`★${R} 물고기까지 편하게 · ★${lo===hi?lo:lo+'~★'+hi}는 어렵지만 도전 가능`;}
 function hardTxt(sp){const st=starOf(sp),R=GS.rod;return`🔥 ★${st} 물고기가 걸렸어요! 내 낚싯대(★${R})보다 ${st-R>1?'두':'한'} 단계 위라 난이도가 높아요${st<7?' · 잡으면 몰랑 3배':''}`;}
 function hardTag(sp){return`🔥 ★${starOf(sp)} 물고기 · ${starOf(sp)-GS.rod>1?'두':'한'} 단계 위${starOf(sp)<7?' · 잡으면 몰랑 3배':' · 난이도 최고'}`;}
-const NEWS_VER='2026-12-03c';
+const NEWS_VER='2026-12-03d';
 const NEWS=[
+ {d:'12월 3일',t:'👖 바지 · 👟 신발 색을 고를 수 있어요',n:true,i:[
+  '👕 메뉴 › <b>외형</b>에서 <b>하의 색</b>과 <b>신발 색</b>을 따로 고를 수 있어요. 예전 <b>옷</b>은 <b>상의</b>로 <span class="keep1">이름이 바뀌었어요.</span>',
+  '🎨 첫 칸은 지금까지 입던 <b>기본색</b>(남색 바지 · 갈색 신발)이라, 고르기 전에는 <span class="keep1">모습이 그대로예요.</span>',
+  '👖 <b>멜빵바지</b>는 상의와 바지가 이어져 있어서 <span class="keep1">다리도 상의 색을 따라가요.</span>',
+  '🧵 바지와 신발의 <b>종류</b>는 <span class="keep1">나중에 추가할게요!</span>']},
  {d:'12월 3일',t:'🔐 계정 찾기 질문·답과 <span class="keep1">본인확인 이메일이 생겼어요</span>',n:true,i:[
   '🆕 이제 <b>회원 가입</b>을 할 때 <b>계정 찾기 질문과 답</b>을 직접 정하고, <b>본인확인 이메일</b>도 <span class="keep1">함께 적어요.</span>',
   '🔑 <b>질문과 답은 왜 정하나요?</b> 아이디나 비밀번호를 잊어버렸을 때 운영자를 기다리지 않고 <b>스스로 찾을 수 있게</b> 하려고요. 로그인 화면의 <b>[🆔 아이디 찾기]</b>는 캐릭터 이름과 답으로 <b>아이디</b>를, <b>[🔑 비밀번호 찾기]</b>는 아이디·캐릭터 이름과 답으로 <span class="keep1"><b>임시 비밀번호</b>를 바로 알려 줘요.</span>',
@@ -5880,7 +5885,7 @@ const NEWS=[
  {d:'11월 9일',t:'아몰랑아일랜드 오픈!',i:[
   '🏝️ 3D 섬에서 함께 낚시하고 힐링해요. 링크만 누르면 바로 같이 놀 수 있어요.',
   '🐟 바다·민물 물고기, 📖 도감, 🐠 수조, 🐶 동물 친구들, 🎵 배경음, 10분마다 바뀌는 하루.']}];
-function newsHTML(){return NEWS.map((u,k)=>`<div class="nwi${k===0?' top':''}"><div class="nwh"><b>${u.t}</b><small>${u.d}${u.n?' · NEW':''}</small></div><ul>${u.i.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');}
+function newsHTML(){return NEWS.map((u,k)=>`<div class="nwi${u.d===NEWS[0].d?' top':''}"><div class="nwh"><b>${u.t}</b><small>${u.d}${u.n?' · NEW':''}</small></div><ul>${u.i.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');}
 function newsSeen(){try{return localStorage.getItem('monggeul-news')===NEWS_VER;}catch(e){return true;}}
 function updNewsDot(){const d=$('newsDot');if(d)d.classList.toggle('hidden',newsSeen());}
 function openNews(){closeEmoPanel();closeChat();$('newsList').innerHTML=newsHTML();$('newsM').classList.remove('hidden');$('newsList').scrollTop=0;try{localStorage.setItem('monggeul-news',NEWS_VER);}catch(e){}updNewsDot();}
@@ -6971,7 +6976,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-03v';
+const BUILD='2026-12-03w';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
