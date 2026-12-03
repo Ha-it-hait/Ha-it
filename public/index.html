@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-03w">
+<meta name="amollang-build" content="2026-12-03x">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -537,7 +537,7 @@ body.hudt1 .hud .t{font-size:13px;letter-spacing:0}body.hudt1 .btns{gap:3px}body
 .irow .acts button.resell{background:#fff;color:#c0392b;border:2px solid #e07a6a;min-height:30px;font-size:12px;padding:3px 9px}.irow .acts button.resell small{color:#a04a3a}
 .itx .pkn{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
 .itx .pkn .pkup{border:0;border-radius:999px;background:#e6f6ec;color:#23824f;border:1.5px solid #8fd3aa;font:800 11.5px "AmoEmoji",system-ui,sans-serif;padding:3px 10px;cursor:pointer;line-height:1.2}
-.itx .pkn .pkup small{font-size:10.5px;color:#3a9a65;font-weight:700;margin-left:2px}
+.itx .pkn .pkup small{font-size:10.5px;color:#3a9a65;font-weight:700;margin-left:2px}.pkup small{display:inline-block;white-space:nowrap}#shopBody .itx{word-break:keep-all;overflow-wrap:anywhere}
 .itx .pkn .pkup.poor{background:#f1ece3;border-color:#d8cfc0;color:#8a7f70}.itx .pkn .pkup.poor small{color:#9a8f80}
 .itx .pkn .pkmax{border-radius:999px;background:#fff4d6;color:#a86a00;border:1.5px solid #f0c96a;font-size:11.5px;font-weight:800;padding:2px 9px}
 .tkbtns button.sell{background:#d9472f}
@@ -800,7 +800,7 @@ body.cine .lgpop{opacity:0}
 .lbtn.trap{bottom:calc(var(--vvb,0px) + max(14px,env(safe-area-inset-bottom)) + 272px);background:#3a9f86;animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
 .lbtn.trap.idle{background:#7fb8a8}
 .ctxbtn.trap{background:linear-gradient(135deg,#2f9f86,#5cc9a8)}
-#tpAskM{z-index:9400}
+#tpAskM{z-index:9400}#tpAskT,#tpAskS{word-break:keep-all;overflow-wrap:anywhere}
 .exitcard{max-width:320px;width:100%;text-align:center;padding:22px 18px 16px}.exitcard .exem{font-size:40px;line-height:1}.exitcard .ext{display:block;font-size:19px;margin-top:8px}.exitcard .exs{font-size:13.5px;color:#7a6f5e;margin-top:6px;line-height:1.5}.exitcard .exb{display:flex;gap:8px;margin-top:16px}.exitcard .exb .primary{flex:1;margin:0}
 .lbtn.trap em.full{background:#ff4d4f;min-width:30px;font-size:10px}
 @media (max-width:520px),(pointer:coarse) and (max-height:520px){.lbtn.trap{bottom:calc(var(--vvb,0px) + max(14px,env(safe-area-inset-bottom)) + 202px)}}
@@ -3000,7 +3000,7 @@ function sellInfo(kind,lv){
  if(kind==='rods'){const R=RODS[lv];if(!R||lv<2||!(R.price>0)||!GS.rods.includes(lv))return null;return{name:`🎣 ${R.name}`,price:R.price};}
  if(kind==='packs'){const B=PACKS[lv];if(!B||!lv||B.att||!(B.price>0)||!(GS.packs||[]).includes(lv))return null;const un=bagUpN(lv);
   let why='';if((GS.pack|0)===lv){const alt=[0,...(GS.packs||[]).filter(x=>x!==lv)].filter(x=>GS.bag.length<=bagCap(x));if(!alt.length)why=`🎒 가방에 물고기가 ${GS.bag.length}마리라 이 가방을 팔 수 없어요. 먼저 ${bagCap(0)}마리 이하로 줄여 주세요`;}
-  return{name:`${B.em} ${B.name}${un?` (늘린 칸 +${un*BAG_UP_N} 포함)`:''}`,price:B.price+un*BAG_UP_PRICE,why};}
+  return{name:`${B.em} ${B.name}${un?` (늘린 칸 +${un*BAG_UP_N} 포함)`:''}`,price:B.price+bagUpPaid(lv),why};}
  if(kind==='floats'){const F=FLOATS[lv];if(!F||F.lotto||!(F.price>0)||!(GS.floats||[]).includes(lv))return null;return{name:`${F.em} ${F.name}`,price:F.price};}
  if(kind==='reels'){const R=REELS[lv];if(!R||!(R.price>0)||!(GS.reels||[]).includes(lv))return null;return{name:`${R.em} ${R.name}`,price:R.price};}
  if(kind==='traps'){const D=TRAPS[lv];if(!D||!(D.price>0)||!(GS.traps||[]).includes(lv))return null;
@@ -5558,8 +5558,8 @@ const NEWS=[
   '🎣 되팔 수 있는 물건: <b>낚싯대(★2~★7) · 가방 · 찌 · 릴 · 통발 · 수조 넓히기</b>(맨 위 단계부터 한 단계씩). 끼우고 있던 물건을 팔면 다른 물건으로 알아서 바뀌어요. 물가에 쳐 둔 통발은 걷은 뒤에 팔 수 있어요.',
   '🪱 <b>미끼</b>는 사기 버튼 아래 <b>[× OOO개 판매하기]</b>에서 팔아요. <b>OOO</b>를 눌러 개수를 적고 버튼을 한 번 더 누르면 돼요. (개당 🔮 250 · 🍡 150 · 🍯 50 · 💎 90몰랑)',
   '🎁 출석·복권 보상처럼 상점에서 팔지 않는 물건(대나무 낚싯대 · 기본 가방 · 아기 펭귄 가방 · 산호성 찌 등)은 되팔 수 없어요.',
-  '🎒 <b>가방 칸 늘리기</b> · 상점 › 🎒 가방에서 가지고 있는 가방 이름 옆 <b>[➕ 10칸 늘리기]</b>를 누르면 <b>2만 몰랑에 10칸</b>씩 늘어나요. 가방마다 <b>최대 100칸</b>까지 늘릴 수 있어요. (기본 가방도 돼요!)',
-  '📌 늘린 칸은 <b>그 가방에만</b> 붙어요. 늘린 가방을 되팔면 가방값과 늘린 값을 합친 금액의 반값을 돌려받아요.']},
+  '🎒 <b>가방 칸 늘리기</b> · 상점 › 🎒 가방에서 가지고 있는 가방 이름 옆 <b>[➕ 10칸 늘리기]</b>를 누르면 <b>3만 몰랑에 10칸</b>씩 늘어나요. 가방마다 <b>최대 100칸</b>까지 늘릴 수 있어요. (기본 가방도 돼요!)',
+  '📌 늘린 칸은 <b>그 가방에만</b> 붙어요. 늘린 가방을 되팔면 가방값과 <b>칸을 늘리는 데 낸 몰랑</b>을 합친 금액의 <span class="keep1">반값을 돌려받아요.</span>']},
  {d:'12월 3일',t:'📅 출석 보상이 출석한 날 수 기준으로 바뀌었어요',n:true,i:[
   '📅 출석 보상을 <b>연속 출석일</b>이 아니라 <b>출석한 날 수</b> 기준으로 바꿨어요. 연달아 출석하지 못해도 <b>출석 일수만 채우면</b> 보상을 받을 수 있어요.',
   '🎁 그동안 띄엄띄엄 출석한 날도 모두 세어서, 받을 수 있는 보상은 다음에 섬에 들어올 때 <b>한꺼번에</b> 드려요. 이미 받은 보상은 다시 주지 않아요.']},
@@ -6650,18 +6650,19 @@ const PACKS=[
 const PACK_ROD_Z=[0,-0.62,-0.42,-0.6];
 function bagCap(lv){const L=lv==null?(GS.pack|0):lv,p=PACKS[L]||PACKS[0];return BAG_MAX+p.add+BAG_UP_N*bagUpN(L);}
 /* v253: 🎒 가방 칸 늘리기 */
-const BAG_UP_N=10,BAG_UP_PRICE=20000,BAG_UP_TOP=100;
-function bagUpOk(x){const o={};if(x&&typeof x==='object')for(const[k,v]of Object.entries(x))if(/^\d$/.test(k)&&v&&typeof v==='object'&&(v.n|0)>0)o[k]={n:Math.min(20,v.n|0),g:Math.max(0,v.g|0)};return o;}
+const BAG_UP_N=10,BAG_UP_PRICE=30000,BAG_UP_TOP=100,BAG_UP_OLD=20000;   /* v269: 10칸 3만 몰랑 (12월 3일 낮까지는 2만 몰랑이었어요) */
+function bagUpOk(x){const o={};if(x&&typeof x==='object')for(const[k,v]of Object.entries(x))if(/^\d$/.test(k)&&v&&typeof v==='object'&&(v.n|0)>0){o[k]={n:Math.min(20,v.n|0),g:Math.max(0,v.g|0)};const p=Math.floor(+v.p);if(Number.isFinite(p)&&p>0)o[k].p=Math.min(p,20*BAG_UP_PRICE);}return o;}
+function bagUpPaid(lv){const n=bagUpN(lv);if(!n)return 0;const e=GS.bagUp[lv];return e.p>0?e.p:n*BAG_UP_OLD;}
 function bagUpGen(lv){return lv?((GS.ol&&GS.ol['packs:'+lv])|0):0;}
 function bagUpN(lv){const e=GS.bagUp&&GS.bagUp[lv];return e&&(e.g|0)===bagUpGen(lv)?e.n|0:0;}
 function bagUpMax(lv){const p=PACKS[lv]||PACKS[0];return Math.max(0,Math.floor((BAG_UP_TOP-BAG_MAX-p.add)/BAG_UP_N));}
-function bagUpMerge(a,b){a=bagUpOk(a);b=bagUpOk(b);for(const[k,v]of Object.entries(b)){const x=a[k];if(!x||v.g>x.g)a[k]=v;else if(v.g===x.g)x.n=Math.max(x.n,v.n);}return a;}
+function bagUpMerge(a,b){a=bagUpOk(a);b=bagUpOk(b);for(const[k,v]of Object.entries(b)){const x=a[k];if(!x||v.g>x.g)a[k]=v;else if(v.g===x.g){if(v.n>x.n)a[k]=v;else if(v.n===x.n&&(v.p|0)>(x.p|0))x.p=v.p;}}return a;}
 function bagOwn(lv){return lv===0||(GS.packs||[]).includes(lv);}
 function bagUpBuy(lv){const B=PACKS[lv];if(!B||!bagOwn(lv))return;const n=bagUpN(lv);if(n>=bagUpMax(lv)){toast(`${B.em} ${B.name}은 이미 최대 ${BAG_UP_TOP}칸이에요`,2600);return;}
  if(GS.money<BAG_UP_PRICE){toast(`몰랑이 ${fmtM(BAG_UP_PRICE-GS.money)} 부족해요. 물고기를 잡아서 팔아 보세요!`,3000);return;}
  askBuy("🎒",`${B.name} ${BAG_UP_N}칸 늘리기`,BAG_UP_PRICE,()=>bagUpBuy0(lv),`물고기 ${bagCap(lv)}마리 → ${bagCap(lv)+BAG_UP_N}마리`);}
 function bagUpBuy0(lv){const B=PACKS[lv];if(!B||!bagOwn(lv))return;const n=bagUpN(lv);if(n>=bagUpMax(lv)||GS.money<BAG_UP_PRICE)return;
- GS.money-=BAG_UP_PRICE;GS.bagUp=bagUpOk(GS.bagUp);GS.bagUp[lv]={n:n+1,g:bagUpGen(lv)};GS.stats=GS.stats||{};GS.stats.bagUpSpent=(+GS.stats.bagUpSpent||0)+BAG_UP_PRICE;
+ const paid=bagUpPaid(lv);GS.money-=BAG_UP_PRICE;GS.bagUp=bagUpOk(GS.bagUp);GS.bagUp[lv]={n:n+1,g:bagUpGen(lv),p:paid+BAG_UP_PRICE};GS.stats=GS.stats||{};GS.stats.bagUpSpent=(+GS.stats.bagUpSpent||0)+BAG_UP_PRICE;
  markSave();updateHUD();try{sfx.coin?sfx.coin():sfx.pop();}catch(e){}
  const msg=`${B.em} ${B.name} 칸을 ${BAG_UP_N}칸 늘렸어요 · 이제 물고기 ${bagCap(lv)}마리${bagCap(lv)>=BAG_UP_TOP?' (최대)':''}`;try{buyNote(msg);}catch(e){toast(msg,3000);}
  showBubble(SHOP.label,'허허, 가방이 한결 넉넉해졌구먼! 🎒',false,3);if(!$('shop').classList.contains('hidden'))renderShop();}
@@ -6695,7 +6696,7 @@ function renderPackShop(box){
   else{b.innerHTML=`${fmtM(B.price)}<small>몰랑</small>`;b.className='buy'+(GS.money<B.price?' poor':'');b.onclick=()=>buyPack(lv);}
   acts.appendChild(b);sellBtn(acts,'packs',lv);row.append(c,tx,acts);list.appendChild(row);}
  box.appendChild(list);
- const n=document.createElement('div');n.className='bsub';n.textContent='산 가방은 바로 등에 메어지고, 다른 사람들에게도 보여요. 가방에 든 물고기가 더 작은 가방의 칸보다 많으면 작은 가방으로는 바꿀 수 없어요. 가진 가방은 ➕ 버튼으로 2만 몰랑에 10칸씩, 가방마다 최대 100칸까지 늘릴 수 있어요 (늘린 칸은 그 가방에만 붙어요).';box.appendChild(n);}
+ const n=document.createElement('div');n.className='bsub';n.textContent='산 가방은 바로 등에 메어지고, 다른 사람들에게도 보여요. 가방에 든 물고기가 더 작은 가방의 칸보다 많으면 작은 가방으로는 바꿀 수 없어요. 가진 가방은 ➕ 버튼으로 3만 몰랑에 10칸씩, 가방마다 최대 100칸까지 늘릴 수 있어요 (늘린 칸은 그 가방에만 붙어요).';box.appendChild(n);}
 /* v72: 가방 › 🎣 장비·옷에서 가진 가방 바꾸기 */
 function renderPackGear(box){const t=document.createElement('div');t.className='btitle';t.textContent='🎒 가방';box.appendChild(t);
  const list=document.createElement('div');list.className='ilist packs';
@@ -6976,7 +6977,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-03w';
+const BUILD='2026-12-03x';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
