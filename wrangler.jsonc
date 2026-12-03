@@ -4,7 +4,14 @@
   "name": "amollang-island",
   "main": "src/index.js",
   "compatibility_date": "2025-09-01",
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/"] },
+  // 🏠 대표 주소 amollang.com (www.amollang.com으로 들어와도 amollang.com으로 넘어가요 — src/index.js)
+  //    routes를 적으면 workers.dev가 저절로 꺼지므로 workers_dev는 꼭 true로 둬요 (이전 주소 → 새 주소 이사 페이지에 필요)
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "amollang.com", "custom_domain": true },
+    { "pattern": "www.amollang.com", "custom_domain": true }
+  ],
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/", "/index.html", "/admin.html"] },
   "durable_objects": {
     "bindings": [
       { "name": "ISLAND", "class_name": "Island" },

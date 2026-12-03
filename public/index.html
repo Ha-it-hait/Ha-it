@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-03z">
+<meta name="amollang-build" content="2026-12-03za">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -5550,8 +5550,13 @@ const HARD_D=0.16;
 function starRangeTxt(){const R=GS.rod;if(R>=7)return`★7 물고기까지 모두`;const hi=Math.min(7,effStar()+1),lo=R+1;return`★${R} 물고기까지 편하게 · ★${lo===hi?lo:lo+'~★'+hi}는 어렵지만 도전 가능`;}
 function hardTxt(sp){const st=starOf(sp),R=GS.rod;return`🔥 ★${st} 물고기가 걸렸어요! 내 낚싯대(★${R})보다 ${st-R>1?'두':'한'} 단계 위라 난이도가 높아요${st<7?' · 잡으면 몰랑 3배':''}`;}
 function hardTag(sp){return`🔥 ★${starOf(sp)} 물고기 · ${starOf(sp)-GS.rod>1?'두':'한'} 단계 위${starOf(sp)<7?' · 잡으면 몰랑 3배':' · 난이도 최고'}`;}
-const NEWS_VER='2026-12-03e';
+const NEWS_VER='2026-12-03f';
 const NEWS=[
+ {d:'12월 3일',t:'🏠 새 주소가 생겼어요: <span class="keep1">amollang.com</span>',n:true,i:[
+  '🌐 이제 주소창에 <b>amollang.com</b>만 치면 돼요. 앞에 www를 붙여도 <span class="keep1">같은 곳으로 와요.</span>',
+  '🚚 이전 주소로 들어와도 <b>자동으로 새 주소로 이사</b>해요. 이 기기에 있던 기록(손님 모드 기록 · 로그인)도 <span class="keep1">함께 옮겨져요.</span>',
+  '🔗 메뉴의 <b>링크 복사</b>도 새 주소로 복사돼요. 친구에게 <span class="keep1"><b>amollang.com</b>을 알려 주세요!</span>',
+  '🔖 즐겨찾기나 홈 화면 바로가기는 <span class="keep1">새 주소로 다시 만들어 두면 좋아요.</span>']},
  {d:'12월 3일',t:'🍱 음식 보관함도 넓힐 수 있어요',n:true,i:[
   '🐉 용왕님 상점 › 🎒 가방 맨 아래에서 <b>3만 몰랑에 10칸</b>씩 늘려요. 기본 20칸에서 <span class="keep1"><b>최대 50칸</b>까지 돼요.</span>',
   '💰 되팔기도 돼요. 맨 위 단계부터 <span class="keep1">반값(1만 5천 몰랑)에 팔아요.</span>']},
@@ -7016,7 +7021,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-03z';
+const BUILD='2026-12-03za';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -8987,7 +8992,8 @@ $('tankCv').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundi
  for(const cr of[...tankCr].sort((a,b)=>b.y-a.y)){const s=cr.spr;if(Math.abs(x-cr.x)<s.w*0.45&&Math.abs(y-cr.y)<s.h*0.45){hit=cr;break;}}tankSel=hit;if(hit)sfx.pop();showTinfo();});
 window.addEventListener('resize',()=>{if(tankOpen){tankFit();buildTank();}});
 
-$('bShare').addEventListener('click',async()=>{const u=location.origin+'/';try{await navigator.clipboard.writeText(u);toast('섬 링크를 복사했어요! 친구에게 보내 주세요');}catch(e){toast(u,6000);}});
+const SITE_URL='https://amollang.com/';   /* 🏠 대표 주소 (어느 주소로 들어왔든 링크 복사는 이 주소) */
+$('bShare').addEventListener('click',async()=>{const u=SITE_URL;try{await navigator.clipboard.writeText(u);toast('섬 링크를 복사했어요! 친구에게 보내 주세요');}catch(e){toast(u,6000);}});
 $('bookX').addEventListener('click',()=>$('book').classList.add('hidden'));
 $('book').addEventListener('click',e=>{if(e.target.id==='book')$('book').classList.add('hidden');});
 

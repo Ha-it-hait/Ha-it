@@ -466,6 +466,8 @@ export class Island extends DurableObject {
 // ---------- 계정 / 저장 ----------
 const ID_RE = /^[a-z0-9가-힣_]{3,12}$/;
 const PW_MIN = 4, PW_MAX = 40;
+const SITE_HOST = 'amollang.com', SITE = 'https://' + SITE_HOST;   // 🏠 대표 주소 (검색·링크·알림 메일 모두 이 주소로)
+const MOVE_MAX_B = 1800000, MOVE_TTL = 15 * 60e3, MOVE_IP_MAX = 12;   // 이전 주소 → 새 주소 이사: 기록 꾸러미 최대 크기 · 보관 15분 · 같은 곳에서 15분에 12번까지
 const SAVE_MAX = 300000;           // 저장 데이터 최대 크기(바이트) — 넉넉하게 (실제 저장은 보통 수십 KB 이하)
 const BAK_KEEP = 40;               // 계정마다 보관하는 예전 저장본 수 (복구용)
 const BAK_GAP = 20 * 60e3;         // 예전 저장본을 남기는 최소 간격 (물고기가 크게 줄면 1분 간격으로도 남김)
@@ -671,6 +673,7 @@ export class Vault extends DurableObject {
     // 🔐 계정 찾기 질문(qq) · 답(qsalt·qhash) · 답 틀린 횟수(qfail)·잠금(qlock) · 스스로 받은 임시 비밀번호(tsalt·thash·texp)
     for (const [c, t] of [['qq', "TEXT DEFAULT ''"], ['qsalt', "TEXT DEFAULT ''"], ['qhash', "TEXT DEFAULT ''"], ['qfail', 'INTEGER DEFAULT 0'], ['qlock', 'INTEGER DEFAULT 0'], ['tsalt', "TEXT DEFAULT ''"], ['thash', "TEXT DEFAULT ''"], ['texp', 'INTEGER DEFAULT 0'], ['email', "TEXT DEFAULT ''"], ['qenc', "TEXT DEFAULT ''"], ['nmk', 'TEXT']]) if (!cols.has(c)) this.sql.exec(`ALTER TABLE users ADD COLUMN ${c} ${t}`);
     // ✉️ 계정 관련 문의: 완료하면 이메일 주소는 지워요 · 30일 뒤 자동 삭제
+    this.sql.exec('CREATE TABLE IF NOT EXISTS move(code TEXT PRIMARY KEY, d TEXT, exp INTEGER, ip TEXT)');
     this.sql.exec("CREATE TABLE IF NOT EXISTS acq(rid TEXT PRIMARY KEY, email TEXT, txt TEXT, ts INTEGER, st TEXT DEFAULT 'wait', dts INTEGER DEFAULT 0)");
     if (!new Set(this.sql.exec('PRAGMA table_info(acq)').toArray().map(r => r.name)).has('ids')) this.sql.exec("ALTER TABLE acq ADD COLUMN ids TEXT DEFAULT ''");
     this.qByIp = new Map(); this.acqByIp = new Map(); this.nameByIp = new Map(); this.mailFail = new Map();
@@ -818,11 +821,32 @@ export class Vault extends DurableObject {
     const url = new URL(request.url);
     const op = url.pathname.split('/').pop();
     let body = {};
-    try { const text = await request.text(); if (text.length > SAVE_MAX + 2000) return J({ error: '데이터가 너무 커요' }, 413); body = text ? JSON.parse(text) : {}; } catch { return J({ error: '잘못된 요청' }, 400); }
+    try { const text = await request.text(); if (op === 'move-put' ? new TextEncoder().encode(text).length > MOVE_MAX_B : text.length > SAVE_MAX + 2000) return J({ error: '데이터가 너무 커요' }, 413); body = text ? JSON.parse(text) : {}; } catch { return J({ error: '잘못된 요청' }, 400); }
     const now = Date.now();
     const ip = request.headers.get('x-ip') || '';
     const origin = request.headers.get('x-origin') || '';
 
+    // 🚚 이사: 이전 주소 화면이 이 기기 기록을 맡기고(move-put) → 새 주소 화면이 한 번만 찾아가요(move-get)
+    if (op === 'move-put' || op === 'move-get') {
+      this.sql.exec('DELETE FROM move WHERE exp < ?', now);
+      if (op === 'move-put') {
+        const d = body.d;
+        if (!d || typeof d !== 'object' || Array.isArray(d)) return J({ error: '옮길 기록이 없어요' }, 400);
+        const ks = Object.keys(d);
+        if (!ks.length || ks.length > 400 || ks.some(k => typeof k !== 'string' || k.length > 120 || typeof d[k] !== 'string')) return J({ error: '옮길 기록을 확인해 주세요' }, 400);
+        const n = this.sql.exec('SELECT COUNT(*) AS n FROM move WHERE ip = ?', ip.slice(0, 64)).toArray()[0].n | 0;
+        if (n >= MOVE_IP_MAX) return J({ error: '잠시 뒤에 다시 해 주세요' }, 429);
+        const code = randHex(16);
+        this.sql.exec('INSERT INTO move(code, d, exp, ip) VALUES (?, ?, ?, ?)', code, JSON.stringify(d), now + MOVE_TTL, ip.slice(0, 64));
+        return J({ ok: true, code });
+      }
+      const code = String(body.code ?? '');
+      if (!/^[0-9a-f]{32}$/.test(code)) return J({ error: '이사 번호가 올바르지 않아요' }, 400);
+      const r = this.sql.exec('SELECT d FROM move WHERE code = ?', code).toArray()[0];
+      if (!r) return J({ error: '옮길 기록을 찾지 못했어요 (시간이 지났거나 이미 옮겼어요)' }, 404);
+      this.sql.exec('DELETE FROM move WHERE code = ?', code);
+      return J({ ok: true, d: JSON.parse(r.d) });
+    }
     if (op === 'hof-list') {
       return J({ ok: true, list: this.hofCached(now), top: this.topCached(now), lg: this.legendNow(now) });
     }
@@ -1480,22 +1504,73 @@ export class Vault extends DurableObject {
   }
 }
 
+// 🚚 이전 주소 → 새 주소(amollang.com) 이사 페이지
+//  out: 이전 주소에서 이 기기 기록(localStorage)을 서버에 15분 동안 맡기고 → amollang.com/?mv=번호 로 이동
+//  in : 새 주소에서 맡긴 기록을 한 번만 받아 이 기기에 넣고 → 게임 시작
+//  · 새 주소에 이미 기록이 있으면 덮어쓰지 않고 물어봐요 (같은 계정이면 그냥 들어가요)
+function movePage(mode) {
+  const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/"><title>아몰랑아일랜드 · 새 주소로 이사 중</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#8fd3f4,#3aa0d8);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#3a3326;word-break:keep-all;overflow-wrap:anywhere}
+.c{box-sizing:border-box;width:100%;max-width:420px;margin:0 16px;background:#fffaf0;border-radius:24px;padding:26px 22px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}.e{font-size:46px}h1{font-size:19px;margin:8px 0 6px;line-height:1.45}h1 b{color:#1f7fc4}p{font-size:14px;line-height:1.6;color:#6b5f4a;margin:8px 0 0}
+.sp{width:28px;height:28px;margin:14px auto 0;border:4px solid #cfe8f7;border-top-color:#3aa0d8;border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+.bt{display:flex;flex-direction:column;gap:8px;margin-top:16px}.bt small{font-size:12px}.bt button,.bt a{border:0;border-radius:14px;padding:12px 14px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;text-decoration:none;display:block}.p{background:#4cc38a;color:#fff}.g{background:#eef1f5;color:#4a5568}.w{background:#fff0ee;color:#9a3b2e}
+.k{display:inline-block;white-space:nowrap}</style></head><body><div class="c"><div class="e">🏝️</div><h1>아몰랑아일랜드가<br><b>amollang.com</b>으로 이사했어요!</h1><p id="m">이 기기의 기록을 챙겨서 <span class="k">새 주소로 옮기는 중이에요…</span></p><div class="sp" id="sp"></div><div class="bt" id="bt" hidden></div></div>
+<script>(async()=>{const NEW=${JSON.stringify(SITE)},MODE=${JSON.stringify(mode)};const $=i=>document.getElementById(i);const go=u=>location.replace(u);
+const isG=k=>/^(monggeul|amollang)-/.test(k);const ls=(()=>{try{return localStorage}catch(e){return null}})();
+const keys=()=>{const a=[];if(ls)for(let i=0;i<ls.length;i++){const k=ls.key(i);if(k)a.push(k);}return a;};
+const say=(t,btns)=>{$('m').innerHTML=t;$('sp').hidden=true;const b=$('bt');b.innerHTML='';b.hidden=!btns||!btns.length;for(const[x,c,fn]of btns||[]){const e=document.createElement('button');e.className=c;e.innerHTML=x;e.onclick=fn;b.appendChild(e);}};
+const fp=d=>{let h=0;const s=JSON.stringify(Object.keys(d).sort().map(k=>[k,d[k]]));for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return s.length+':'+h;};
+const acct=v=>{try{return(JSON.parse(v||'null')||{}).id||''}catch(e){return''}};
+const call=async(op,body)=>{const r=await fetch('/api/acct/'+op,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||('오류 '+r.status));return j;};
+if(MODE==='out'){
+ const d={};for(const k of keys())if(isG(k)&&k!=='amollang-moved')d[k]=ls.getItem(k);
+ if(!Object.keys(d).length){go(NEW+'/');return;}
+ const f=fp(d);try{if(ls.getItem('amollang-moved')===f){go(NEW+'/');return;}}catch(e){}
+ const out=async()=>{say('이 기기의 기록을 챙겨서 <span class="k">새 주소로 옮기는 중이에요…</span>');$('sp').hidden=false;
+  try{const j=await call('move-put',{d});try{ls.setItem('amollang-moved',f);}catch(e){}go(NEW+'/?mv='+j.code);}
+  catch(e){say('기록을 옮기지 못했어요 <span class="k">('+String(e.message).replace(/[<>&]/g,'')+')</span><br>인터넷 연결을 확인하고 다시 해 주세요.',[['다시 시도','p',out],['이전 주소에서 계속하기','g',()=>go('/?stay=1')]]);}};
+ out();return;}
+/* in: 새 주소 */
+let d=null;try{d=(await call('move-get',{code:new URL(location.href).searchParams.get('mv')})).d;}
+catch(e){say('옮길 기록을 찾지 못했어요 <span class="k">('+String(e.message).replace(/[<>&]/g,'')+')</span><br>이전 주소로 다시 들어오면 한 번 더 옮겨 드려요.',[['새 주소로 바로 들어가기','p',()=>go('/')]]);return;}
+const put=()=>{for(const k of keys())if(isG(k))ls.removeItem(k);for(const[k,v]of Object.entries(d||{}))if(isG(k)&&typeof v==='string')ls.setItem(k,v);ls.setItem('amollang-moved-in',String(Date.now()));};
+try{const mine=keys().filter(k=>isG(k)&&k!=='amollang-moved-in');
+ if(!mine.length){put();go('/');return;}
+ if(ls.getItem('amollang-moved-in')||(acct(d&&d['monggeul-acct'])&&acct(d['monggeul-acct'])===acct(ls.getItem('monggeul-acct')))){go('/');return;}
+ say('이 기기의 <b>amollang.com</b>에도 <span class="k">이미 기록이 있어요.</span><br>어느 기록으로 할까요?',[['지금 새 주소 기록으로 계속하기','p',()=>{try{ls.setItem('amollang-moved-in',String(Date.now()));}catch(e){}go('/');}],['이전 주소 기록으로 바꾸기<br><small style="font-weight:600">(새 주소의 손님 기록은 지워져요)</small>','w',()=>{try{put();}catch(e){}go('/');}]]);}
+catch(e){say('이 브라우저는 기록을 저장할 수 없어요.<br>새 주소로 바로 들어가 주세요.',[['새 주소로 들어가기','p',()=>go('/')]]);}
+})();</script></body></html>`;
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+}
+
 let VER_C = null;
 export default {
   async fetch(request, env, cctx) {
     const url = new URL(request.url);
+    {
+      const host = url.hostname, up = (request.headers.get('Upgrade') || '').toLowerCase() === 'websocket', get = request.method === 'GET' || request.method === 'HEAD';
+      // www.amollang.com → amollang.com
+      if (host === 'www.' + SITE_HOST && get && !up) return Response.redirect(SITE + url.pathname + url.search, 301);
+      // 이전 주소(workers.dev): 첫 화면은 '이사' 페이지 · 다른 화면(관리자 등)은 새 주소로 · 게임 API와 /ws는 그대로
+      if (host.endsWith('.workers.dev') && get && !up && !url.pathname.startsWith('/api/') && url.pathname !== '/ws') {
+        if (url.pathname === '/' || url.pathname === '/index.html') { if (!url.searchParams.has('stay')) return movePage('out'); }
+        else if (url.pathname.endsWith('.html')) return Response.redirect(SITE + url.pathname + url.search, 301);
+      }
+      // 새 주소에서 이사 꾸러미 받기
+      if (host === SITE_HOST && get && url.pathname === '/' && /^[0-9a-f]{32}$/.test(url.searchParams.get('mv') || '')) return movePage('in');
+    }
     if (url.pathname === '/api/hello') {
       return Response.json({ monggeul: true, cap: CAP, accounts: true, board: true, hof: true }, { headers: { 'cache-control': 'no-store' } });
     }
     if (url.pathname.startsWith('/api/acct/') || url.pathname.startsWith('/api/board/') || url.pathname.startsWith('/api/hof/')) {
       const isBoard = url.pathname.startsWith('/api/board/'), isHof = url.pathname.startsWith('/api/hof/');
       const op = isBoard ? 'board-' + url.pathname.slice('/api/board/'.length) : isHof ? 'hof-' + url.pathname.slice('/api/hof/'.length) : url.pathname.slice('/api/acct/'.length);
-      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'board-reply', 'board-rdel', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'admin-users', 'admin-tmppw', 'admin-pwreqs', 'admin-pwreq-done', 'pw-req', 'admin-idreqs', 'admin-idreq-done', 'id-req', 'admin-notify', 'pw-reset', 'opt', 'q-set', 'q-find', 'q-id', 'pw-q', 'pw-tmp', 'acct-ask', 'admin-acqs', 'admin-acq-done', 'admin-nickfind', 'admin-qainfo', 'name-free', 'acct-info', 'qa-view', 'qa-change', 'mail-check', 'mail-change'].includes(op)) return J({ error: 'not found' }, 404);
+      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'board-reply', 'board-rdel', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'admin-users', 'admin-tmppw', 'admin-pwreqs', 'admin-pwreq-done', 'pw-req', 'admin-idreqs', 'admin-idreq-done', 'id-req', 'admin-notify', 'pw-reset', 'opt', 'q-set', 'q-find', 'q-id', 'pw-q', 'pw-tmp', 'acct-ask', 'admin-acqs', 'admin-acq-done', 'admin-nickfind', 'admin-qainfo', 'name-free', 'move-put', 'move-get', 'acct-info', 'qa-view', 'qa-change', 'mail-check', 'mail-change'].includes(op)) return J({ error: 'not found' }, 404);
       if (op !== 'board-list' && op !== 'hof-list' && request.method !== 'POST') return J({ error: 'POST only' }, 405);
       if (!env.VAULT) return J({ error: '서버 설정 파일(wrangler.jsonc)에 계정 저장소(VAULT)가 없어요. 새 wrangler.jsonc를 올려 주세요' }, 500);
       try {
         const stub = env.VAULT.get(env.VAULT.idFromName('vault'));
-        const headers = new Headers({ 'content-type': 'application/json', 'x-ip': request.headers.get('cf-connecting-ip') || '', 'x-origin': url.origin });
+        const headers = new Headers({ 'content-type': 'application/json', 'x-ip': request.headers.get('cf-connecting-ip') || '', 'x-origin': SITE });
         const res = await stub.fetch(new Request('https://vault/' + op, { method: 'POST', headers, body: request.method === 'POST' ? await request.text() : '{}' }));
         if (op !== 'hof-legend' && op !== 'hof-rare' && op !== 'hof-submit') return res;
         // ★7·희귀종 축하 · 최장 기록: 모든 섬에 바로 알려요 (응답은 기다리지 않아요)
@@ -1528,16 +1603,19 @@ export default {
       return stub.fetch(request);
     }
     // 검색 노출(SEO): 주소가 바뀌어도 자동으로 맞는 robots.txt · sitemap.xml · 대표 주소
+    if (url.pathname === '/robots.txt' && url.hostname !== SITE_HOST) {
+      return new Response(`User-agent: *\nDisallow: /\n\nSitemap: ${SITE}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+    }
     if (url.pathname === '/robots.txt') {
-      return new Response(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /ws\n\nUser-agent: Yeti\nAllow: /\nDisallow: /api/\nDisallow: /ws\n\nSitemap: ${url.origin}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+      return new Response(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /ws\n\nUser-agent: Yeti\nAllow: /\nDisallow: /api/\nDisallow: /ws\n\nSitemap: ${SITE}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
     }
     if (url.pathname === '/sitemap.xml') {
       const day = new Date().toISOString().slice(0, 10);
-      return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${url.origin}/</loc><lastmod>${day}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>\n`, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+      return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE}/</loc><lastmod>${day}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>\n`, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
     }
     const res = await env.ASSETS.fetch(request);
     if (url.pathname === '/' && res.ok && (res.headers.get('content-type') || '').includes('text/html')) {
-      const html = (await res.text()).replaceAll('__ORIGIN__', url.origin);
+      const html = (await res.text()).replaceAll('__ORIGIN__', SITE);
       const h = new Headers(res.headers); h.delete('content-length'); h.delete('etag');
       return new Response(html, { status: res.status, headers: h });
     }
