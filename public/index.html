@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-03t">
+<meta name="amollang-build" content="2026-12-03u">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -296,7 +296,7 @@ body.cine .lgbanner{opacity:0}#prof .card.wide{width:min(1280px,100%);height:min
 .tinfo{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 4px;flex:0 0 auto}.tinfo span{flex:1;min-width:0;font-size:14px;font-weight:800}@media (max-width:520px){.tinfo span{font-size:12.5px;line-height:1.35}.tinfo button{height:36px;padding:0 12px;flex:0 0 auto}.thead b{font-size:17px}}
 .tinfo button{border:0;background:#5aa0e6;color:#fff;font-weight:900;border-radius:12px;height:38px;padding:0 16px;cursor:pointer}
 
-.help{max-width:440px}@media (min-width:880px) and (pointer:fine){.card.book.help{width:min(820px,92vw);max-width:820px;max-height:88vh;padding:22px 28px 20px}.help .bhead b{font-size:20px}.help .btitle{font-size:15px;margin-top:16px}.help .steps li{font-size:14px;padding:9px 0 9px 42px}.help .steps b{font-size:15px}.help .tips{font-size:13.5px;line-height:1.7}.help .ctrlhelp .keys{gap:8px 18px;padding:12px 16px;font-size:13.5px}}
+.help{max-width:440px}@media (min-width:880px) and (pointer:fine){.card.book.help{width:min(820px,92vw);max-width:820px;max-height:88vh;padding:22px 28px 20px}.help .bhead b{font-size:20px}.help .btitle{font-size:15px;margin-top:16px}.help .steps li{font-size:14px;padding:9px 0 9px 42px}.help .steps b{font-size:15px}.help .tips{font-size:13.5px;line-height:1.7}.card.book.help{word-break:keep-all;overflow-wrap:anywhere}.help .ctrlhelp .keys{gap:8px 18px;padding:12px 16px;font-size:13.5px}}
 .steps{margin:10px 0 4px;padding:0;list-style:none;counter-reset:s}
 .steps li{counter-increment:s;position:relative;padding:8px 0 8px 40px;border-bottom:1px dashed #eadfc6;font-size:13.5px;line-height:1.5;color:#5a5040}
 .steps li:last-child{border-bottom:0}
@@ -1134,10 +1134,10 @@ body.cine .lgpop{opacity:0}
     </ul>
     <div class="btitle">💬 채팅 · 🗺️ 지도 · 👀 구경</div>
     <ul class="tips">
-      <li>왼쪽의 💬 버튼으로 같은 섬 사람들과 채팅해요. 글은 머리 위에 10초 동안 떠요. 최근 50개만 남고 오래된 건 지워져요.</li>
-      <li>다른 사람 캐릭터를 누르면 그 사람의 낚싯대와 수조를 구경할 수 있어요. 불편한 사람의 채팅은 거기서 숨길 수 있어요.</li>
+      <li>왼쪽의 💬 버튼으로 같은 섬 사람들과 채팅해요. 글은 머리 위에 10초 동안 떠요. 채팅은 <b>최근 100개</b>까지 보관하고, 100개 안이라도 <b>12시간이 지나면</b> <span class="keep1">자동으로 지워져요.</span> 📢 알림(★7·희귀종·최장 기록)은 <span class="keep1">12시간이 지나도 남아요.</span></li>
+      <li>다른 사람 캐릭터를 누르면 그 사람의 낚싯대와 수조를 구경할 수 있어요. 불편한 사람의 채팅은 <span class="keep1">거기서 숨길 수 있어요.</span></li>
       <li>모닥불 옆 📋 게시판을 누르면 게임 업데이트 요청사항을 남길 수 있어요.</li>
-      <li>🗺️ 지도에서 섬 전체와 내 위치를 볼 수 있어요. (PC: C 또는 Enter 채팅 · B 가방 · M 지도 · R 낚시하기·일어나기(상점·요리·배 앞에서는 그 버튼) · F 낚시 · 채팅 중 게임 화면을 누르면 다시 움직여요)</li>
+      <li>🗺️ 지도에서 섬 전체와 내 위치를 볼 수 있어요. (PC: C 또는 Enter 채팅 · B 가방 · M 지도 · R 낚시하기·일어나기(상점·요리·배 앞에서는 그 버튼) · F 낚시 · 채팅 중 게임 화면을 누르면 <span class="keep1">다시 움직여요)</span></li>
     </ul>
     <div class="btitle">🐾 동물 친구들</div>
     <ul class="tips">
@@ -4857,7 +4857,10 @@ function updCook(dt){const c=cookSt;if(!c)return;animTable(c.table,c.stage,dt);
 
 
 /* ---------- 채팅 ---------- */
-const CHAT_KEEP=100,CHAT_LEN=60;
+const CHAT_KEEP=100,CHAT_LEN=60,CHAT_TTL=12*3600e3,CHAT_SYS_KEEP=100;
+/* 채팅 정리: 일반 채팅은 최근 100개 + 12시간 안의 것만 · 📢 알림 줄은 시간과 상관없이 최근 100개 */
+function chatTrim(){const cut=Date.now()-CHAT_TTL;let u=0,y=0;const keep=[];for(let i=chatLog.length-1;i>=0;i--){const e=chatLog[i];if(e.sys){if(y<CHAT_SYS_KEEP){y++;keep.push(e);}}else if(e.ts>=cut&&u<CHAT_KEEP){u++;keep.push(e);}}if(keep.length===chatLog.length)return false;chatLog=keep.reverse();return true;}
+setInterval(()=>{if(chatTrim()&&chatOpen)renderChat();},60000);
 const BADW=['씨발','시발','씨빨','시빨','ㅅㅂ','ㅆㅂ','병신','븅신','ㅂㅅ','개새끼','개새','새끼','좆','존나','졸라','ㅈㄴ','지랄','ㅈㄹ','미친놈','미친년','닥쳐','꺼져','애미','에미','느금','니미','엠창','섹스','야동','자살','fuck','shit','bitch','sex','porn'];
 function cleanChat(s){s=String(s??'').replace(/[\u0000-\u001f\u007f​-‏‪-‮⁠-⁤]/g,'').replace(/\s+/g,' ').trim();s=Array.from(s).slice(0,CHAT_LEN).join('');if(!s)return'';
  s=s.replace(/(https?:\/\/|www\.)\S*/gi,'(링크)').replace(/\b[\w-]+\.(com|net|org|kr|co|io|me|gg|xyz|ly|link|site|shop)\b\S*/gi,'(링크)').replace(/\d[\d\s.-]{7,}\d/g,'(숫자)');
@@ -4877,7 +4880,7 @@ function muteAsk(e,ev){const old=document.getElementById('chatMuteAsk');if(old)o
  const W=Math.min(260,innerWidth-16);d.style.width=W+'px';const x=clamp((ev&&ev.clientX||innerWidth/2)-W/2,8,innerWidth-W-8);const yy=clamp((ev&&ev.clientY||innerHeight/2)+14,8,innerHeight-130);d.style.left=x+'px';d.style.top=yy+'px';
  const close=()=>{d.remove();document.removeEventListener('pointerdown',out,true);};const out=v=>{if(!d.contains(v.target))close();};setTimeout(()=>document.addEventListener('pointerdown',out,true),0);
  n.onclick=close;y.onclick=()=>{setMute(e.pid,e.mk,e.name,true);close();toast(`🙈 ${e.name} 님의 채팅을 숨겼어요 · 다시 보려면 그 사람 캐릭터를 눌러 '채팅 다시 보기'를 눌러요`,4200);try{sfx.pop();}catch(_){} };}
-function chatAdd(e){if(chatLog.some(x=>x.ts===e.ts&&x.pid===e.pid&&x.text===e.text))return;chatLog.push(e);chatLog.sort((a,b)=>a.ts-b.ts);if(chatLog.length>CHAT_KEEP)chatLog=chatLog.slice(-CHAT_KEEP);
+function chatAdd(e){if(chatLog.some(x=>x.ts===e.ts&&x.pid===e.pid&&x.text===e.text))return;chatLog.push(e);chatLog.sort((a,b)=>a.ts-b.ts);chatTrim();
  if(!e.me&&!chatMuted(e)){if(!chatOpen){chatUnread=Math.min(99,chatUnread+1);updChatBtn(true);}}if(chatOpen)renderChat();}
 function updChatBtn(flash){const b=$('chatBtn');const n=$('chatBadge');n.textContent=chatUnread>9?'9+':String(chatUnread);n.classList.toggle('hidden',!chatUnread);b.classList.toggle('new',chatUnread>0);
  if(flash){b.classList.remove('ping');void b.offsetWidth;b.classList.add('ping');tone(1318.5,0,0.08,0.025,'sine');}}
@@ -4905,7 +4908,7 @@ function onChatMsg(m){const me=m.id===wsMyId;if(me&&chqBusy){chqBusy=null;setTim
  chatAdd({ts:+m.ts||Date.now(),pid:me?'me':String(m.id),name,text,me,mk:me?'':mkk});
  if(me){showBubble(P.label,text,false,10);}else{const r=remote.get(String(m.id));if(r&&!peerMuted(String(m.id))){showBubble(r.label,text,false,10);r.hopT=t;}}}
 function onChatHistory(list){if(!Array.isArray(list))return;for(const m of list){if(!m)continue;if(m.sy){const e=sysEntry(m.sy);if(e)chatLog.push(e);continue;}chatLog.push({ts:+m.ts||0,pid:'h'+m.ts,name:Array.isArray(m.n)?nameOf({a:m.n[0],b:m.n[1],nk:checkNick(typeof m.nk==='string'?m.nk:'',m.op===1).ok?m.nk.trim().replace(/\s+/g,' '):''}):'누군가',text:String(m.m||'').slice(0,80),me:false,mk:typeof m.mk==='string'&&/^[0-9a-f]{12}$/.test(m.mk)?m.mk:''});}
- chatLog.sort((a,b)=>a.ts-b.ts);const seen=new Set();chatLog=chatLog.filter(e=>{const k=e.ts+'|'+e.text;if(seen.has(k))return false;seen.add(k);return true;}).slice(-CHAT_KEEP);if(chatOpen)renderChat();}
+ chatLog.sort((a,b)=>a.ts-b.ts);const seen=new Set();chatLog=chatLog.filter(e=>{const k=e.ts+'|'+e.text;if(seen.has(k))return false;seen.add(k);return true;});chatTrim();if(chatOpen)renderChat();}
 
 /* ---------- 다른 사람: 낚싯대·요리·채팅·프로필 (공통) ---------- */
 function v2Peer(r,pr,isNew){
@@ -6962,7 +6965,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-03t';
+const BUILD='2026-12-03u';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
