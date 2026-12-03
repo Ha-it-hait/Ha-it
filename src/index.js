@@ -615,6 +615,21 @@ const phoneMask = p => p.length === 11 ? `${p.slice(0, 3)}-****-${p.slice(7)}` :
 const phoneFmt = p => p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}`;
 const TMP_PW_CH = 'abcdefghjkmnpqrstuvwxyz23456789', TMP_PW_DAYS = 3;
 function tmpPw(n = 8) { let o = ''; while (o.length < n) { for (const b of crypto.getRandomValues(new Uint8Array(16))) { if (b < 248 && o.length < n) o += TMP_PW_CH[b % TMP_PW_CH.length]; } } return o; }
+// 🔐 계정 찾기 질문: 질문은 캐릭터 이름을 아는 사람에게 보여요 · 답은 비밀번호처럼 되돌릴 수 없게 저장 (띄어쓰기·대소문자 무시)
+const Q_MIN = 2, Q_MAX = 40, A_MAX = 30, Q_FAIL_MAX = 5, Q_LOCK_MS = 30 * 60e3, ACQ_KEEP_DAYS = 30;
+const cleanQ = v => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, Q_MAX);
+const normA = v => String(v ?? '').normalize('NFC').replace(/[\u0000-\u001f]/g, '').replace(/\s+/g, '').toLowerCase().slice(0, A_MAX);
+const normNick = t => String(t ?? '').normalize('NFC').replace(/\s+/g, '').toLowerCase();
+const ID_NEW_RE = /^[a-z0-9가-힣]{3,12}$/;
+// 저장 기록의 name 묶음 → 이름 글자 (운영자 이름 포함)
+function nickOfObj(o) { return o && typeof o === 'object' ? (nameStr(o) || (typeof o.nk === 'string' ? cleanNickOp(o.nk) || '' : '')) : ''; }
+// 계정 찾기 질문의 답: 서버 비밀값(ADMIN_KEY)으로 만든 열쇠로 암호화 (주인이 아이디·비밀번호를 다시 넣었을 때만 보여 줘요)
+async function qaKey(env) { if (!env.ADMIN_KEY) return null; const raw = await crypto.subtle.digest('SHA-256', enc.encode('amollang-qa-v1:' + env.ADMIN_KEY)); return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); }
+async function qaEnc(env, text) { try { const k = await qaKey(env); if (!k) return ''; const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(String(text))); return hex(iv) + ':' + hex(ct); } catch { return ''; } }
+async function qaDec(env, sv) { try { const k = await qaKey(env); if (!k || !sv) return null; const [a, b] = String(sv).split(':'); const u = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16))); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u(a) }, k, u(b))); } catch { return null; } }
+const rawA = v => String(v ?? '').replace(/[\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, A_MAX);
+const mailMask = e => { e = String(e || ''); const at = e.indexOf('@'); if (at < 1) return ''; const u = e.slice(0, at), d = e.slice(at + 1), dot = d.lastIndexOf('.'); const m = x => x.length <= 2 ? x[0] + '*' : x[0] + '*'.repeat(Math.min(5, x.length - 2)) + x[x.length - 1]; return m(u) + '@' + (dot > 0 ? m(d.slice(0, dot)) + d.slice(dot) : d); };
+function nickOfName(t) { const o = pj(t); return o && typeof o === 'object' ? (nameStr(o) || (typeof o.nk === 'string' ? cleanNickOp(o.nk) || '' : '')) : ''; }
 async function hashPw(pw, saltHex) {
   const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
   const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
@@ -638,6 +653,13 @@ export class Vault extends DurableObject {
     if (!cols.has('seen')) this.sql.exec('ALTER TABLE users ADD COLUMN seen INTEGER DEFAULT 0');
     // 임시 비밀번호(tmp_exp): 관리자가 발급하면 그 시각까지만 쓸 수 있고, 로그인하면 새 비밀번호를 정해야 해요 (0 = 임시 비밀번호 아님)
     if (!cols.has('tmp_exp')) this.sql.exec('ALTER TABLE users ADD COLUMN tmp_exp INTEGER DEFAULT 0');
+    // 🔐 계정 찾기 질문(qq) · 답(qsalt·qhash) · 답 틀린 횟수(qfail)·잠금(qlock) · 스스로 받은 임시 비밀번호(tsalt·thash·texp)
+    for (const [c, t] of [['qq', "TEXT DEFAULT ''"], ['qsalt', "TEXT DEFAULT ''"], ['qhash', "TEXT DEFAULT ''"], ['qfail', 'INTEGER DEFAULT 0'], ['qlock', 'INTEGER DEFAULT 0'], ['tsalt', "TEXT DEFAULT ''"], ['thash', "TEXT DEFAULT ''"], ['texp', 'INTEGER DEFAULT 0'], ['email', "TEXT DEFAULT ''"], ['qenc', "TEXT DEFAULT ''"], ['nmk', 'TEXT']]) if (!cols.has(c)) this.sql.exec(`ALTER TABLE users ADD COLUMN ${c} ${t}`);
+    // ✉️ 계정 관련 문의: 완료하면 이메일 주소는 지워요 · 30일 뒤 자동 삭제
+    this.sql.exec("CREATE TABLE IF NOT EXISTS acq(rid TEXT PRIMARY KEY, email TEXT, txt TEXT, ts INTEGER, st TEXT DEFAULT 'wait', dts INTEGER DEFAULT 0)");
+    if (!new Set(this.sql.exec('PRAGMA table_info(acq)').toArray().map(r => r.name)).has('ids')) this.sql.exec("ALTER TABLE acq ADD COLUMN ids TEXT DEFAULT ''");
+    this.qByIp = new Map(); this.acqByIp = new Map(); this.nameByIp = new Map(); this.mailFail = new Map();
+    try { this.sql.exec('CREATE INDEX IF NOT EXISTS users_nmk ON users(nmk)'); } catch {}
     this.sql.exec('CREATE TABLE IF NOT EXISTS baks(id TEXT, ts INTEGER, why TEXT, data TEXT, PRIMARY KEY(id, ts))');
     this.sql.exec('CREATE TABLE IF NOT EXISTS ops(id TEXT PRIMARY KEY, ts INTEGER)');
     // 🔑 임시 비밀번호 요청: 이메일 주소는 메일을 보내고 '완료'하면 바로 지우고, 처리 안 한 요청은 14일 뒤 자동으로 지워요
@@ -732,7 +754,7 @@ export class Vault extends DurableObject {
   hofCached(now) { if (!this._hofC || now - this._hofC.at > HOF_CACHE_MS) this._hofC = { at: now, v: this.sql.exec('SELECT id, s, n, ts FROM hof').toArray() }; return this._hofC.v; }
   // 📧 아이디·비밀번호 찾기 요청이 오면 운영자에게 메일로 알려요 (Resend · 비밀값 RESEND_API_KEY + NOTIFY_EMAIL이 있을 때만)
   //   회원 이메일 주소는 알림 메일에 일부를 가려서 넣어요(전체 주소는 관리자 페이지에서만) · 하루 40통까지
-  async notifyAdmin(subject, lines, origin, test) {
+  async notifyAdmin(subject, lines, origin, test, replyTo) {
     const key = this.env.RESEND_API_KEY, to = String(this.env.NOTIFY_EMAIL || '').trim();
     if (!key || !to) return { ok: false, why: 'RESEND_API_KEY 또는 NOTIFY_EMAIL 비밀값이 아직 없어요' };
     const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -745,10 +767,36 @@ export class Vault extends DurableObject {
     const html = `<div style="font-family:sans-serif;font-size:15px;line-height:1.7;color:#1d2a44">${lines.map(l => `<div>${esc(l)}</div>`).join('')}${link ? `<p style="margin-top:16px"><a href="${esc(link)}" style="background:#2f6bd8;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:700">관리자 페이지 열기</a></p>` : ''}<p style="color:#8a94a6;font-size:12px;margin-top:18px">아몰랑아일랜드 서버가 보낸 자동 알림이에요.</p></div>`;
     try {
       const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ from: this.env.NOTIFY_FROM || '아몰랑아일랜드 <onboarding@resend.dev>', to: [to], subject, text, html }) });
+        body: JSON.stringify(Object.assign({ from: this.env.NOTIFY_FROM || '아몰랑아일랜드 <onboarding@resend.dev>', to: [to], subject, text, html }, replyTo ? { reply_to: replyTo } : {})) });
       if (r.ok) return { ok: true };
       const j = await r.json().catch(() => ({})); return { ok: false, why: `메일 서비스 오류 ${r.status}${j && j.message ? ' · ' + j.message : ''}` };
     } catch (e) { return { ok: false, why: '메일 서비스에 연결하지 못했어요' }; }
+  }
+  // 🏷️ 캐릭터 이름 목록(nmk) 채우기: 아직 비어 있는 계정만 한 번
+  nmkFill() {
+    if (this._nmkOk) return; this._nmkOk = true;
+    for (const r of this.sql.exec("SELECT id, json_extract(data, '$.name') AS nm FROM users WHERE nmk IS NULL").toArray()) this.sql.exec('UPDATE users SET nmk = ? WHERE id = ?', normNick(nickOfName(r.nm)), r.id);
+  }
+  nameTaken(n, uid) { if (!n) return false; this.nmkFill(); return !!this.sql.exec('SELECT 1 AS x FROM users WHERE nmk = ? AND id != ? LIMIT 1', n, uid || '').toArray()[0]; }
+  freeRandName(uid) { for (let i = 0; i < 400; i++) { const a = Math.floor(Math.random() * NAME_ADJ.length), b = Math.floor(Math.random() * NAME_NOUN.length); if (!this.nameTaken(normNick(NAME_ADJ[a] + ' ' + NAME_NOUN[b]), uid)) return { a, b }; } return { a: Math.floor(Math.random() * NAME_ADJ.length), b: Math.floor(Math.random() * NAME_NOUN.length) }; }
+  // 비밀번호 다시 확인 (틀리면 로그인과 같은 잠금)
+  async pwOk(row, pw, now) {
+    if (row.lock_until > now) return { error: `비밀번호를 여러 번 틀렸어요. ${Math.ceil((row.lock_until - now) / 60000)}분 뒤에 다시 해 주세요`, code: 429 };
+    if (sameStr(await hashPw(String(pw ?? ''), row.salt), row.hash)) { this.sql.exec('UPDATE users SET fails = 0, lock_until = 0 WHERE id = ?', row.id); return { ok: true }; }
+    const fails = (row.fails || 0) + 1;
+    this.sql.exec('UPDATE users SET fails = ?, lock_until = ? WHERE id = ?', fails >= 5 ? 0 : fails, fails >= 5 ? now + 5 * 60e3 : 0, row.id);
+    return { error: '아이디 또는 비밀번호가 맞지 않아요', code: 401 };
+  }
+  // 같은 곳(IP)에서 ms 동안 n번까지
+  lim(m, k, n, ms, now) { const l = (m.get(k) || []).filter(x => now - x < ms); if (l.length >= n) return false; l.push(now); m.set(k, l); return true; }
+  // 질문의 답 확인 (5번 틀리면 30분 잠금)
+  async qCheck(r, a, now) {
+    if ((r.qlock || 0) > now) return { error: `답을 여러 번 틀렸어요. ${Math.ceil((r.qlock - now) / 60000)}분 뒤에 다시 해 주세요`, code: 429 };
+    const v = normA(a); if (!v) return { error: '질문의 답을 적어 주세요', code: 400 };
+    if (sameStr(await hashPw(v, r.qsalt), r.qhash)) { this.sql.exec('UPDATE users SET qfail = 0, qlock = 0 WHERE id = ?', r.id); return { ok: true }; }
+    const f = (r.qfail | 0) + 1, lock = f >= Q_FAIL_MAX;
+    this.sql.exec('UPDATE users SET qfail = ?, qlock = ? WHERE id = ?', lock ? 0 : f, lock ? now + Q_LOCK_MS : 0, r.id);
+    return { error: lock ? `답을 ${Q_FAIL_MAX}번 틀려서 30분 동안 잠겼어요. 잠시 뒤에 다시 해 주세요` : `답이 맞지 않아요 (남은 기회 ${Q_FAIL_MAX - f}번)`, code: lock ? 429 : 401 };
   }
   mailLater(p) { try { this.ctx.waitUntil(p); } catch { p.catch(() => {}); } }
   async fetch(request) {
@@ -950,17 +998,31 @@ export class Vault extends DurableObject {
       const row = this.sql.exec('SELECT * FROM users WHERE id = ?', id).toArray()[0];
       if (op === 'register') {
         if (row) return J({ error: '이미 있는 아이디예요. 다른 아이디를 써 주세요' }, 409);
+        if (!ID_NEW_RE.test(id)) return J({ error: '아이디는 한글·영문·숫자로 3~12자예요 (특수문자는 쓸 수 없어요)' }, 400);
+        // 계정 찾기 질문 · 답 (예전 화면에서 온 가입은 질문 없이 → 들어온 뒤 정하라고 물어봐요)
+        const hasQa = body.q !== undefined || body.a !== undefined, q = cleanQ(body.q), qa = normA(body.a);
+        if (hasQa && Array.from(q).length < Q_MIN) return J({ error: '계정 찾기 질문을 2자 이상 적어 주세요' }, 400);
+        if (hasQa && !qa) return J({ error: '계정 찾기 질문의 답을 적어 주세요' }, 400);
+        const hasEm = body.email !== undefined, em = cleanEmail(body.email);
+        if (hasEm && !EMAIL_RE.test(em)) return J({ error: '이메일 주소를 확인해 주세요 (예: amollang@naver.com)' }, 400);
+        if (hasEm && body.agree !== true) return J({ error: '이메일 주소 수집·이용에 동의해야 계정을 만들 수 있어요' }, 400);
         const list = (this.regByIp.get(ip) || []).filter(x => now - x < 3600e3);
         if (list.length >= 5) return J({ error: '같은 곳에서 계정을 너무 많이 만들었어요. 1시간 뒤에 다시 해 주세요' }, 429);
         list.push(now); this.regByIp.set(ip, list);
-        const salt = randHex(16), hash = await hashPw(pw, salt);
-        this.sql.exec('INSERT INTO users(id, salt, hash, data, created, updated, seen) VALUES (?, ?, ?, NULL, ?, ?, ?)', id, salt, hash, now, now, now);
-        return J({ ok: true, id, token: this.newSession(id), data: null });
+        const salt = randHex(16), hash = await hashPw(pw, salt), qsalt = hasQa ? randHex(16) : '', qhash = hasQa ? await hashPw(qa, qsalt) : '';
+        const qenc = hasQa ? await qaEnc(this.env, rawA(body.a)) : '';
+        this.sql.exec('INSERT INTO users(id, salt, hash, data, created, updated, seen, qq, qsalt, qhash, email, qenc, nmk) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)', id, salt, hash, now, now, now, hasQa ? q : '', qsalt, qhash, hasEm ? em : '', qenc, '');
+        return J({ ok: true, id, token: this.newSession(id), data: null, hasQ: hasQa, hasMail: hasEm });
       }
       if (!row) return J({ error: '아이디 또는 비밀번호가 맞지 않아요' }, 401);
       if (row.lock_until > now) return J({ error: `비밀번호를 여러 번 틀렸어요. ${Math.ceil((row.lock_until - now) / 60000)}분 뒤에 다시 해 주세요` }, 429);
       const hash = await hashPw(pw, row.salt);
       if (!sameStr(hash, row.hash)) {
+        // 🔑 질문의 답으로 스스로 받은 임시 비밀번호 → 새 비밀번호 정하기
+        if ((row.texp || 0) > now && row.thash && sameStr(await hashPw(pw, row.tsalt), row.thash)) {
+          this.sql.exec('UPDATE users SET fails = 0, lock_until = 0 WHERE id = ?', id);
+          return J({ error: '임시 비밀번호로 로그인했어요. 새 비밀번호를 정해 주세요', needReset: true, id }, 403);
+        }
         const fails = (row.fails || 0) + 1;
         this.sql.exec('UPDATE users SET fails = ?, lock_until = ? WHERE id = ?', fails >= 5 ? 0 : fails, fails >= 5 ? now + 5 * 60e3 : 0, id);
         return J({ error: '아이디 또는 비밀번호가 맞지 않아요' }, 401);
@@ -970,66 +1032,141 @@ export class Vault extends DurableObject {
         if (now > row.tmp_exp) return J({ error: `임시 비밀번호를 쓸 수 있는 기간(${TMP_PW_DAYS}일)이 지났어요. 운영자에게 다시 받아 주세요`, tmpExpired: true }, 403);
         return J({ error: '임시 비밀번호로 로그인했어요. 새 비밀번호를 정하려면 페이지를 새로고침해 주세요', needReset: true, id }, 403);
       }
-      this.sql.exec('UPDATE users SET fails = 0, lock_until = 0, seen = ? WHERE id = ?', now, id);
+      // 원래 비밀번호로 들어왔으면 스스로 받은 임시 비밀번호는 지워요
+      this.sql.exec("UPDATE users SET fails = 0, lock_until = 0, seen = ?, texp = 0, tsalt = '', thash = '' WHERE id = ?", now, id);
       if (Math.random() < 0.05) this.sql.exec('DELETE FROM sessions WHERE exp < ?', now);
       let data = null; try { data = row.data ? JSON.parse(row.data) : null; } catch { data = null; }
-      return J({ ok: true, id, token: this.newSession(id), data, rev: row.rev | 0, sids: (pj(row.sids) || []).map(x => x.s), dsid: dsidOut(row.dsid) });
+      return J({ ok: true, id, token: this.newSession(id), data, rev: row.rev | 0, sids: (pj(row.sids) || []).map(x => x.s), dsid: dsidOut(row.dsid), hasQ: !!row.qq, hasMail: !!row.email });
     }
-    if (op === 'id-req') {
-      const nick = String(body.nick ?? '').replace(/[\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
-      const email = cleanEmail(body.email);
-      if (Array.from(nick).length < 2) return J({ error: '캐릭터 이름을 2자 이상 적어 주세요' }, 400);
-      if (!EMAIL_RE.test(email)) return J({ error: '이메일 주소를 확인해 주세요 (예: amollang@naver.com)' }, 400);
-      if (body.agree !== true) return J({ error: '개인정보 수집·이용에 동의해야 요청할 수 있어요' }, 400);
-      const ipKey = ip.slice(0, 64), list = (this.idReqByIp.get(ipKey) || []).filter(x => now - x < 3600e3);
-      if (list.length >= 3) return J({ error: '요청을 너무 많이 보냈어요. 1시간 뒤에 다시 해 주세요' }, 429);
-      list.push(now); this.idReqByIp.set(ipKey, list);
-      this.sql.exec("DELETE FROM idreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
-      const old = this.sql.exec("SELECT rid FROM idreq WHERE email = ? AND st = 'wait'", email).toArray()[0];
-      if (old) this.sql.exec('UPDATE idreq SET nick = ?, ts = ? WHERE rid = ?', nick, now, old.rid);
-      else this.sql.exec("INSERT INTO idreq(rid, nick, phone, email, ts, st) VALUES (?, ?, '', ?, ?, 'wait')", 'i' + now.toString(36) + randHex(3), nick, email, now);
-      { const w = this.sql.exec("SELECT COUNT(*) AS n FROM idreq WHERE st = 'wait'").toArray()[0].n, kst = new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
-        this.mailLater(this.notifyAdmin(`[아몰랑아일랜드] 🪪 아이디 찾기 요청 · 캐릭터 '${nick}'`, ['🪪 아이디 찾기 요청이 왔어요.', `· 캐릭터 이름: ${nick}`, `· 이메일: ${emailMask(email)} (전체 주소는 관리자 페이지에서 확인)`, `· 요청 시각: ${kst}`, `· 기다리는 아이디 찾기 요청: ${w}건`], origin)); }
-      return J({ ok: true });
+    if (op === 'id-req' || op === 'pw-req') return J({ error: '이메일로 아이디·비밀번호 찾기는 끝났어요. 페이지를 새로고침한 뒤 [아이디 찾기] · [비밀번호 찾기] · [계정 관련 문의]를 이용해 주세요' }, 410);
+    if (op === 'q-set') {
+      // 🔐 계정 찾기 정보 정하기·바꾸기 (로그인한 사람만): 질문·답 / 이메일 중 적은 것만 바꿔요 · 결과적으로 둘 다 있어야 해요
+      const uid = this.who(body.token); if (!uid) return J({ error: '다시 로그인해 주세요' }, 401);
+      const row = this.sql.exec('SELECT qq, email FROM users WHERE id = ?', uid).toArray()[0]; if (!row) return J({ error: '다시 로그인해 주세요' }, 401);
+      const q = cleanQ(body.q), qa = normA(body.a), em = cleanEmail(body.email), setQ = !!(q || qa), setM = !!em;
+      if (setQ && Array.from(q).length < Q_MIN) return J({ error: '계정 찾기 질문을 2자 이상 적어 주세요' }, 400);
+      if (setQ && !qa) return J({ error: '계정 찾기 질문의 답을 적어 주세요' }, 400);
+      if (setM && !EMAIL_RE.test(em)) return J({ error: '이메일 주소를 확인해 주세요 (예: amollang@naver.com)' }, 400);
+      if (setM && body.agree !== true) return J({ error: '이메일 주소 수집·이용에 동의해 주세요' }, 400);
+      if (!setQ && !setM) return J({ error: '바꿀 내용을 적어 주세요' }, 400);
+      // 이미 정한 것은 여기서 못 바꿔요 → 도움말의 [계정 찾기 질문 보기/변경하기] · [본인확인 이메일 변경하기]
+      if (setQ && row.qq) return J({ error: '계정 찾기 질문은 이미 정했어요. 바꾸려면 도움말 맨 아래 [계정 찾기 질문 보기/변경하기]를 이용해 주세요' }, 400);
+      if (setM && row.email) return J({ error: '본인확인 이메일은 이미 정했어요. 바꾸려면 도움말 맨 아래 [본인확인 이메일 변경하기]를 이용해 주세요' }, 400);
+      if (!setQ && !row.qq) return J({ error: '계정 찾기 질문과 답을 적어 주세요' }, 400);
+      if (!setM && !row.email) return J({ error: '본인 이메일 주소를 적어 주세요' }, 400);
+      if (setQ) { const qsalt = randHex(16), qhash = await hashPw(qa, qsalt), qenc = await qaEnc(this.env, rawA(body.a)); this.sql.exec('UPDATE users SET qq = ?, qsalt = ?, qhash = ?, qenc = ?, qfail = 0, qlock = 0 WHERE id = ?', q, qsalt, qhash, qenc, uid); }
+      if (setM) this.sql.exec('UPDATE users SET email = ? WHERE id = ?', em, uid);
+      return J({ ok: true, hasQ: true, hasMail: true });
     }
-    if (op === 'pw-req') {
+    if (op === 'name-free') {
+      // 🏷️ 이 이름들을 쓸 수 있나요? (다른 계정이 쓰고 있으면 false · 내 계정 이름은 괜찮아요)
+      if (!this.lim(this.nameByIp, ip.slice(0, 64), 240, 3600e3, now)) return J({ error: '잠시 후 다시 해 주세요' }, 429);
+      const uid = this.who(body.token) || '', names = Array.isArray(body.names) ? body.names.slice(0, 40) : [];
+      return J({ ok: true, free: names.map(n => !this.nameTaken(normNick(String(n ?? '').slice(0, 30)), uid)) });
+    }
+    if (op === 'acct-info') {
+      const uid = this.who(body.token); if (!uid) return J({ error: '다시 로그인해 주세요' }, 401);
+      const r = this.sql.exec('SELECT qq, email FROM users WHERE id = ?', uid).toArray()[0]; if (!r) return J({ error: '다시 로그인해 주세요' }, 401);
+      return J({ ok: true, id: uid, hasQ: !!r.qq, hasMail: !!r.email, mailHint: mailMask(r.email) });
+    }
+    if (op === 'qa-view' || op === 'qa-change') {
+      // 🔐 계정 찾기 질문 보기/바꾸기: 로그인한 아이디 + 비밀번호를 다시 확인해요
+      const uid = this.who(body.token); if (!uid) return J({ error: '다시 로그인해 주세요' }, 401);
       const id = String(body.id ?? '').trim().toLowerCase();
+      if (id !== uid) return J({ error: '지금 로그인한 아이디를 적어 주세요' }, 400);
+      const row = this.sql.exec('SELECT * FROM users WHERE id = ?', uid).toArray()[0]; if (!row) return J({ error: '다시 로그인해 주세요' }, 401);
+      const c = await this.pwOk(row, body.pw, now); if (!c.ok) return J({ error: c.error }, c.code);
+      if (op === 'qa-change') {
+        const q = cleanQ(body.q), qa = normA(body.a);
+        if (Array.from(q).length < Q_MIN) return J({ error: '계정 찾기 질문을 2자 이상 적어 주세요' }, 400);
+        if (!qa) return J({ error: '계정 찾기 질문의 답을 적어 주세요' }, 400);
+        const qsalt = randHex(16), qhash = await hashPw(qa, qsalt), qenc = await qaEnc(this.env, rawA(body.a));
+        this.sql.exec('UPDATE users SET qq = ?, qsalt = ?, qhash = ?, qenc = ?, qfail = 0, qlock = 0 WHERE id = ?', q, qsalt, qhash, qenc, uid);
+        return J({ ok: true, q, a: rawA(body.a) });
+      }
+      const a = row.qenc ? await qaDec(this.env, row.qenc) : null;
+      return J({ ok: true, q: row.qq || '', a, hasA: !!row.qhash });
+    }
+    if (op === 'mail-check' || op === 'mail-change') {
+      // 📧 본인확인 이메일 바꾸기: 지금 이메일을 맞게 적어야 해요 (1시간에 5번까지 틀릴 수 있어요)
+      const uid = this.who(body.token); if (!uid) return J({ error: '다시 로그인해 주세요' }, 401);
+      const r = this.sql.exec('SELECT email FROM users WHERE id = ?', uid).toArray()[0]; if (!r) return J({ error: '다시 로그인해 주세요' }, 401);
+      if (!r.email) return J({ error: '아직 본인확인 이메일을 정하지 않았어요' }, 400);
+      const fl = (this.mailFail.get(uid) || []).filter(x => now - x < 3600e3);
+      if (fl.length >= 5) return J({ error: '이메일을 여러 번 틀렸어요. 1시간 뒤에 다시 해 주세요' }, 429);
+      if (cleanEmail(body.email) !== r.email) { fl.push(now); this.mailFail.set(uid, fl); return J({ error: `지금 이메일 주소와 맞지 않아요 (남은 기회 ${5 - fl.length}번)` }, 401); }
+      if (op === 'mail-check') return J({ ok: true });
+      const ne = cleanEmail(body.nemail);
+      if (!EMAIL_RE.test(ne)) return J({ error: '새 이메일 주소를 확인해 주세요 (예: amollang@naver.com)' }, 400);
+      if (ne === r.email) return J({ error: '지금 이메일과 같은 주소예요' }, 400);
+      if (body.agree !== true) return J({ error: '이메일 주소 수집·이용에 동의해 주세요' }, 400);
+      this.sql.exec('UPDATE users SET email = ? WHERE id = ?', ne, uid);
+      return J({ ok: true, mailHint: mailMask(ne) });
+    }
+    if (op === 'q-find') {
+      // 🆔 아이디 찾기 1단계: 캐릭터 이름 → 질문 (같은 이름이 여럿이면 최근 접속 순 최대 5개)
+      const nk = normNick(String(body.nick ?? '').slice(0, 30));
+      if (Array.from(nk).length < 1) return J({ error: '캐릭터 이름을 적어 주세요' }, 400);
+      if (!this.lim(this.qByIp, 'f' + ip.slice(0, 64), 30, 3600e3, now)) return J({ error: '너무 많이 찾았어요. 1시간 뒤에 다시 해 주세요' }, 429);
+      const hit = this.sql.exec("SELECT rowid AS k, json_extract(data, '$.name') AS nm, qq, seen FROM users WHERE data IS NOT NULL").toArray().filter(r => normNick(nickOfName(r.nm)) === nk);
+      if (!hit.length) return J({ error: '그 이름의 캐릭터를 찾지 못했어요. 지금 쓰고 있는 캐릭터 이름을 정확히 적어 주세요' }, 404);
+      const list = hit.filter(r => r.qq).sort((x, y) => (y.seen || 0) - (x.seen || 0)).slice(0, 5).map(r => ({ k: r.k, q: r.qq }));
+      if (!list.length) return J({ error: '이 캐릭터는 아직 계정 찾기 질문을 정하지 않았어요. 아래 [계정 관련 문의]로 문의해 주세요', noQ: true }, 404);
+      return J({ ok: true, list, more: hit.length > list.length });
+    }
+    if (op === 'q-id' || op === 'pw-q' || op === 'pw-tmp') {
+      if (!this.lim(this.qByIp, 'a' + ip.slice(0, 64), 40, 3600e3, now)) return J({ error: '너무 많이 시도했어요. 1시간 뒤에 다시 해 주세요' }, 429);
+      const nk = normNick(String(body.nick ?? '').slice(0, 30));
+      let r;
+      if (op === 'q-id') r = this.sql.exec("SELECT rowid AS k, id, json_extract(data, '$.name') AS nm, qq, qsalt, qhash, qfail, qlock FROM users WHERE rowid = ?", body.k | 0).toArray()[0];
+      else { const id = String(body.id ?? '').trim().toLowerCase(); if (!ID_RE.test(id)) return J({ error: '아이디를 다시 확인해 주세요' }, 400); r = this.sql.exec("SELECT id, json_extract(data, '$.name') AS nm, qq, qsalt, qhash, qfail, qlock FROM users WHERE id = ?", id).toArray()[0]; }
+      if (!r || !nk || normNick(nickOfName(r.nm)) !== nk) return J({ error: op === 'q-id' ? '처음부터 다시 해 주세요' : '아이디와 캐릭터 이름이 맞지 않아요. 지금 쓰고 있는 캐릭터 이름을 적어 주세요' }, 404);
+      if (!r.qq) return J({ error: '이 계정은 아직 계정 찾기 질문을 정하지 않았어요. 아래 [계정 관련 문의]로 문의해 주세요', noQ: true }, 404);
+      if (op === 'pw-q') return J({ ok: true, q: r.qq });
+      const c = await this.qCheck(r, body.a, now); if (!c.ok) return J({ error: c.error }, c.code);
+      if (op === 'q-id') return J({ ok: true, id: r.id });
+      // 🔑 임시 비밀번호 (3일) — 원래 비밀번호는 그대로 둬요 (원래 비밀번호로 로그인하면 임시 비밀번호는 지워져요)
+      const tmp = tmpPw(), tsalt = randHex(16), thash = await hashPw(tmp, tsalt), exp = now + TMP_PW_DAYS * 864e5;
+      this.sql.exec('UPDATE users SET tsalt = ?, thash = ?, texp = ? WHERE id = ?', tsalt, thash, exp, r.id);
+      return J({ ok: true, id: r.id, tmp, exp });
+    }
+    if (op === 'acct-ask') {
+      // ✉️ 계정 관련 문의 → 운영자 메일 (답장하면 회원에게 바로 가요)
       const email = cleanEmail(body.email);
-      const memo = String(body.memo ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 100);
-      if (!ID_RE.test(id)) return J({ error: '아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요' }, 400);
+      const txt = String(body.text ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').replace(/\r\n?/g, '\n').trim().slice(0, 1000);
       if (!EMAIL_RE.test(email)) return J({ error: '이메일 주소를 확인해 주세요 (예: amollang@naver.com)' }, 400);
-      if (body.agree !== true) return J({ error: '개인정보 수집·이용에 동의해야 요청할 수 있어요' }, 400);
-      const ipKey = ip.slice(0, 64), list = (this.pwReqByIp.get(ipKey) || []).filter(x => now - x < 3600e3);
-      if (list.length >= 3) return J({ error: '요청을 너무 많이 보냈어요. 1시간 뒤에 다시 해 주세요' }, 429);
-      this.sql.exec("DELETE FROM pwreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
-      const row = this.sql.exec('SELECT id FROM users WHERE id = ?', id).toArray()[0];
-      if (!row) return J({ error: '없는 아이디예요. 아이디를 다시 확인해 주세요' }, 404);
-      list.push(now); this.pwReqByIp.set(ipKey, list);
-      const old = this.sql.exec("SELECT rid FROM pwreq WHERE id = ? AND st = 'wait'", id).toArray()[0];
-      if (old) this.sql.exec("UPDATE pwreq SET email = ?, phone = '', memo = ?, ts = ? WHERE rid = ?", email, memo, now, old.rid);
-      else this.sql.exec("INSERT INTO pwreq(rid, id, phone, email, memo, ts, st) VALUES (?, ?, '', ?, ?, ?, 'wait')", 'r' + now.toString(36) + randHex(3), id, email, memo, now);
-      { const w = this.sql.exec("SELECT COUNT(*) AS n FROM pwreq WHERE st = 'wait'").toArray()[0].n, kst = new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
-        this.mailLater(this.notifyAdmin(`[아몰랑아일랜드] 🔑 비밀번호 찾기 요청 · ${id}`, ['🔑 비밀번호 찾기(임시 비밀번호) 요청이 왔어요.', `· 아이디: ${id}`, `· 이메일: ${emailMask(email)} (전체 주소는 관리자 페이지에서 확인)`, `· 본인 확인 메모: ${memo ? '있음' : '없음'}`, `· 요청 시각: ${kst}`, `· 기다리는 비밀번호 찾기 요청: ${w}건`], origin)); }
+      if (Array.from(txt).length < 5) return J({ error: '문의 내용을 5자 이상 적어 주세요' }, 400);
+      if (body.agree !== true) return J({ error: '개인정보 수집·이용에 동의해야 보낼 수 있어요' }, 400);
+      if (!this.lim(this.acqByIp, ip.slice(0, 64), 3, 3600e3, now)) return J({ error: '문의를 너무 많이 보냈어요. 1시간 뒤에 다시 보내 주세요' }, 429);
+      this.sql.exec("DELETE FROM acq WHERE ts < ?", now - ACQ_KEEP_DAYS * 864e5);
+      const rid = 'q' + now.toString(36) + randHex(3);
+      const ids = this.sql.exec('SELECT id FROM users WHERE email = ? ORDER BY seen DESC LIMIT 10', email).toArray().map(r => r.id);
+      this.sql.exec("INSERT INTO acq(rid, email, txt, ts, st, ids) VALUES (?, ?, ?, ?, 'wait', ?)", rid, email, txt, now, ids.join(','));
+      const w = this.sql.exec("SELECT COUNT(*) AS n FROM acq WHERE st = 'wait'").toArray()[0].n, kst = new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+      this.mailLater(this.notifyAdmin(`[아몰랑아일랜드] ✉️ 계정 관련 문의 · ${email}`, ['✉️ 계정 관련 문의가 왔어요.', `· 보낸 사람: ${email}`, `· 보낸 시각: ${kst}`, ids.length ? `· ✅ 이 메일로 가입한 계정: ${ids.join(', ')} (가입 때 적은 메일과 같아요)` : '· ❌ 이 메일로 가입한 계정이 없어요 (본인 확인을 꼼꼼히 해 주세요)', `· 답을 기다리는 문의: ${w}건`, '', '──── 문의 내용 ────', ...txt.split('\n'), '────────────', '', '💌 이 메일에서 [답장]을 누르면 회원에게 바로 보내져요.'], origin, false, email));
       return J({ ok: true });
     }
     if (op === 'pw-reset') {
       const id = String(body.id ?? '').trim().toLowerCase();
       const pw = String(body.pw ?? ''), npw = String(body.npw ?? '');
-      if (!ID_RE.test(id)) return J({ error: '아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요' }, 400);
+      if (!ID_RE.test(id)) return J({ error: '아이디는 한글·영문 소문자·숫자로 3~12자예요' }, 400);
       if (npw.length < PW_MIN || npw.length > PW_MAX) return J({ error: `새 비밀번호는 ${PW_MIN}~${PW_MAX}자예요` }, 400);
       const row = this.sql.exec('SELECT * FROM users WHERE id = ?', id).toArray()[0];
       if (!row) return J({ error: '아이디 또는 임시 비밀번호가 맞지 않아요' }, 401);
       if (row.lock_until > now) return J({ error: `비밀번호를 여러 번 틀렸어요. ${Math.ceil((row.lock_until - now) / 60000)}분 뒤에 다시 해 주세요` }, 429);
-      if (!(row.tmp_exp > 0)) return J({ error: '임시 비밀번호를 받은 계정이 아니에요. 로그인 화면에서 로그인해 주세요' }, 400);
-      if (now > row.tmp_exp) return J({ error: `임시 비밀번호를 쓸 수 있는 기간(${TMP_PW_DAYS}일)이 지났어요. 운영자에게 다시 받아 주세요` }, 403);
-      if (!sameStr(await hashPw(pw, row.salt), row.hash)) {
-        const fails = (row.fails || 0) + 1;
-        this.sql.exec('UPDATE users SET fails = ?, lock_until = ? WHERE id = ?', fails >= 5 ? 0 : fails, fails >= 5 ? now + 5 * 60e3 : 0, id);
-        return J({ error: '아이디 또는 임시 비밀번호가 맞지 않아요' }, 401);
+      const selfTmp = (row.texp || 0) > now && !!row.thash && sameStr(await hashPw(pw, row.tsalt), row.thash);
+      if (!selfTmp) {
+        if (!(row.tmp_exp > 0)) return J({ error: '아이디 또는 임시 비밀번호가 맞지 않아요 (임시 비밀번호는 [비밀번호 찾기]에서 받을 수 있어요)' }, 400);
+        if (now > row.tmp_exp) return J({ error: `임시 비밀번호를 쓸 수 있는 기간(${TMP_PW_DAYS}일)이 지났어요. [비밀번호 찾기]에서 다시 받아 주세요` }, 403);
+        if (!sameStr(await hashPw(pw, row.salt), row.hash)) {
+          const fails = (row.fails || 0) + 1;
+          this.sql.exec('UPDATE users SET fails = ?, lock_until = ? WHERE id = ?', fails >= 5 ? 0 : fails, fails >= 5 ? now + 5 * 60e3 : 0, id);
+          return J({ error: '아이디 또는 임시 비밀번호가 맞지 않아요' }, 401);
+        }
       }
       if (npw === pw) return J({ error: '임시 비밀번호와 다른 새 비밀번호를 정해 주세요' }, 400);
       const salt = randHex(16), hash = await hashPw(npw, salt);
-      this.sql.exec('UPDATE users SET salt = ?, hash = ?, tmp_exp = 0, fails = 0, lock_until = 0 WHERE id = ?', salt, hash, id);
+      this.sql.exec("UPDATE users SET salt = ?, hash = ?, tmp_exp = 0, texp = 0, tsalt = '', thash = '', fails = 0, lock_until = 0 WHERE id = ?", salt, hash, id);
       this.sql.exec('DELETE FROM sessions WHERE id = ?', id);
       return J({ ok: true, id });
     }
@@ -1073,8 +1210,31 @@ export class Vault extends DurableObject {
         const on = !!(this.env.RESEND_API_KEY && this.env.NOTIFY_EMAIL);
         const em = String(this.env.NOTIFY_EMAIL || ''), at = em.indexOf('@'), masked = at > 1 ? em[0] + '*'.repeat(Math.max(1, at - 2)) + em[at - 1] + em.slice(at) : (em ? '***' : '');
         if (body.test !== true) return J({ ok: true, on, to: masked });
-        const r = await this.notifyAdmin('[아몰랑아일랜드] 📧 알림 메일 테스트', ['📧 알림 메일 테스트예요.', '이 메일이 보이면 아이디·비밀번호 찾기 요청이 올 때 메일로 알려 드려요.', `· 보낸 시각: ${new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}`], origin, true);
+        const r = await this.notifyAdmin('[아몰랑아일랜드] 📧 알림 메일 테스트', ['📧 알림 메일 테스트예요.', '이 메일이 보이면 계정 관련 문의가 올 때 메일로 알려 드려요.', `· 보낸 시각: ${new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}`], origin, true);
         return r.ok ? J({ ok: true, on, to: masked, sent: true }) : J({ error: r.why }, 400);
+      }
+      if (op === 'admin-acqs') {
+        this.sql.exec("DELETE FROM acq WHERE ts < ?", now - ACQ_KEEP_DAYS * 864e5);
+        const list = this.sql.exec('SELECT rid, email, txt, ts, st, dts, ids FROM acq ORDER BY ts DESC LIMIT 200').toArray().map(r => ({ rid: r.rid, email: r.st === 'wait' ? r.email || '' : '', txt: r.txt || '', ts: r.ts, st: r.st, dts: r.dts || 0, ids: r.st === 'wait' && r.ids ? String(r.ids).split(',').filter(Boolean) : [] }));
+        const oldN = this.sql.exec("SELECT (SELECT COUNT(*) FROM idreq WHERE st = 'wait') AS i, (SELECT COUNT(*) FROM pwreq WHERE st = 'wait') AS p").toArray()[0];
+        return J({ ok: true, list, wait: list.filter(x => x.st === 'wait').length, old: { id: oldN.i | 0, pw: oldN.p | 0 } });
+      }
+      if (op === 'admin-acq-done') {
+        const rid = String(body.rid ?? '');
+        if (!this.sql.exec('SELECT rid FROM acq WHERE rid = ?', rid).toArray()[0]) return J({ error: '이미 지웠거나 없는 문의예요' }, 404);
+        if (body.st === 'del') this.sql.exec('DELETE FROM acq WHERE rid = ?', rid);
+        else this.sql.exec("UPDATE acq SET st = 'done', dts = ?, email = '' WHERE rid = ?", now, rid);
+        return J({ ok: true });
+      }
+      if (op === 'admin-nickfind') {
+        const q = normNick(String(body.nick ?? '').slice(0, 30));
+        if (!q) return J({ error: '캐릭터 이름을 적어 주세요' }, 400);
+        const users = this.sql.exec("SELECT id, json_extract(data, '$.name') AS nm, json_extract(data, '$.book') AS bk, json_extract(data, '$.gs.money') AS mo, created, seen, qq, email FROM users WHERE data IS NOT NULL").toArray().map(r => {
+          const nick = nickOfName(r.nm); let book = 0; const b = pj(r.bk); if (b && typeof b === 'object') for (const [k, v] of Object.entries(b)) if (v && SPECIES.has(k)) book++;
+          return { id: r.id, nick, n: normNick(nick), book, money: Math.floor(+r.mo || 0), created: r.created || 0, seen: r.seen || 0, q: r.qq || '', email: r.email || '' };
+        }).filter(u => u.n);
+        const exact = users.filter(u => u.n === q).map(({ n, ...u }) => u), near = q.length >= 2 ? users.filter(u => u.n !== q && (u.n.includes(q) || q.includes(u.n))).slice(0, 10).map(({ n, ...u }) => u) : [];
+        return J({ ok: true, exact, near, bookTotal: SPECIES.size });
       }
       if (op === 'admin-idreqs') {
         this.sql.exec("DELETE FROM idreq WHERE (st = 'wait' AND ts < ?) OR (st != 'wait' AND dts < ?)", now - PWREQ_KEEP_DAYS * 864e5, now - PWREQ_LOG_DAYS * 864e5);
@@ -1127,7 +1287,7 @@ export class Vault extends DurableObject {
         const row = this.sql.exec("SELECT id, json_extract(data, '$.name') AS nm, created, seen FROM users WHERE id = ?", id).toArray()[0];
         if (!row) return J({ error: '없는 아이디예요' }, 404);
         const tmp = tmpPw(), salt = randHex(16), hash = await hashPw(tmp, salt), exp = now + TMP_PW_DAYS * 864e5;
-        this.sql.exec('UPDATE users SET salt = ?, hash = ?, tmp_exp = ?, fails = 0, lock_until = 0 WHERE id = ?', salt, hash, exp, id);
+        this.sql.exec("UPDATE users SET salt = ?, hash = ?, tmp_exp = ?, texp = 0, tsalt = '', thash = '', fails = 0, lock_until = 0 WHERE id = ?", salt, hash, exp, id);
         this.sql.exec('DELETE FROM sessions WHERE id = ?', id);
         const o = pj(row.nm); const nick = o && typeof o === 'object' ? (nameStr(o) || (typeof o.nk === 'string' ? cleanNickOp(o.nk) || '' : '')) : '';
         return J({ ok: true, id, nick, created: row.created || 0, seen: row.seen || 0, tmp, exp });
@@ -1253,10 +1413,10 @@ export class Vault extends DurableObject {
     if (!id) return J({ error: '다시 로그인해 주세요' }, 401);
     if (op === 'load') {
       this.sql.exec('UPDATE users SET seen = ? WHERE id = ?', now, id);
-      const row = this.sql.exec('SELECT data, rev, sids, dsid FROM users WHERE id = ?', id).toArray()[0];
-      const rev = row ? row.rev | 0 : 0;
-      if (Number.isInteger(body.have) && body.have === rev) return J({ ok: true, id, same: true, rev });
-      return J({ ok: true, id, data: row ? pj(row.data) : null, rev, sids: (pj(row && row.sids) || []).map(x => x.s), dsid: dsidOut(row && row.dsid) });
+      const row = this.sql.exec('SELECT data, rev, sids, dsid, qq, email FROM users WHERE id = ?', id).toArray()[0];
+      const rev = row ? row.rev | 0 : 0, hasQ = !!(row && row.qq), hasMail = !!(row && row.email);
+      if (Number.isInteger(body.have) && body.have === rev) return J({ ok: true, id, same: true, rev, hasQ, hasMail });
+      return J({ ok: true, id, data: row ? pj(row.data) : null, rev, sids: (pj(row && row.sids) || []).map(x => x.s), dsid: dsidOut(row && row.dsid), hasQ, hasMail });
     }
     if (op === 'save') {
       let d = body.data;
@@ -1275,6 +1435,11 @@ export class Vault extends DurableObject {
         if (body.base !== rev) return conflict();
       } else if (old) { d = legacyAddNew(old, d, now); why = 'legacy'; }
       if (old) { d.book = bookUnion(old.book, d.book); keepOwned(old, d); } // 도감·산 물건은 절대 줄어들지 않게
+      // 🏷️ 다른 계정이 쓰는 이름으로 바꾸려 했으면 예전 이름으로 (예전 이름이 없으면 비어 있는 랜덤 이름)
+      let nameFix;
+      { const oldN = old ? normNick(nickOfObj(old.name)) : '', newN = normNick(nickOfObj(d.name));
+        if (newN && newN !== oldN && this.nameTaken(newN, id)) { d.name = old && old.name && oldN ? old.name : this.freeRandName(id); nameFix = d.name; } }
+      const nmk = normNick(nickOfObj(d.name));
       const s = JSON.stringify(d);
       if (s.length > SAVE_MAX) return J({ error: '데이터가 너무 커요' }, 413);
       const drop = fishCount(old) - fishCount(d);
@@ -1283,8 +1448,8 @@ export class Vault extends DurableObject {
       sids.push({ s: sid || 'L' + now, r: nrev }); while (sids.length > SID_KEEP) sids.shift();
       let ds = pj(row.dsid) || {};
       if (tab && sid) { ds[tab] = { s: sid, ts: now }; const ks = Object.keys(ds); if (ks.length > DSID_KEEP) { ks.sort((a, b) => ds[a].ts - ds[b].ts); for (const k of ks.slice(0, ks.length - DSID_KEEP)) delete ds[k]; } }
-      this.sql.exec('UPDATE users SET data = ?, updated = ?, rev = ?, sids = ?, dsid = ?, seen = ? WHERE id = ?', s, now, nrev, JSON.stringify(sids), JSON.stringify(ds), now, id);
-      return J({ ok: true, at: now, rev: nrev, merged: why === 'legacy' || undefined });
+      this.sql.exec('UPDATE users SET data = ?, updated = ?, rev = ?, sids = ?, dsid = ?, seen = ?, nmk = ? WHERE id = ?', s, now, nrev, JSON.stringify(sids), JSON.stringify(ds), now, nmk, id);
+      return J({ ok: true, at: now, rev: nrev, merged: why === 'legacy' || undefined, nameFix });
     }
     if (op === 'logout') { this.sql.exec('DELETE FROM sessions WHERE token = ?', body.token); return J({ ok: true }); }
     return J({ error: 'not found' }, 404);
@@ -1301,7 +1466,7 @@ export default {
     if (url.pathname.startsWith('/api/acct/') || url.pathname.startsWith('/api/board/') || url.pathname.startsWith('/api/hof/')) {
       const isBoard = url.pathname.startsWith('/api/board/'), isHof = url.pathname.startsWith('/api/hof/');
       const op = isBoard ? 'board-' + url.pathname.slice('/api/board/'.length) : isHof ? 'hof-' + url.pathname.slice('/api/hof/'.length) : url.pathname.slice('/api/acct/'.length);
-      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'board-reply', 'board-rdel', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'admin-users', 'admin-tmppw', 'admin-pwreqs', 'admin-pwreq-done', 'pw-req', 'admin-idreqs', 'admin-idreq-done', 'id-req', 'admin-notify', 'pw-reset', 'opt'].includes(op)) return J({ error: 'not found' }, 404);
+      if (![ 'register', 'login', 'load', 'save', 'logout', 'board-list', 'board-post', 'board-del', 'board-reply', 'board-rdel', 'hof-list', 'hof-submit', 'hof-collect', 'hof-rename', 'hof-legend', 'hof-rare', 'hof-sync', 'admin-user', 'admin-bak', 'admin-restore', 'admin-edit', 'admin-gear', 'admin-gift', 'admin-gifts', 'admin-hofls', 'admin-hofset', 'admin-hoffix', 'admin-opls', 'admin-opadd', 'admin-opdel', 'admin-users', 'admin-tmppw', 'admin-pwreqs', 'admin-pwreq-done', 'pw-req', 'admin-idreqs', 'admin-idreq-done', 'id-req', 'admin-notify', 'pw-reset', 'opt', 'q-set', 'q-find', 'q-id', 'pw-q', 'pw-tmp', 'acct-ask', 'admin-acqs', 'admin-acq-done', 'admin-nickfind', 'name-free', 'acct-info', 'qa-view', 'qa-change', 'mail-check', 'mail-change'].includes(op)) return J({ error: 'not found' }, 404);
       if (op !== 'board-list' && op !== 'hof-list' && request.method !== 'POST') return J({ error: 'POST only' }, 405);
       if (!env.VAULT) return J({ error: '서버 설정 파일(wrangler.jsonc)에 계정 저장소(VAULT)가 없어요. 새 wrangler.jsonc를 올려 주세요' }, 500);
       try {

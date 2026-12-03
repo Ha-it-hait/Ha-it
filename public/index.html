@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-03k">
+<meta name="amollang-build" content="2026-12-03n">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -580,7 +580,44 @@ body.hudt1 .hud .t{font-size:13px;letter-spacing:0}body.hudt1 .btns{gap:3px}body
 .auth .card{text-align:left}.auth .logo{font-size:42px;text-align:center}.auth h2{margin:2px 0 2px;text-align:center;font-size:21px}.auth .sub{text-align:center;font-size:13px;color:#8a7f6a;margin-bottom:6px}
 .auth label{display:block;font-size:12px;font-weight:900;color:#8a7f6a;margin:10px 0 4px}.auth input{width:100%;height:46px;border-radius:12px;border:2px solid #eadfc6;padding:0 12px;font-size:16px;font-family:inherit;background:#fff;color:#2a2f45;outline:none;user-select:text;-webkit-user-select:text}
 .auth input:focus{border-color:#ffb020}.auth .aerr{color:#e0444f;font-size:13px;font-weight:800;min-height:18px;margin-top:8px}.auth .note{font-size:12px;color:#8a7f6a;line-height:1.55;margin-top:8px}
-.auth .rs,.auth .fd,.auth .fi{display:none}.auth .card.findid>*{display:none}.auth .card.findid>.logo,.auth .card.findid>h2,.auth .card.findid>.fi{display:block}.auth #authFindId{margin-top:12px}.auth #authFindId+.fi+#authFind{margin-top:2px}.auth .card.find>*{display:none}.auth .card.find>.logo,.auth .card.find>h2,.auth .card.find>.fd{display:block}.auth .flink{display:block;margin:12px auto 0;background:none;border:none;box-shadow:none;color:#8a7f6a;text-decoration:underline;text-underline-offset:3px;font:800 13px inherit;font-family:inherit;cursor:pointer;padding:4px}.auth #authFdMemo::placeholder{font-size:13.5px}.auth .opt{font-weight:600;color:#a89d86}.auth label.agree{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:11.5px;line-height:1.55;color:#7a705c;background:#fbf6ea;border-radius:12px;padding:9px 10px;margin-top:12px;cursor:pointer}.auth label.agree input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:#ffb020}.auth label.agree b{color:#5a5140}.auth .fddone{display:none;text-align:center;font-size:14px;line-height:1.7;color:#3a4a3a;background:#eaf7ef;border-radius:14px;padding:14px 12px;margin:12px 0 4px}.auth .fddone.on{display:block}.auth .card.reset>*{display:none}.auth .card.reset>.logo,.auth .card.reset>h2,.auth .card.reset>.rs{display:block}.auth .rshead{font-size:17px;font-weight:900;text-align:center;margin:10px 0 2px;color:#2a2f45}.auth .rsnote{text-align:center;margin-top:4px}.auth .aok{color:#2f8a5b;font-weight:800}
+.auth .rs,.auth .fd,.auth .fi,.auth .fq{display:none}
+.auth .card.ask>*{display:none}
+.auth .card.ask>.logo,.auth .card.ask>h2,.auth .card.ask>.fq{display:block}
+.auth #authId::placeholder{font-size:13px;letter-spacing:-.4px}
+.auth .flinks{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin-top:10px}.auth .flinks .flink{display:inline-block;margin:0}
+.auth textarea{width:100%;border-radius:12px;border:2px solid #eadfc6;padding:10px 12px;font-size:15px;font-family:inherit;background:#fff;color:#2a2f45;outline:none;resize:vertical;line-height:1.5;user-select:text;-webkit-user-select:text}
+.auth .qnote.mailnote,#qSetM .qnote.mailnote{background:#fff4e8;color:#7a5530}
+#qSetM label.agree{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:11.5px;line-height:1.55;color:#7a705c;background:#fbf6ea;border-radius:12px;padding:9px 10px;margin-top:10px;cursor:pointer}#qSetM label.agree input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:#ffb020}#qSetM label.agree b{color:#5a5140}
+#qSetM .qscard{max-height:calc(100% - 24px);overflow:auto}
+.auth .qnote,#qSetM .qnote{font-size:11.5px;line-height:1.55;color:#7a705c;background:#f3f8ff;border-radius:10px;padding:7px 10px;margin-top:8px}
+.auth .qshow,.auth .qpick{background:#fff7e3;border:2px solid #f3d79a;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px;font-weight:800;color:#5a4318;line-height:1.45}
+.auth .qshow small{display:block;font-size:11.5px;font-weight:700;color:#a08550;margin-bottom:2px}
+.auth .qpick{display:flex;gap:8px;align-items:flex-start;cursor:pointer;margin-top:6px}.auth .qpick input{width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;accent-color:#ffb020}
+.auth .qhint{font-size:12px;color:#8a7f6a;margin-top:8px;text-align:center}
+.auth .idres{font-size:24px;font-weight:900;color:#2f6bd8;margin:6px 0;word-break:break-all}
+.auth .tmppw{display:inline-block;font:900 26px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;background:#fff;border:2px dashed #7fb3ff;color:#1d4fb0;border-radius:12px;padding:8px 16px;margin:6px 0;cursor:pointer;user-select:all;-webkit-user-select:all}
+.auth .tmppw.ok{border-color:#3cb371;color:#1f8a4c}
+.help .hacct{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+#acctM .acard{position:relative;max-width:420px;width:calc(100% - 28px);max-height:calc(100% - 24px);overflow:auto;text-align:left;padding:22px 20px 18px}
+#acctM .x{position:absolute;right:12px;top:12px}
+#acctM .aem{font-size:34px;text-align:center}#acctM .atl{display:block;text-align:center;font-size:17px;margin:4px 0 6px;color:#2a2f45}
+#acctM .asb{text-align:center;font-size:13px;line-height:1.6;color:#6a604c;margin-bottom:4px}
+#acctM label{display:block;font-size:12px;font-weight:900;color:#8a7f6a;margin:10px 0 4px}
+#acctM input:not([type=checkbox]){width:100%;height:44px;border-radius:12px;border:2px solid #eadfc6;padding:0 12px;font-size:16px;font-family:inherit;background:#fff;color:#2a2f45;outline:none;user-select:text;-webkit-user-select:text}
+#acctM .abtns{display:flex;gap:8px;margin-top:12px}#acctM .abtns button{flex:1}
+#acctM .aqa{background:#fff7e3;border:2px solid #f3d79a;border-radius:12px;padding:10px 12px;margin-top:8px;display:flex;flex-direction:column;gap:8px}
+#acctM .aqa small{display:block;font-size:11.5px;font-weight:800;color:#a08550}#acctM .aqa b{font-size:15.5px;color:#5a4318;word-break:break-all}
+#acctM .asub2{font-weight:900;font-size:14px;color:#2a2f45;margin:14px 0 0}
+#acctM .anote{font-size:12px;color:#8a7f6a;font-weight:600}
+#acctM .qnote{font-size:11.5px;line-height:1.55;color:#7a705c;background:#f3f8ff;border-radius:10px;padding:7px 10px;margin-top:8px}#acctM .qnote.mailnote{background:#fff4e8;color:#7a5530}
+#acctM label.agree{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:11.5px;line-height:1.55;color:#7a705c;background:#fbf6ea;border-radius:12px;padding:9px 10px;margin-top:10px;cursor:pointer}#acctM label.agree input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:#ffb020}
+#qSetM .qscard{position:relative;max-width:420px;width:calc(100% - 28px);text-align:left;padding:22px 20px 18px}
+#qSetM .x{position:absolute;right:12px;top:12px}
+#qSetM .qsem{font-size:34px;text-align:center}#qSetM .qst{display:block;text-align:center;font-size:17px;margin:4px 0 6px;color:#2a2f45}
+#qSetM .qss{text-align:center;font-size:13px;line-height:1.6;color:#6a604c;margin-bottom:6px}
+#qSetM label{display:block;font-size:12px;font-weight:900;color:#8a7f6a;margin:10px 0 4px}
+#qSetM input{width:100%;height:44px;border-radius:12px;border:2px solid #eadfc6;padding:0 12px;font-size:16px;font-family:inherit;background:#fff;color:#2a2f45;outline:none;user-select:text;-webkit-user-select:text}
+#qSetM .qsbtns{display:flex;gap:8px;margin-top:12px}#qSetM .qsbtns button{flex:1}.auth .card.findid>*{display:none}.auth .card.findid>.logo,.auth .card.findid>h2,.auth .card.findid>.fi{display:block}.auth #authFindId{margin-top:12px}.auth #authFindId+.fi+#authFind{margin-top:2px}.auth .card.find>*{display:none}.auth .card.find>.logo,.auth .card.find>h2,.auth .card.find>.fd{display:block}.auth .flink{display:block;margin:12px auto 0;background:none;border:none;box-shadow:none;color:#8a7f6a;text-decoration:underline;text-underline-offset:3px;font:800 13px inherit;font-family:inherit;cursor:pointer;padding:4px}.auth #authFdMemo::placeholder{font-size:13.5px}.auth .opt{font-weight:600;color:#a89d86}.auth label.agree{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:11.5px;line-height:1.55;color:#7a705c;background:#fbf6ea;border-radius:12px;padding:9px 10px;margin-top:12px;cursor:pointer}.auth label.agree input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:#ffb020}.auth label.agree b{color:#5a5140}.auth .fddone{display:none;text-align:center;font-size:14px;line-height:1.7;color:#3a4a3a;background:#eaf7ef;border-radius:14px;padding:14px 12px;margin:12px 0 4px}.auth .fddone.on{display:block}.auth .card.reset>*{display:none}.auth .card.reset>.logo,.auth .card.reset>h2,.auth .card.reset>.rs{display:block}.auth .rshead{font-size:17px;font-weight:900;text-align:center;margin:10px 0 2px;color:#2a2f45}.auth .rsnote{text-align:center;margin-top:4px}.auth .aok{color:#2f8a5b;font-weight:800}
 .auth .quick{margin-bottom:6px}.auth .or{text-align:center;font-size:12px;color:#a89d86;margin:10px 0 0}
 .guide{background:#eef7ff;border-radius:14px;padding:10px 12px;font-size:12.8px;line-height:1.55;color:#3a4a5a;margin:6px 0 4px}.guide b{font-size:14px}.guide p{margin:4px 0}.guide em{font-style:normal;font-weight:900;color:#2b6cb0}
 .cell .st{color:#e0a21b;font-size:12px;letter-spacing:1px;margin-top:2px}.cell .need{font-size:10.5px;font-weight:800;margin-top:2px;border-radius:999px;display:inline-block;padding:1px 7px;background:#e6f6ec;color:#2f7a55}.cell .need.no{background:#ffe8e8;color:#c0392b}
@@ -936,38 +973,47 @@ body.cine .lgpop{opacity:0}
   <div class="logo">🏝️</div><h2>아몰랑아일랜드</h2><div class="sub">같이 낚시하고 힐링해요</div>
   <div class="quick hidden" id="authQuick"><button class="primary" id="authQuickBtn">▶ 계속하기</button><div class="or">또는</div></div>
   <div class="tabs"><button data-tab="login">로그인</button><button data-tab="register">처음이에요 ✨</button></div>
-  <label for="authId">아이디</label><input id="authId" maxlength="12" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="한글·영문 소문자·숫자 3~12자">
+  <label for="authId">아이디</label><input id="authId" maxlength="12" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="자유롭게 정해주세요(최대 12자, 특수문자제외)">
   <label for="authPw">비밀번호</label><input id="authPw" type="password" maxlength="40" autocomplete="current-password" placeholder="4자 이상">
   <div id="authPw2Row"><label for="authPw2">비밀번호 확인</label><input id="authPw2" type="password" maxlength="40" autocomplete="new-password"></div>
+  <div id="authQaRow"><label for="authQ">🔐 계정 찾기 질문</label><input id="authQ" maxlength="40" autocomplete="off" spellcheck="false" placeholder="예: 내가 처음 키운 반려동물 이름은?">
+   <label for="authA">질문의 답</label><input id="authA" maxlength="30" autocomplete="off" spellcheck="false" placeholder="답은 암호로 바꿔서 안전하게 저장돼요">
+   <div class="qnote">아이디·비밀번호를 잊었을 때 이 질문의 답으로 찾아요. 질문은 내 <b>캐릭터 이름</b>을 아는 사람에게 보일 수 있으니 <b>개인정보는 적지 마세요</b>. 답은 띄어쓰기·대소문자를 구분하지 않아요.</div>
+   <label for="authEm">📧 내 이메일 주소</label><input id="authEm" type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="example@naver.com">
+   <div class="qnote mailnote">📧 계정 찾기 질문과 답까지 잊었을 때 <b>계정 주인인지 확인하는 마지막 방법</b>이에요. <b>반드시 본인이 쓰는 메일 주소</b>를 적어 주세요.</div>
+   <label class="agree"><input type="checkbox" id="authEmAg"><span><b>[필수] 개인정보 수집·이용 동의</b><br>· 모으는 것: 이메일 주소<br>· 쓰는 곳: 계정을 잃어버렸을 때 계정 주인인지 확인<br>· 보관: 계정을 지울 때까지 (운영자만 볼 수 있어요)<br>· 동의하지 않을 수 있지만, 그러면 계정을 만들 수 없어요</span></label></div>
   <div class="aerr" id="authErr"></div>
   <button class="primary" id="authGo">로그인하고 섬으로</button>
   <div class="note" id="authNote"></div>
   <button class="primary small ghost" id="authGuest">로그인 없이 둘러보기 (이 기기에만 저장)</button>
-  <button class="flink" id="authFindId" type="button">🆔 아이디를 잊었어요 (아이디 찾기)</button>
+  <div class="flinks" id="authLinks"><button class="flink" id="authFindId" type="button">🆔 아이디 찾기</button><button class="flink" id="authFind" type="button">🔑 비밀번호 찾기</button><button class="flink" id="authAsk" type="button">✉️ 계정 관련 문의</button></div>
   <div class="fi" id="authIdBox"><div class="rshead">🆔 아이디 찾기</div>
-   <div id="authFiForm">
-    <div class="note rsnote">캐릭터 이름과 이메일 주소를 남겨 주시면 운영자가 확인한 뒤<br><b>메일로 아이디</b>를 보내 드려요.</div>
+   <div id="fiS1"><div class="note rsnote">지금 쓰고 있는 <b>캐릭터 이름</b>을 적으면<br>가입할 때 정한 <b>계정 찾기 질문</b>이 나와요.</div>
     <label for="authFiNick">캐릭터 이름</label><input id="authFiNick" maxlength="20" autocomplete="off" spellcheck="false" placeholder="게임 속 내 캐릭터 이름(닉네임)">
-    <label for="authFiPh">이메일 주소</label><input id="authFiPh" type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="example@naver.com">
-    <label class="agree"><input type="checkbox" id="authFiAg"><span><b>[필수] 개인정보 수집·이용 동의</b><br>· 모으는 것: 캐릭터 이름, 이메일 주소<br>· 쓰는 곳: 아이디 확인과 아이디 메일 보내기<br>· 보관: 메일을 보내면 바로 지워요 (처리 전이면 14일 뒤 자동 삭제)<br>· 동의하지 않을 수 있지만, 그러면 요청할 수 없어요</span></label>
-    <div class="aerr" id="authFiErr"></div>
-    <button class="primary" id="authFiGo">아이디 찾기 요청</button>
-   </div>
+    <div class="aerr" id="authFiErr"></div><button class="primary" id="authFiGo">질문 보기</button></div>
+   <div id="fiS2" style="display:none"><div id="fiQs"></div>
+    <label for="authFiA">질문의 답</label><input id="authFiA" maxlength="30" autocomplete="off" spellcheck="false">
+    <div class="aerr" id="authFiErr2"></div><button class="primary" id="authFiGo2">아이디 확인</button></div>
    <div id="authFiDone" class="fddone"></div>
    <button class="primary small ghost" id="authFiBack">로그인 화면으로</button></div>
-  <button class="flink" id="authFind" type="button">🔑 비밀번호를 잊었어요 (임시 비밀번호 받기)</button>
   <div class="fd" id="authFindBox"><div class="rshead">🔑 비밀번호 찾기</div>
-   <div id="authFdForm">
-    <div class="note rsnote">아이디와 이메일 주소를 남겨 주시면 운영자가 확인한 뒤<br><b>메일로 임시 비밀번호</b>를 보내 드려요.</div>
+   <div id="fdS1"><div class="note rsnote"><b>아이디</b>와 지금 쓰고 있는 <b>캐릭터 이름</b>을 적으면<br>가입할 때 정한 <b>계정 찾기 질문</b>이 나와요.<br>답이 맞으면 <b>임시 비밀번호</b>를 바로 드려요.</div>
     <label for="authFdId">아이디</label><input id="authFdId" maxlength="12" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="게임 로그인 아이디">
-    <label for="authFdPh">이메일 주소</label><input id="authFdPh" type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="example@naver.com">
-    <label for="authFdMemo">본인 확인 메모 <span class="opt">(선택 · 빨리 확인하는 데 도움이 돼요)</span></label><input id="authFdMemo" maxlength="100" placeholder="예: 닉네임, 가입일, 최종 접속일, 가진 아이템">
-    <label class="agree"><input type="checkbox" id="authFdAg"><span><b>[필수] 개인정보 수집·이용 동의</b><br>· 모으는 것: 아이디, 이메일 주소, 본인 확인 메모<br>· 쓰는 곳: 본인 확인과 임시 비밀번호 메일 보내기<br>· 보관: 메일을 보내면 바로 지워요 (처리 전이면 14일 뒤 자동 삭제)<br>· 동의하지 않을 수 있지만, 그러면 요청할 수 없어요</span></label>
-    <div class="aerr" id="authFdErr"></div>
-    <button class="primary" id="authFdGo">임시 비밀번호 받기</button>
-   </div>
+    <label for="authFdNick">캐릭터 이름</label><input id="authFdNick" maxlength="20" autocomplete="off" spellcheck="false" placeholder="게임 속 내 캐릭터 이름(닉네임)">
+    <div class="aerr" id="authFdErr"></div><button class="primary" id="authFdGo">질문 보기</button></div>
+   <div id="fdS2" style="display:none"><div id="fdQ" class="qshow"></div>
+    <label for="authFdA">질문의 답</label><input id="authFdA" maxlength="30" autocomplete="off" spellcheck="false">
+    <div class="aerr" id="authFdErr2"></div><button class="primary" id="authFdGo2">임시 비밀번호 받기</button></div>
    <div id="authFdDone" class="fddone"></div>
    <button class="primary small ghost" id="authFdBack">로그인 화면으로</button></div>
+  <div class="fq" id="authAskBox"><div class="rshead">✉️ 계정 관련 문의</div>
+   <div id="aqForm"><div class="note rsnote">계정 찾기 질문의 답이 기억나지 않으면 남겨 주세요.<br>운영자가 확인한 뒤 <b>메일로 답장</b>을 드려요.<br><b>가입할 때 적은 이메일 주소</b>로 보내면 계정 주인인지 바로 확인할 수 있어요.</div>
+    <label for="authAqEm">내 이메일 주소 <span class="opt">(가입할 때 적은 주소)</span></label><input id="authAqEm" type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="example@naver.com">
+    <label for="authAqTx">문의 내용</label><textarea id="authAqTx" maxlength="1000" rows="5" placeholder="예: 아이디를 잊었어요. 캐릭터 이름은 ○○○이고, 가입은 11월쯤 했어요. ★5 낚싯대를 가지고 있어요."></textarea>
+    <label class="agree"><input type="checkbox" id="authAqAg"><span><b>[필수] 개인정보 수집·이용 동의</b><br>· 모으는 것: 이메일 주소, 문의 내용<br>· 쓰는 곳: 본인 확인과 메일 답장<br>· 보관: 답장을 보내면 이메일 주소는 바로 지워요 (문의는 30일 뒤 자동 삭제)<br>· 동의하지 않을 수 있지만, 그러면 문의를 보낼 수 없어요</span></label>
+    <div class="aerr" id="authAqErr"></div><button class="primary" id="authAqGo">문의 보내기</button></div>
+   <div id="authAqDone" class="fddone"></div>
+   <button class="primary small ghost" id="authAqBack">로그인 화면으로</button></div>
   <div class="rs" id="authReset"><div class="rshead">🔑 새 비밀번호 정하기</div>
    <div class="note rsnote" id="authRsNote"></div>
    <label for="authNp">새 비밀번호</label><input id="authNp" type="password" maxlength="40" autocomplete="new-password" placeholder="4자 이상">
@@ -977,6 +1023,18 @@ body.cine .lgpop{opacity:0}
    <button class="primary small ghost" id="authRsBack">취소하고 로그인 화면으로</button></div>
 </div></div>
 
+<div class="overlay hidden" id="qSetM"><div class="card qscard"><button class="x" id="qSetX" type="button">✕</button>
+  <div class="qsem">🔐</div><b class="qst" id="qSetT">계정 찾기 질문과 답을 정해주세요</b>
+  <div class="qss" id="qSetS">아이디나 비밀번호를 잊었을 때, 이 질문의 답으로<br><b>스스로 아이디와 임시 비밀번호</b>를 찾을 수 있어요.</div>
+  <label for="qSetQ">계정 찾기 질문</label><input id="qSetQ" maxlength="40" autocomplete="off" spellcheck="false" placeholder="예: 내가 처음 키운 반려동물 이름은?">
+  <label for="qSetA">질문의 답</label><input id="qSetA" maxlength="30" autocomplete="off" spellcheck="false" placeholder="답은 암호로 바꿔서 안전하게 저장돼요">
+  <div class="qnote" id="qSetQn">질문은 내 <b>캐릭터 이름</b>을 아는 사람에게 보일 수 있으니 <b>개인정보는 적지 마세요</b>. 답은 띄어쓰기·대소문자를 구분하지 않아요.</div>
+  <label for="qSetEm">📧 내 이메일 주소</label><input id="qSetEm" type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="example@naver.com">
+  <div class="qnote mailnote">📧 계정 찾기 질문과 답까지 잊었을 때 <b>계정 주인인지 확인하는 마지막 방법</b>이에요. <b>반드시 본인이 쓰는 메일 주소</b>를 적어 주세요.</div>
+  <label class="agree" id="qSetAgL"><input type="checkbox" id="qSetAg"><span><b>[필수] 개인정보 수집·이용 동의</b><br>· 모으는 것: 이메일 주소<br>· 쓰는 곳: 계정을 잃어버렸을 때 계정 주인인지 확인<br>· 보관: 계정을 지울 때까지 (운영자만 볼 수 있어요)<br>· 동의하지 않을 수 있지만, 그러면 이메일을 저장할 수 없어요</span></label>
+  <div class="aerr2" id="qSetErr"></div>
+  <div class="qsbtns"><button class="primary ghost" id="qSetLater" type="button">나중에 할게요</button><button class="primary" id="qSetGo" type="button">저장하기</button></div></div></div>
+<div class="overlay hidden" id="acctM"><div class="card acard"><button class="x" id="acctX" type="button">✕</button><div id="acctBody"></div></div></div>
 <div class="overlay hidden" id="tank"><div class="tankbox"><div class="thead"><b>🐠 내 수조</b><span id="tankCount"></span><button class="x" id="tankX">✕</button></div>
 <div class="tankwrap"><canvas id="tankCv"></canvas><p class="tankempty" id="tankEmpty">아직 키우는 물고기가 없어요.<br>물고기를 잡은 뒤 <b>‘🐠 수조에 키우기’</b>를 눌러 보세요!</p></div>
 <div class="tinfo"><span id="tinfoTxt"></span><button id="tinfoBag" class="hidden">🎒 가방으로</button><button id="tinfoRel" class="hidden">놓아주기</button></div></div></div>
@@ -1077,6 +1135,7 @@ body.cine .lgpop{opacity:0}
     <div class="btitle">🚶 바로 가기</div>
     <div class="chips go3"><button data-go="dock">⛵ 나무 부두</button><button data-go="river">🏞️ 강가</button><button data-go="pond">🪷 호수</button></div>
     <p class="bsub" style="margin-top:12px"><span id="moveHelp" hidden></span>소리: 오른쪽 위 🔊 버튼을 누르면 ‘모든 음악 끄기 · 배경음만 켜기 · 효과음만 켜기 · 모든 음악 켜기’ 중에서 고를 수 있어요.</p>
+    <div id="helpAcct"></div>
     <button class="primary" id="helpOk">알겠어요!</button>
     <p style="margin:10px 0 0;font-size:10.5px;color:#a3957d;text-align:center">이모지 그림: Twemoji © Twitter, Inc. 외 · CC-BY 4.0</p>
   </div>
@@ -2139,6 +2198,7 @@ const HAT_NAMES=['비니','버킷햇','볼캡','밀짚모자','곰돌이','토�
 const CLOTH_NAMES=['패딩','우비','낚시조끼','후드티','멜빵바지'];
 const COLORS=['#ff8a65','#ef5350','#ffca28','#9ccc65','#4fc3f7','#5c6bc0','#ba68c8','#f48fb1','#4db6ac','#fffdf5','#8d6e63','#37474f'];
 let LOOK={hat:Math.floor(Math.random()*6),hc:Math.floor(Math.random()*COLORS.length),cloth:Math.floor(Math.random()*CLOTH_NAMES.length),cc:Math.floor(Math.random()*COLORS.length)};
+const NAME_FRESH=(()=>{try{return!localStorage.getItem('monggeul-me');}catch(e){return true;}})();
 let NAME={a:Math.floor(Math.random()*ADJ.length),b:Math.floor(Math.random()*NOUN.length)};
 try{const s=JSON.parse(localStorage.getItem('monggeul-me')||'null');if(s&&s.look&&s.name){const L=s.look;if([L.hat,L.hc,L.cloth,L.cc].every(Number.isInteger))LOOK=L;if(Number.isInteger(s.name.a)&&Number.isInteger(s.name.b))NAME={a:s.name.a,b:s.name.b,nk:typeof s.name.nk==='string'?s.name.nk.slice(0,10):''};}}catch(e){}
 function saveMe(){try{localStorage.setItem('monggeul-me',JSON.stringify({look:LOOK,name:NAME}));}catch(e){}markSave();try{if(GS.trap)tpSend();}catch(e){}}
@@ -5021,36 +5081,100 @@ async function detectNet0(){try{if(location.protocol.startsWith('http')){const r
 let authTab='login';
 function showAuth(){const s=(()=>{try{return JSON.parse(localStorage.getItem(ACCT_KEY)||'null');}catch(e){return null;}})();authTab=s&&s.id?'login':'register';
  $('auth').classList.remove('hidden');$('authQuick').classList.toggle('hidden',!(s&&s.token&&s.id));if(s&&s.id)$('authQuickBtn').textContent=`▶ ‘${s.id}’(으)로 계속하기`;renderAuthTab();}
-function renderAuthTab(){document.querySelectorAll('#auth .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===authTab));$('authPw2Row').classList.toggle('hidden',authTab!=='register');$('authFind').classList.toggle('hidden',authTab!=='login');$('authFindId').classList.toggle('hidden',authTab!=='login');
- $('authGo').textContent=authTab==='login'?'로그인하고 섬으로':'아이디 만들기';$('authNote').innerHTML=authTab==='register'?'지금 이 기기에서 모은 기록(물고기·수조·옷 등)이 새 아이디에 담겨요.<br>⚠ 비밀번호를 꼭 기억해 두세요. 잊었다면 로그인 화면의 [비밀번호를 잊었어요]로 임시 비밀번호를 받을 수 있어요. 다른 사이트와 같은 비밀번호는 쓰지 마세요.':'아이디와 비밀번호를 넣으면 지난번 기록(옷·물고기·몰랑·장비·수조)을 그대로 불러와요.<br>운영자에게 메일로 받은 <b>임시 비밀번호</b>로 로그인하면 새 비밀번호를 정할 수 있어요.';$('authErr').textContent='';}
+function renderAuthTab(){document.querySelectorAll('#auth .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===authTab));$('authPw2Row').classList.toggle('hidden',authTab!=='register');$('authLinks').classList.toggle('hidden',authTab!=='login');$('authQaRow').classList.toggle('hidden',authTab!=='register');
+ $('authGo').textContent=authTab==='login'?'로그인하고 섬으로':'아이디 만들기';$('authNote').innerHTML=authTab==='register'?'지금 이 기기에서 모은 기록(물고기·수조·옷 등)이 새 아이디에 담겨요.<br>⚠ 비밀번호를 꼭 기억해 두세요. 잊었다면 로그인 화면의 [🔑 비밀번호 찾기]에서 <b>계정 찾기 질문의 답</b>으로 임시 비밀번호를 받을 수 있어요. 다른 사이트와 같은 비밀번호는 쓰지 마세요.':'아이디와 비밀번호를 넣으면 지난번 기록(옷·물고기·몰랑·장비·수조)을 그대로 불러와요.<br>[🔑 비밀번호 찾기]에서 받은 <b>임시 비밀번호</b>로 로그인하면 새 비밀번호를 정할 수 있어요.';$('authErr').textContent='';}
 async function authCall(op,body){let r;try{r=await fetch('/api/acct/'+op,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});}catch(e){throw new Error('인터넷 연결을 확인해 주세요');}let j={};try{j=await r.json();}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error||(r.status===404||r.status===405?'서버 파일(src/index.js)이 아직 예전 버전이에요 (오류 '+r.status+')':'서버와 연결하지 못했어요 (오류 '+r.status+')')),{j});return j;}
 async function authSubmit(){const id=$('authId').value.trim().toLowerCase(),pw=$('authPw').value,pw2=$('authPw2').value;const err=$('authErr');err.textContent='';
- if(!/^[a-z0-9가-힣_]{3,12}$/.test(id)){err.textContent='아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요';return;}if(pw.length<4){err.textContent='비밀번호는 4자 이상이에요';return;}
+ if(authTab==='register'&&!/^[a-z0-9가-힣]{3,12}$/.test(id)){err.textContent=id.length<3?'아이디는 3자 이상으로 정해 주세요':'아이디는 한글·영문·숫자만 쓸 수 있어요 (특수문자·띄어쓰기 제외)';return;}
+ if(!/^[a-z0-9가-힣_]{3,12}$/.test(id)){err.textContent='아이디를 다시 확인해 주세요';return;}if(pw.length<4){err.textContent='비밀번호는 4자 이상이에요';return;}
  if(authTab==='register'&&pw!==pw2){err.textContent='비밀번호 확인이 달라요';return;}
+ const qq=$('authQ').value.replace(/\s+/g,' ').trim(),qa=$('authA').value.trim();
+ if(authTab==='register'&&Array.from(qq).length<2){err.textContent='🔐 계정 찾기 질문을 2자 이상 적어 주세요';return;}
+ if(authTab==='register'&&!qa){err.textContent='🔐 계정 찾기 질문의 답을 적어 주세요';return;}
+ const qem=emClean($('authEm').value);
+ if(authTab==='register'&&!EM_RE.test(qem)){err.textContent='📧 내 이메일 주소를 확인해 주세요 (예: amollang@naver.com)';return;}
+ if(authTab==='register'&&!$('authEmAg').checked){err.textContent='📧 이메일 주소 수집·이용에 동의해 주세요';return;}
  $('authGo').disabled=true;$('authGo').textContent='잠깐만요…';
- try{const j=await authCall(authTab,{id,pw});finishAuth(j,authTab==='register');}catch(e){if(authTab==='login'&&e.j&&e.j.needReset){showPwReset(id,pw);}else err.textContent=e.message;}finally{$('authGo').disabled=false;renderAuthTabBtn();}}
+ try{const j=await authCall(authTab,authTab==='register'?{id,pw,q:qq,a:qa,email:qem,agree:true}:{id,pw});finishAuth(j,authTab==='register');}catch(e){if(authTab==='login'&&e.j&&e.j.needReset){showPwReset(id,pw);}else err.textContent=e.message;}finally{$('authGo').disabled=false;renderAuthTabBtn();}}
 let RS=null;
-function showPwReset(id,pw){RS={id,pw};const c=$('auth').querySelector('.card');c.classList.add('reset');$('authRsNote').innerHTML=`<b>${id.replace(/[<>&]/g,'')}</b> 님, 임시 비밀번호로 로그인했어요.<br>앞으로 쓸 새 비밀번호를 정해 주세요.`;$('authNp').value='';$('authNp2').value='';$('authRsErr').textContent='';setTimeout(()=>{try{$('authNp').focus();}catch(e){}},50);}
-function showPwFind(){const c=$('auth').querySelector('.card');c.classList.remove('reset','findid');c.classList.add('find');$('authFdId').value=$('authId').value.trim().toLowerCase();$('authFdErr').textContent='';$('authFdForm').style.display='';$('authFdDone').classList.remove('on');$('authFdGo').disabled=false;setTimeout(()=>{try{($('authFdId').value?$('authFdPh'):$('authFdId')).focus();}catch(e){}},50);}
-function showIdFind(){const c=$('auth').querySelector('.card');c.classList.remove('reset','find');c.classList.add('findid');try{if(!$('authFiNick').value&&NAME&&typeof NAME.nk==='string'&&NAME.nk.trim())$('authFiNick').value=NAME.nk.trim();}catch(e){}$('authFiErr').textContent='';$('authFiForm').style.display='';$('authFiDone').classList.remove('on');$('authFiGo').disabled=false;setTimeout(()=>{try{($('authFiNick').value?$('authFiPh'):$('authFiNick')).focus();}catch(e){}},50);}
-function hideIdFind(){$('auth').querySelector('.card').classList.remove('findid');}
-async function idFindSubmit(){const nick=$('authFiNick').value.replace(/\s+/g,' ').trim(),em=emClean($('authFiPh').value),er=$('authFiErr');er.textContent='';
- if(Array.from(nick).length<2){er.textContent='캐릭터 이름을 2자 이상 적어 주세요';return;}
- if(!EM_RE.test(em)){er.textContent='이메일 주소를 확인해 주세요 (예: amollang@naver.com)';return;}
- if(!$('authFiAg').checked){er.textContent='개인정보 수집·이용에 동의해 주세요';return;}
- $('authFiGo').disabled=true;$('authFiGo').textContent='보내는 중…';
- try{await authCall('id-req',{nick,email:em,agree:true});$('authFiForm').style.display='none';const dn=$('authFiDone');dn.innerHTML=`✅ <b>요청을 보냈어요!</b><br>운영자가 캐릭터 이름 <b>${nick.replace(/[<>&]/g,'')}</b>을(를) 확인한 뒤<br><b style="word-break:break-all">${emEsc(em)}</b>(으)로 아이디를 메일로 보내 드려요.<br><span style="font-size:12.5px;color:#5a6a5a">메일이 안 보이면 스팸함도 확인해 주세요.</span><br><span style="font-size:12.5px;color:#5a6a5a">비밀번호도 잊었다면 아이디를 받은 뒤<br>[비밀번호를 잊었어요]로 임시 비밀번호를 요청해 주세요.</span>`;dn.classList.add('on');$('authFiPh').value='';$('authFiAg').checked=false;}
- catch(e){er.textContent=e.message;$('authFiGo').disabled=false;}finally{$('authFiGo').textContent='아이디 찾기 요청';}}
-function hidePwFind(){$('auth').querySelector('.card').classList.remove('find');}
-function fdPhoneFmt(v){const d=v.replace(/[^0-9]/g,'').slice(0,11);return d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.length<11?d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6):d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);}
+function showPwReset(id,pw){RS={id,pw};const c=$('auth').querySelector('.card');c.classList.add('reset');$('authRsNote').innerHTML=`<b>${id.replace(/[<>&]/g,'')}</b> 님, 임시 비밀번호로 로그인했어요.<br>앞으로 쓸 새 비밀번호를 정해 주세요.<br><span style="font-size:12px;color:#8a7f6a">원래 비밀번호가 생각났다면 취소하고 원래 비밀번호로 로그인해도 돼요.</span>`;$('authNp').value='';$('authNp2').value='';$('authRsErr').textContent='';setTimeout(()=>{try{$('authNp').focus();}catch(e){}},50);}
+function authCardMode(m){const c=$('auth').querySelector('.card');c.classList.remove('reset','find','findid','ask');if(m)c.classList.add(m);}
+const hx=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function myNickGuess(){try{if(NAME&&typeof NAME.nk==='string'&&NAME.nk.trim())return NAME.nk.trim();}catch(e){}return'';}
+/* 🆔 아이디 찾기: 캐릭터 이름 → 질문 → 답 → 아이디 */
+const FI={list:[],nick:''};
+function showIdFind(){authCardMode('findid');FI.list=[];$('fiS1').style.display='';$('fiS2').style.display='none';$('authFiDone').classList.remove('on');$('authFiErr').textContent='';$('authFiErr2').textContent='';$('authFiA').value='';$('authFiGo').disabled=false;
+ if(!$('authFiNick').value)$('authFiNick').value=myNickGuess();setTimeout(()=>{try{$('authFiNick').focus();}catch(e){}},50);}
+function hideIdFind(){authCardMode('');}
+async function idFindSubmit(){const nick=$('authFiNick').value.replace(/\s+/g,' ').trim(),er=$('authFiErr');er.textContent='';
+ if(!nick){er.textContent='캐릭터 이름을 적어 주세요';return;}
+ $('authFiGo').disabled=true;$('authFiGo').textContent='찾는 중…';
+ try{const j=await authCall('q-find',{nick});FI.list=j.list||[];FI.nick=nick;const one=FI.list.length===1;
+  $('fiQs').innerHTML=one?`<div class="qshow"><small>🔐 ${hx(nick)} 님의 계정 찾기 질문</small>${hx(FI.list[0].q)}</div>`:
+   `<div class="qhint">‘${hx(nick)}’ 이름의 캐릭터가 여러 명이에요. <b>내가 정한 질문</b>을 골라 주세요.</div>`+FI.list.map((x,i)=>`<label class="qpick"><input type="radio" name="fiq" value="${i}"${i?'':' checked'}><span>${hx(x.q)}</span></label>`).join('');
+  if(j.more)$('fiQs').insertAdjacentHTML('beforeend','<div class="qhint">같은 이름이지만 질문을 정하지 않은 계정도 있어요. 내 질문이 없으면 [✉️ 계정 관련 문의]로 문의해 주세요.</div>');$('fiS1').style.display='none';$('fiS2').style.display='';$('authFiA').value='';$('authFiErr2').textContent='';setTimeout(()=>{try{$('authFiA').focus();}catch(e){}},50);}
+ catch(e){er.textContent=e.message;}finally{$('authFiGo').disabled=false;$('authFiGo').textContent='질문 보기';}}
+async function idFindSubmit2(){const er=$('authFiErr2');er.textContent='';const a=$('authFiA').value.trim();if(!a){er.textContent='질문의 답을 적어 주세요';return;}
+ const sel=document.querySelector('#fiQs input[name="fiq"]:checked'),x=FI.list[sel?+sel.value:0];if(!x){showIdFind();return;}
+ $('authFiGo2').disabled=true;$('authFiGo2').textContent='확인 중…';
+ try{const j=await authCall('q-id',{k:x.k,nick:FI.nick,a});$('fiS2').style.display='none';const dn=$('authFiDone');
+  dn.innerHTML=`✅ 답이 맞아요! <b>${hx(FI.nick)}</b> 님의 아이디는<div class="idres">${hx(j.id)}</div><button class="primary small" id="fiUse" type="button">이 아이디로 로그인하기</button><div style="font-size:12.5px;color:#5a6a5a;margin-top:8px">비밀번호도 잊었다면 [🔑 비밀번호 찾기]에서 임시 비밀번호를 받을 수 있어요.</div>`;dn.classList.add('on');
+  $('fiUse').onclick=()=>{hideIdFind();authTab='login';renderAuthTab();$('authId').value=j.id;$('authPw').value='';setTimeout(()=>{try{$('authPw').focus();}catch(e){}},50);};}
+ catch(e){er.textContent=e.message;}finally{$('authFiGo2').disabled=false;$('authFiGo2').textContent='아이디 확인';}}
+/* 🔑 비밀번호 찾기: 아이디 + 캐릭터 이름 → 질문 → 답 → 임시 비밀번호 */
+const FD={id:'',nick:''};
+function showPwFind(){authCardMode('find');$('fdS1').style.display='';$('fdS2').style.display='none';$('authFdDone').classList.remove('on');$('authFdErr').textContent='';$('authFdErr2').textContent='';$('authFdA').value='';$('authFdGo').disabled=false;
+ $('authFdId').value=$('authId').value.trim().toLowerCase();if(!$('authFdNick').value)$('authFdNick').value=myNickGuess();setTimeout(()=>{try{($('authFdId').value?$('authFdNick'):$('authFdId')).focus();}catch(e){}},50);}
+function hidePwFind(){authCardMode('');}
+async function pwFindSubmit(){const id=$('authFdId').value.trim().toLowerCase(),nick=$('authFdNick').value.replace(/\s+/g,' ').trim(),er=$('authFdErr');er.textContent='';
+ if(!/^[a-z0-9가-힣_]{3,12}$/.test(id)){er.textContent='아이디를 다시 확인해 주세요';return;}if(!nick){er.textContent='캐릭터 이름을 적어 주세요';return;}
+ $('authFdGo').disabled=true;$('authFdGo').textContent='찾는 중…';
+ try{const j=await authCall('pw-q',{id,nick});FD.id=id;FD.nick=nick;$('fdQ').innerHTML=`<small>🔐 ${hx(id)} 님의 계정 찾기 질문</small>${hx(j.q)}`;$('fdS1').style.display='none';$('fdS2').style.display='';$('authFdA').value='';setTimeout(()=>{try{$('authFdA').focus();}catch(e){}},50);}
+ catch(e){er.textContent=e.message;}finally{$('authFdGo').disabled=false;$('authFdGo').textContent='질문 보기';}}
+async function pwFindSubmit2(){const er=$('authFdErr2');er.textContent='';const a=$('authFdA').value.trim();if(!a){er.textContent='질문의 답을 적어 주세요';return;}
+ $('authFdGo2').disabled=true;$('authFdGo2').textContent='확인 중…';
+ try{const j=await authCall('pw-tmp',{id:FD.id,nick:FD.nick,a});$('fdS2').style.display='none';const dn=$('authFdDone');const ex=new Date(j.exp).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  dn.innerHTML=`✅ 답이 맞아요! <b>${hx(j.id)}</b> 님의 임시 비밀번호예요<br><span class="tmppw" id="fdTmp" title="눌러서 복사">${hx(j.tmp)}</span><div style="font-size:12.5px;color:#3a6a4a" id="fdCp">👆 누르면 복사돼요</div>
+   <div style="font-size:12.5px;color:#5a6a5a;margin-top:6px;line-height:1.6">로그인 화면에서 <b>아이디 + 임시 비밀번호</b>로 로그인하면<br><b>새 비밀번호</b>를 정할 수 있어요. (${hx(ex)}까지 · 3일)<br>원래 비밀번호가 생각나면 그대로 써도 돼요.</div>
+   <button class="primary small" id="fdUse" type="button" style="margin-top:8px">로그인하러 가기</button>`;dn.classList.add('on');
+  const cpy=async()=>{let ok=false;try{await navigator.clipboard.writeText(j.tmp);ok=true;}catch(e){try{const r=document.createRange();r.selectNodeContents($('fdTmp'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);ok=document.execCommand('copy');}catch(e2){}}
+   $('fdTmp').classList.toggle('ok',ok);$('fdCp').textContent=ok?'✅ 복사했어요! 비밀번호 칸에 붙여 넣어요':'길게 눌러 복사해 주세요';};
+  $('fdTmp').onclick=cpy;$('fdUse').onclick=()=>{hidePwFind();authTab='login';renderAuthTab();$('authId').value=j.id;$('authPw').value='';setTimeout(()=>{try{$('authPw').focus();}catch(e){}},50);};}
+ catch(e){er.textContent=e.message;}finally{$('authFdGo2').disabled=false;$('authFdGo2').textContent='임시 비밀번호 받기';}}
+/* ✉️ 계정 관련 문의 */
 const EM_RE=/^[^\s@<>"'(),;:]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$/;const emClean=v=>String(v||'').trim().toLowerCase();const emEsc=v=>v.replace(/[<>&"]/g,'');
-async function pwFindSubmit(){const id=$('authFdId').value.trim().toLowerCase(),em=emClean($('authFdPh').value),memo=$('authFdMemo').value.trim(),er=$('authFdErr');er.textContent='';
- if(!/^[a-z0-9가-힣_]{3,12}$/.test(id)){er.textContent='아이디는 한글·영문 소문자·숫자·_ 로 3~12자예요';return;}
+function showAsk(){authCardMode('ask');$('aqForm').style.display='';$('authAqDone').classList.remove('on');$('authAqErr').textContent='';$('authAqGo').disabled=false;setTimeout(()=>{try{$('authAqEm').focus();}catch(e){}},50);}
+async function askSubmit(){const em=emClean($('authAqEm').value),tx=$('authAqTx').value.trim(),er=$('authAqErr');er.textContent='';
  if(!EM_RE.test(em)){er.textContent='이메일 주소를 확인해 주세요 (예: amollang@naver.com)';return;}
- if(!$('authFdAg').checked){er.textContent='개인정보 수집·이용에 동의해 주세요';return;}
- $('authFdGo').disabled=true;$('authFdGo').textContent='보내는 중…';
- try{await authCall('pw-req',{id,email:em,memo,agree:true});$('authFdForm').style.display='none';const dn=$('authFdDone');dn.innerHTML=`✅ <b>요청을 보냈어요!</b><br>운영자가 확인한 뒤 <b style="word-break:break-all">${emEsc(em)}</b>(으)로<br>임시 비밀번호를 메일로 보내 드려요.<br><span style="font-size:12.5px;color:#5a6a5a">메일이 안 보이면 스팸함도 확인해 주세요.</span><br><span style="font-size:12.5px;color:#5a6a5a">받은 임시 비밀번호로 로그인하면<br>새 비밀번호를 정할 수 있어요.</span>`;dn.classList.add('on');$('authId').value=id;$('authFdPh').value='';$('authFdMemo').value='';$('authFdAg').checked=false;}
- catch(e){er.textContent=e.message;$('authFdGo').disabled=false;}finally{$('authFdGo').textContent='임시 비밀번호 받기';}}
+ if(Array.from(tx).length<5){er.textContent='문의 내용을 5자 이상 적어 주세요';return;}
+ if(!$('authAqAg').checked){er.textContent='개인정보 수집·이용에 동의해 주세요';return;}
+ $('authAqGo').disabled=true;$('authAqGo').textContent='보내는 중…';
+ try{await authCall('acct-ask',{email:em,text:tx,agree:true});$('aqForm').style.display='none';const dn=$('authAqDone');
+  dn.innerHTML=`✅ <b>문의를 보냈어요!</b><br>운영자가 확인한 뒤<br><b style="word-break:break-all">${emEsc(em)}</b>(으)로 답장을 드려요.<br><span style="font-size:12.5px;color:#5a6a5a">메일이 안 보이면 스팸함도 확인해 주세요.</span>`;dn.classList.add('on');$('authAqTx').value='';$('authAqAg').checked=false;}
+ catch(e){er.textContent=e.message;$('authAqGo').disabled=false;}finally{$('authAqGo').textContent='문의 보내기';}}
+/* 🔐 계정 찾기 질문 정하기 · 바꾸기 */
+const QS={want:false,poll:0,hasQ:true,hasMail:true,mode:'need'};
+/* mode: 'need'(로그인 때 빠진 것 받기) · 'change'(가방에서 바꾸기) */
+function qSetOpen(change){QS.mode=change?'change':'need';const needQ=!change&&!QS.hasQ,needM=!change&&!QS.hasMail;
+ $('qSetT').textContent=change?'계정 찾기 정보 바꾸기':needQ?'계정 찾기 질문과 답, 이메일을 정해주세요':'본인 이메일 주소를 적어주세요';
+ $('qSetS').innerHTML=change?'바꿀 것만 적어 주세요. 비워 둔 칸은 지금 그대로예요.':needQ?'아이디나 비밀번호를 잊었을 때, 질문의 답으로<br><b>스스로 아이디와 임시 비밀번호</b>를 찾을 수 있어요.':'계정 찾기 질문은 이미 정했어요. <b>이메일 주소</b>만 적으면 돼요.<br><span style="font-size:12px">(질문도 바꾸고 싶으면 함께 적어도 돼요)</span>';
+ $('qSetQ').placeholder=needQ?'예: 내가 처음 키운 반려동물 이름은?':'바꾸지 않으려면 비워 두세요';$('qSetA').placeholder=needQ?'답은 암호로 바꿔서 안전하게 저장돼요':'바꾸지 않으려면 비워 두세요';$('qSetEm').placeholder=needM?'example@naver.com':'바꾸지 않으려면 비워 두세요';
+ $('qSetLater').textContent=change?'취소':'나중에 할게요';$('qSetQ').value='';$('qSetA').value='';$('qSetEm').value='';$('qSetAg').checked=false;$('qSetErr').textContent='';$('qSetM').classList.remove('hidden');
+ setTimeout(()=>{try{(needQ||change?$('qSetQ'):$('qSetEm')).focus();}catch(e){}},80);}
+function qSetClose(){$('qSetM').classList.add('hidden');}
+async function qSetSave(){const q=$('qSetQ').value.replace(/\s+/g,' ').trim(),a=$('qSetA').value.trim(),em=emClean($('qSetEm').value),er=$('qSetErr');er.textContent='';
+ if(!acct){er.textContent='로그인한 뒤에 정할 수 있어요';return;}
+ const needQ=QS.mode==='need'&&!QS.hasQ,needM=QS.mode==='need'&&!QS.hasMail;
+ if(needQ||q||a){if(Array.from(q).length<2){er.textContent='계정 찾기 질문을 2자 이상 적어 주세요';return;}if(!a){er.textContent='계정 찾기 질문의 답을 적어 주세요';return;}}
+ if(needM||em){if(!EM_RE.test(em)){er.textContent='이메일 주소를 확인해 주세요 (예: amollang@naver.com)';return;}if(!$('qSetAg').checked){er.textContent='이메일 주소 수집·이용에 동의해 주세요';return;}}
+ if(!q&&!em){er.textContent='바꿀 내용을 적어 주세요';return;}
+ $('qSetGo').disabled=true;$('qSetGo').textContent='저장 중…';
+ try{const j=await authCall('q-set',{token:acct.token,q,a,email:em,agree:!!em});QS.want=false;QS.hasQ=j.hasQ!==false;QS.hasMail=j.hasMail!==false;qSetClose();toast('🔐 계정 찾기 정보를 저장했어요! 잊었을 때 로그인 화면의 [🆔 아이디 찾기]·[🔑 비밀번호 찾기]·[✉️ 계정 관련 문의]에서 써요',4600);}
+ catch(e){er.textContent=e.message;}finally{$('qSetGo').disabled=false;$('qSetGo').textContent='저장하기';}}
+/* 질문이 없는 계정: 섬에 들어와서 다른 창이 다 닫히면 물어봐요 (닫으면 다음 로그인 때 다시) */
+function qPromptLater(){QS.want=true;clearInterval(QS.poll);QS.poll=setInterval(()=>{if(!QS.want||!acct){clearInterval(QS.poll);return;}
+ if(!entered||cine)return;if([...document.querySelectorAll('.overlay')].some(o=>!o.classList.contains('hidden')))return;if(!$('auth').classList.contains('hidden'))return;
+ clearInterval(QS.poll);QS.want=false;qSetOpen(false);},1500);}
 function hidePwReset(){RS=null;$('auth').querySelector('.card').classList.remove('reset');}
 async function pwResetSubmit(){if(!RS)return;const np=$('authNp').value,np2=$('authNp2').value,er=$('authRsErr');er.textContent='';
  if(np.length<4){er.textContent='새 비밀번호는 4자 이상이에요';return;}if(np!==np2){er.textContent='새 비밀번호 확인이 달라요';return;}if(np===RS.pw){er.textContent='임시 비밀번호와 다른 비밀번호를 정해 주세요';return;}
@@ -5060,7 +5184,7 @@ async function pwResetSubmit(){if(!RS)return;const np=$('authNp').value,np2=$('a
  catch(e){er.textContent=e.message;}finally{$('authRsGo').disabled=false;$('authRsGo').textContent='비밀번호 바꾸기';}}
 function renderAuthTabBtn(){$('authGo').textContent=authTab==='login'?'로그인하고 섬으로':'아이디 만들기';}
 async function authQuick(){const s=(()=>{try{return JSON.parse(localStorage.getItem(ACCT_KEY)||'null');}catch(e){return null;}})();if(!s)return;$('authQuickBtn').disabled=true;
- try{const j=await authCall('load',{token:s.token});finishAuth({id:j.id,token:s.token,data:j.data,rev:j.rev,sids:j.sids},false);}catch(e){$('authErr').textContent=e.message+' — 아이디와 비밀번호로 다시 로그인해 주세요';$('authQuick').classList.add('hidden');}finally{$('authQuickBtn').disabled=false;}}
+ try{const j=await authCall('load',{token:s.token});finishAuth({id:j.id,token:s.token,data:j.data,rev:j.rev,sids:j.sids,hasQ:j.hasQ,hasMail:j.hasMail},false);}catch(e){$('authErr').textContent=e.message+' — 아이디와 비밀번호로 다시 로그인해 주세요';$('authQuick').classList.add('hidden');}finally{$('authQuickBtn').disabled=false;}}
 function finishAuth(j,isNew){if(!acct){try{if(!localStorage.getItem(GUEST_BAK))localStorage.setItem(GUEST_BAK,JSON.stringify(collectSave()));}catch(e){}}
  acct={id:j.id,token:j.token};try{localStorage.setItem(ACCT_KEY,JSON.stringify(acct));}catch(e){}
  syncOnAuth(j);
@@ -5068,6 +5192,54 @@ function finishAuth(j,isNew){if(!acct){try{if(!localStorage.getItem(GUEST_BAK))l
  $('auth').classList.add('hidden');openCloset(true);$('closetTitle').textContent=isNew?`환영해요, ${acct.id} 님!`:`다시 오셨네요, ${acct.id} 님!`;
  if(!isNew&&j.data&&j.data.v===2){$('go').click();toast(`👋 다시 오셨네요, ${acct.id} 님! 💾 저장된 기록을 불러왔어요 · 옷은 👕 버튼에서 갈아입어요`,3600);return;}
  toast(isNew?'아이디를 만들었어요! 이제 기록이 서버에 저장돼요 💾':'💾 저장된 기록을 불러왔어요',3000);}
+{const _fa=finishAuth;finishAuth=function(j,isNew){const r=_fa.apply(this,arguments);try{if(j&&(j.hasQ===false||j.hasMail===false)){QS.hasQ=j.hasQ!==false;QS.hasMail=j.hasMail!==false;qPromptLater();}}catch(e){}return r;};}
+{const _fa2=finishAuth;finishAuth=function(j,isNew){const r=_fa2.apply(this,arguments);try{if(j&&j.hasQ!==undefined){QS.hasQ=j.hasQ!==false;QS.hasMail=j.hasMail!==false;}if(isNew)setTimeout(()=>nameEnsure(true),600);}catch(e){}return r;};}
+/* v259: 🔐 계정 찾기 정보 — 도움말 맨 아래 */
+function helpAcctRender(){const el=$('helpAcct');if(!el)return;if(!acct){el.innerHTML='';return;}
+ if(QS.hasQ&&QS.hasMail){el.innerHTML=`<div class="btitle">🔐 계정 찾기</div><p class="bsub" style="margin-top:0">아이디·비밀번호를 잊었을 때 쓰는 <b>계정 찾기 질문</b>과 <b>본인확인 이메일</b>이에요.</p><div class="hacct"><button class="primary small" id="hAcQa" type="button">🔐 계정 찾기 질문 보기 / 변경하기</button><button class="primary small" id="hAcMail" type="button">📧 본인확인 이메일 변경하기</button></div>`;
+  $('hAcQa').onclick=()=>{$('help').classList.add('hidden');acctOpen('qa');};$('hAcMail').onclick=()=>{$('help').classList.add('hidden');acctOpen('mail');};}
+ else{el.innerHTML=`<div class="btitle">🔐 계정 찾기</div><p class="bsub" style="margin-top:0">아직 <b>계정 찾기 질문</b>이나 <b>본인확인 이메일</b>을 정하지 않았어요. 아이디·비밀번호를 잊었을 때 꼭 필요해요!</p><div class="hacct"><button class="primary small" id="hAcSet" type="button">🔐 지금 정하기</button></div>`;
+  $('hAcSet').onclick=()=>{$('help').classList.add('hidden');qSetOpen(false);};}}
+const ACX={mode:'',id:'',pw:'',em:''};
+function acctClose(){$('acctM').classList.add('hidden');ACX.pw='';ACX.em='';$('acctBody').innerHTML='';}
+function acctOpen(mode){if(!acct){toast('로그인한 뒤에 쓸 수 있어요',2400);return;}ACX.mode=mode;ACX.id='';ACX.pw='';ACX.em='';$('acctM').classList.remove('hidden');mode==='qa'?acQa1():acMail1();}
+const acB=h=>{$('acctBody').innerHTML=h;};const acErr=t=>{const e=$('acErr');if(e)e.textContent=t||'';};
+async function acBusy(btn,txt,fn){const b=$(btn),o=b.textContent;b.disabled=true;b.textContent=txt;try{await fn();}catch(e){acErr(e.message);}finally{if(document.body.contains(b)){b.disabled=false;b.textContent=o;}}}
+function acKeys(ids,fn){ids.forEach(id=>{const e=$(id);if(e)e.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();fn();}});});}
+/* 계정 찾기 질문: 아이디·비밀번호 다시 → 질문·답 보기 → 바꾸기 */
+function acQa1(){acB(`<div class="aem">🔐</div><b class="atl">계정 찾기 질문 보기 / 변경하기</b><div class="asb">본인 확인을 위해 <b>아이디</b>와 <b>비밀번호</b>를 다시 적어 주세요.</div>
+ <label for="acId">아이디</label><input id="acId" maxlength="12" autocomplete="username" autocapitalize="off" spellcheck="false">
+ <label for="acPw">비밀번호</label><input id="acPw" type="password" maxlength="40" autocomplete="current-password">
+ <div class="aerr2" id="acErr"></div><div class="abtns"><button class="primary ghost" type="button" id="acNo">닫기</button><button class="primary" type="button" id="acGo">확인</button></div>`);
+ $('acNo').onclick=acctClose;const go=()=>acBusy('acGo','확인 중…',async()=>{acErr('');const id=$('acId').value.trim().toLowerCase(),pw=$('acPw').value;if(!id||!pw){acErr('아이디와 비밀번호를 적어 주세요');return;}
+  const j=await authCall('qa-view',{token:acct.token,id,pw});ACX.id=id;ACX.pw=pw;acQa2(j);});$('acGo').onclick=go;acKeys(['acId','acPw'],go);setTimeout(()=>{try{$('acId').focus();}catch(e){}},60);}
+function acQa2(j){const aTxt=j.a!=null&&j.a!==''?`<b>${hx(j.a)}</b>`:j.hasA?'<span class="anote">예전에 저장한 답이라 보여 드릴 수 없어요. 아래에서 새로 정하면 다음부터 볼 수 있어요.</span>':'<span class="anote">아직 정하지 않았어요</span>';
+ acB(`<div class="aem">🔐</div><b class="atl">내 계정 찾기 질문</b>
+ <div class="aqa"><div><small>질문</small><b>${j.q?hx(j.q):'<span class="anote">아직 정하지 않았어요</span>'}</b></div><div><small>답</small>${aTxt}</div></div>
+ <div class="asub2">✏️ 질문과 답 바꾸기</div>
+ <label for="acQ">새 질문</label><input id="acQ" maxlength="40" autocomplete="off" spellcheck="false" value="${hx(j.q||'')}">
+ <label for="acA">새 답</label><input id="acA" maxlength="30" autocomplete="off" spellcheck="false" placeholder="답은 암호로 바꿔서 안전하게 저장돼요">
+ <div class="qnote">질문은 내 <b>캐릭터 이름</b>을 아는 사람에게 보일 수 있으니 <b>개인정보는 적지 마세요</b>. 답은 띄어쓰기·대소문자를 구분하지 않아요.</div>
+ <div class="aerr2" id="acErr"></div><div class="abtns"><button class="primary ghost" type="button" id="acNo">닫기</button><button class="primary" type="button" id="acGo">질문과 답 바꾸기</button></div>`);
+ $('acNo').onclick=acctClose;const go=()=>acBusy('acGo','저장 중…',async()=>{acErr('');const q=$('acQ').value.replace(/\s+/g,' ').trim(),a=$('acA').value.trim();if(Array.from(q).length<2){acErr('질문을 2자 이상 적어 주세요');return;}if(!a){acErr('새 답을 적어 주세요');return;}
+  const r=await authCall('qa-change',{token:acct.token,id:ACX.id,pw:ACX.pw,q,a});QS.hasQ=true;toast('🔐 계정 찾기 질문과 답을 바꿨어요',3000);acQa2({q:r.q,a:r.a,hasA:true});});$('acGo').onclick=go;acKeys(['acQ','acA'],go);}
+/* 본인확인 이메일: 지금 이메일 맞게 → 새 이메일 */
+async function acMail1(){acB(`<div class="aem">📧</div><b class="atl">본인확인 이메일 변경하기</b><div class="asb">확인을 위해 <b>지금 등록된 이메일 주소</b>를 적어 주세요.<br><span id="acHint" class="anote"></span></div>
+ <label for="acEm">지금 이메일 주소</label><input id="acEm" type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="example@naver.com">
+ <div class="aerr2" id="acErr"></div><div class="abtns"><button class="primary ghost" type="button" id="acNo">닫기</button><button class="primary" type="button" id="acGo">확인</button></div>
+ <div class="anote" style="margin-top:10px;text-align:center">지금 이메일이 기억나지 않으면 로그아웃한 뒤 로그인 화면의 [✉️ 계정 관련 문의]로 알려 주세요.</div>`);
+ $('acNo').onclick=acctClose;const go=()=>acBusy('acGo','확인 중…',async()=>{acErr('');const em=emClean($('acEm').value);if(!EM_RE.test(em)){acErr('이메일 주소를 확인해 주세요');return;}await authCall('mail-check',{token:acct.token,email:em});ACX.em=em;acMail2();});
+ $('acGo').onclick=go;acKeys(['acEm'],go);setTimeout(()=>{try{$('acEm').focus();}catch(e){}},60);
+ try{const j=await authCall('acct-info',{token:acct.token});const h=$('acHint');if(h&&j.mailHint)h.textContent=`지금 등록된 이메일: ${j.mailHint}`;}catch(e){}}
+function acMail2(){acB(`<div class="aem">📧</div><b class="atl">새 본인확인 이메일</b><div class="asb">✅ 확인했어요! 새로 쓸 이메일 주소를 적어 주세요.</div>
+ <label for="acNe">새 이메일 주소</label><input id="acNe" type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="example@naver.com">
+ <div class="qnote mailnote">📧 계정 찾기 질문과 답까지 잊었을 때 <b>계정 주인인지 확인하는 마지막 방법</b>이에요. <b>반드시 본인이 쓰는 메일 주소</b>를 적어 주세요.</div>
+ <label class="agree"><input type="checkbox" id="acAg"><span><b>[필수] 개인정보 수집·이용 동의</b><br>· 모으는 것: 이메일 주소<br>· 쓰는 곳: 계정을 잃어버렸을 때 계정 주인인지 확인<br>· 보관: 계정을 지울 때까지 (운영자만 볼 수 있어요)</span></label>
+ <div class="aerr2" id="acErr"></div><div class="abtns"><button class="primary ghost" type="button" id="acNo">닫기</button><button class="primary" type="button" id="acGo">이메일 바꾸기</button></div>`);
+ $('acNo').onclick=acctClose;const go=()=>acBusy('acGo','저장 중…',async()=>{acErr('');const ne=emClean($('acNe').value);if(!EM_RE.test(ne)){acErr('새 이메일 주소를 확인해 주세요 (예: amollang@naver.com)');return;}if(!$('acAg').checked){acErr('이메일 주소 수집·이용에 동의해 주세요');return;}
+  const r=await authCall('mail-change',{token:acct.token,email:ACX.em,nemail:ne,agree:true});QS.hasMail=true;ACX.em='';
+  acB(`<div class="aem">✅</div><b class="atl">본인확인 이메일을 바꿨어요</b><div class="asb">이제 <b>${hx(r.mailHint||ne)}</b>(으)로 계정 주인인지 확인해요.</div><div class="abtns"><button class="primary" type="button" id="acNo">닫기</button></div>`);$('acNo').onclick=acctClose;});
+ $('acGo').onclick=go;acKeys(['acNe'],go);setTimeout(()=>{try{$('acNe').focus();}catch(e){}},60);}
 function authGuest(){tabClaim();$('auth').classList.add('hidden');openCloset(true);toast('둘러보기 모드: 기록은 이 기기에만 저장돼요',2600);}
 async function logout(){if(!acct)return;await doSave(false);try{await authCall('logout',{token:acct.token});}catch(e){}acct=null;setTimeout(()=>{try{nmSendOh();}catch(e){}},300);try{localStorage.removeItem(ACCT_KEY);const g=localStorage.getItem(GUEST_BAK);if(g){const d=JSON.parse(g);localStorage.setItem('monggeul-me',JSON.stringify({look:d.look,name:d.name}));localStorage.setItem(KEY,JSON.stringify(d.book||{}));localStorage.setItem(TANK_KEY,JSON.stringify(d.tank||[]));localStorage.setItem(SAVE_KEY,g);localStorage.removeItem(GUEST_BAK);}}catch(e){}location.reload();}
 
@@ -6768,7 +6940,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-03k';
+const BUILD='2026-12-03n';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -6897,7 +7069,7 @@ async function doSave(urgent,depth=0){
   const r=await fetch('/api/acct/save',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:!!urgent&&body.length<60000});
   const j=await r.json().catch(()=>({}));
   if(r.status===401){saveErr='다시 로그인이 필요해요';toast('로그인이 풀렸어요. 기록은 이 기기에 안전하게 보관해 둘게요 — 다시 로그인하면 합쳐져요',4200);acct=null;saveDirty=true;}
-  else if(r.ok&&j.ok){if(Number.isInteger(j.rev))SYNC.rev=j.rev;SYNC.base=data;SYNC.baseSid=sid;SYNC.pend=[];lastSaveOk=Date.now();saveErr='';syncPersist(data);}
+  else if(r.ok&&j.ok){if(Number.isInteger(j.rev))SYNC.rev=j.rev;SYNC.base=data;if(j.nameFix){try{SYNC.base=Object.assign({},data,{name:j.nameFix});nameFixApply(j.nameFix);}catch(e){}}SYNC.baseSid=sid;SYNC.pend=[];lastSaveOk=Date.now();saveErr='';syncPersist(data);}
   else if(r.status===409&&j.conflict){
    const S=j.data||{},rb=resolveBase(j.dsid,j.sids,TAB_ID,SYNC.pend,SYNC.base,SYNC.baseSid);const M=mergeSafe(rb,collectSave(),S);
    SYNC.base=S;SYNC.baseSid=(j.dsid&&j.dsid[TAB_ID])||'';SYNC.rev=j.rev;SYNC.pend=[];applyMerged(M);saveDirty=true;SYNC.conflicts++;syncPersist(collectSave());
@@ -8706,10 +8878,27 @@ function checkNick(raw,op){let s=String(raw??'').replace(/[\u0000-\u001f\u007f\u
  const low=s.toLowerCase().replace(/[\s_]/g,'');for(const w of['용왕','운영자','관리자','운영진','영자','admin','gm','system','시스템','claude'])if(low.includes(w)&&!(op&&OP_WORDS.includes(w)))return{ok:false,nick:s,err:OP_WORDS.includes(w)?`‘${w}’이(가) 들어간 닉네임은 운영자 계정만 쓸 수 있어요`:`‘${w}’이(가) 들어간 닉네임은 쓸 수 없어요`};
  if(cleanChat(s)!==s)return{ok:false,nick:s,err:'쓸 수 없는 단어가 들어 있어요'};return{ok:true,nick:s,err:''};}
 function nickMsg(t,cls){const m=$('nickMsg');m.textContent=t;m.className='nickmsg'+(cls?' '+cls:'');}
-function saveNick(){const ck=checkNick($('nickIn').value,opMine());if(!ck.ok){nickMsg(ck.err||'닉네임을 입력해 주세요','bad');return;}
- NAME={a:NAME.a,b:NAME.b,nk:ck.nick};saveMe();$('myName').textContent=nameOf(NAME);P.label.nm.textContent=nameOf(NAME);markPresence();nmMine();sfx.pop();$('nickIn').value='';$('nickIn').blur();nickMsg(`‘${ck.nick}’(으)로 정했어요! 머리 위와 채팅에 이 이름이 보여요`,'good');}
+async function saveNick(){const ck=checkNick($('nickIn').value,opMine());if(!ck.ok){nickMsg(ck.err||'닉네임을 입력해 주세요','bad');return;}
+ if(normNm(ck.nick)!==normNm(nameOf(NAME))){const bt=$('nickSave');bt.disabled=true;nickMsg('같은 이름이 있는지 확인하는 중…','');let ok=true;try{ok=(await nameFree([ck.nick]))[0];}finally{bt.disabled=false;}
+  if(!ok){nickMsg(`‘${ck.nick}’은(는) 이미 다른 사람이 쓰고 있는 이름이에요. 다른 이름을 정해 주세요`,'bad');return;}}
+ applyName({a:NAME.a,b:NAME.b,nk:ck.nick});sfx.pop();$('nickIn').value='';$('nickIn').blur();nickMsg(`‘${ck.nick}’(으)로 정했어요! 머리 위와 채팅에 이 이름이 보여요`,'good');}
+/* v259: 🏷️ 캐릭터 이름은 계정마다 하나씩 (서버에 물어봐요 · 서버가 없으면 그냥 통과) */
+const normNm=t=>String(t??'').normalize('NFC').replace(/\s+/g,'').toLowerCase();
+async function nameFree(list){if(netMode!=='ws')return list.map(()=>true);try{const j=await authCall('name-free',{names:list,token:acct?acct.token:undefined});return Array.isArray(j.free)?j.free:list.map(()=>true);}catch(e){return list.map(()=>true);}}
+function applyName(n){NAME=n;saveMe();try{$('myName').textContent=nameOf(NAME);P.label.nm.textContent=nameOf(NAME);markPresence();nmMine();}catch(e){}}
+/* 비어 있는 랜덤 이름 고르기 */
+async function nameReroll(){const cur=normNm(nameOf(NAME)),c=[],seen=new Set([cur]);for(let i=0;i<300&&c.length<30;i++){const n={a:Math.floor(Math.random()*ADJ.length),b:Math.floor(Math.random()*NOUN.length)},k=normNm(nameOf(n));if(seen.has(k))continue;seen.add(k);c.push(n);}
+ const fr=await nameFree(c.map(nameOf));const pick=c.find((n,i)=>fr[i])||c[0];applyName({a:pick.a,b:pick.b});return pick;}
+/* 지금 이름을 다른 계정이 쓰고 있으면 비어 있는 랜덤 이름으로 */
+async function nameEnsure(why){if(netMode!=='ws')return;const nm=nameOf(NAME);if((await nameFree([nm]))[0])return;await nameReroll();
+ const msg=`‘${nm}’은(는) 이미 다른 사람이 쓰고 있어서 ‘${nameOf(NAME)}’(으)로 바꿨어요 · 👕 옷 갈아입기에서 다시 정할 수 있어요`;try{nickMsg(msg,'');}catch(e){}if(why)toast('🏷️ '+msg,4800);}
+/* 서버가 저장 때 이름을 되돌렸어요 */
+function nameFixApply(n){if(!n||typeof n!=='object')return;const was=nameOf(NAME);const ck=checkNick(typeof n.nk==='string'?n.nk:'',true);applyName({a:n.a|0,b:n.b|0,nk:ck.ok?ck.nick:''});
+ toast(`🏷️ ‘${was}’은(는) 이미 다른 사람이 쓰고 있어서 ‘${nameOf(NAME)}’(으)로 돌려 놓았어요`,4800);}
 $('nickSave').addEventListener('click',saveNick);$('nickIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveNick();}});
-$('reroll').addEventListener('click',()=>{nickMsg('랜덤 이름으로 바꿨어요. 직접 정하려면 위 칸에 입력해요','');NAME={a:Math.floor(Math.random()*ADJ.length),b:Math.floor(Math.random()*NOUN.length)};saveMe();$('myName').textContent=nameOf(NAME);P.label.nm.textContent=nameOf(NAME);markPresence();nmMine();sfx.pop();});
+$('reroll').addEventListener('click',async()=>{const bt=$('reroll');bt.disabled=true;try{await nameReroll();}finally{bt.disabled=false;}nickMsg('랜덤 이름으로 바꿨어요 (다른 사람이 쓰는 이름은 안 나와요). 직접 정하려면 위 칸에 입력해요','');sfx.pop();});
+/* 처음 온 사람: 첫 랜덤 이름이 다른 계정과 겹치면 바꿔요 */
+{const iv=setInterval(()=>{if(typeof NET_DONE==='undefined'||!NET_DONE)return;clearInterval(iv);if(NAME_FRESH&&!NAME.nk&&!acct)nameEnsure(false);},700);}
 $('go').addEventListener('click',()=>{const first=!entered;entered=true;initAudio();applySound();$('tankBtn').classList.remove('hidden');$('bTank').classList.remove('hidden');$('bagBtn').classList.remove('hidden');$('chatBtn').classList.remove('hidden');closeCloset();if(first&&Number.isFinite(window.__lpYaw)){P.yaw=window.__lpYaw;window.__lpYaw=null;}if(first){sendEmote('👋',false);let seen=false;try{seen=localStorage.getItem('monggeul-guided')==='1';localStorage.setItem('monggeul-guided','1');}catch(e){}if(!seen)setTimeout(openHelp,700);else toast('어서 와요! ❓를 누르면 낚시하는 법이 나와요');}markPresence();});
 $('bCloset').addEventListener('click',()=>{if(!entered)return;if(BOAT.on){toast('⛵ 배 위에서는 옷을 갈아입을 수 없어요. 배 부두에 내린 뒤 갈아입어요',2800);return;}openCloset(false);});
 $('actBtn').addEventListener('click',()=>{initAudio();if(mode==='fish'){exitFish();sfx.fishOff();}else if(canFish){enterFish();if(mode==='fish')sfx.fishOn();}});
@@ -8735,7 +8924,7 @@ function fishSpot(kind){
 function goSpot(kind){const s=fishSpot(kind);if(!s){toast('길을 찾지 못했어요');return;}if(SEAT.on)leaveSeat(true);if(mode==='fish')exitFish();P.pos.set(s.x,groundY(s.x,s.z),s.z);P.yaw=s.yaw;camYaw=s.yaw+Math.PI;camPos.set(s.x-Math.sin(s.yaw)*8,P.pos.y+6,s.z-Math.cos(s.yaw)*8);markPresence();closeHelp();splash(s.x+Math.sin(s.yaw)*2.2,s.z+Math.cos(s.yaw)*2.2,0.5);
  toast({dock:'⛵ 나무 부두에 왔어요! 🎣 버튼을 눌러보세요',river:'🏞️ 강가에 왔어요! 🎣 버튼을 눌러보세요',pond:'🪷 호수에 왔어요! 🎣 버튼을 눌러보세요'}[kind],3200);}
 function buildTimeChips(){timeMode='real';const el=$('timeChips');if(!el)return;el.innerHTML='';[['real','🕐 지금'],['dawn','🌅 새벽'],['day','☀️ 낮'],['dusk','🌇 해질녘'],['night','🌙 밤']].forEach(([m,l])=>{const b=document.createElement('button');b.textContent=l;if(timeMode===m)b.classList.add('on');b.addEventListener('click',()=>{timeMode=m;buildTimeChips();updateHUD();});el.appendChild(b);});}
-function openHelp(){closeEmoPanel();buildTimeChips();$('ctrlHelp').innerHTML=isTouch?CTRL_TOUCH:CTRL_PC;$('moveHelp').textContent=isTouch?'화면 왼쪽을 끌면 이동, 오른쪽을 끌면 시점이 돌아가요. 두 손가락을 모으면 멀리, 벌리면 가까이 보여요.':'WASD/방향키로 이동, Space 점프, Q/E로 시점을 왼쪽/오른쪽으로 돌려요(마우스로 끌어도 돼요). 마우스 휠로 멀리/가까이.';$('help').classList.remove('hidden');}
+function openHelp(){closeEmoPanel();buildTimeChips();$('ctrlHelp').innerHTML=isTouch?CTRL_TOUCH:CTRL_PC;$('moveHelp').textContent=isTouch?'화면 왼쪽을 끌면 이동, 오른쪽을 끌면 시점이 돌아가요. 두 손가락을 모으면 멀리, 벌리면 가까이 보여요.':'WASD/방향키로 이동, Space 점프, Q/E로 시점을 왼쪽/오른쪽으로 돌려요(마우스로 끌어도 돼요). 마우스 휠로 멀리/가까이.';try{helpAcctRender();}catch(e){}$('help').classList.remove('hidden');}
 /* v241: 위에 떠 있는 창부터 하나씩 Esc로 닫아요 */
 function escClose(){const vis=id=>{const e=document.getElementById(id);return!!e&&!e.classList.contains('hidden');};
  if(vis('tpAskM')){tpAskClose(false);return true;}
@@ -9395,7 +9584,9 @@ $('profCv').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundi
 $('toBag').addEventListener('click',()=>{if(!fish)return;if(!bagAdd(fish.sp.id,fish.size,fishBonus(fish))){toast(`가방이 꽉 찼어요 (${bagCap()}마리). 상점에서 팔거나 놓아주세요${bagFullTip()}`,3800);return;}$('catch').classList.add('hidden');sfx.pop();toast(`🎒 가방에 넣었어요 (${GS.bag.length}/${bagCap()}) · 상점 가격 ${fmtM(priceOf(fish.sp.id,fish.size)*fishBonus(fish))}몰랑${fishBonus(fish)===3?' (🔥 보너스 ×3)':''}`,2600);fish=null;setF('idle');});
 $('tinfoBag').addEventListener('click',tankToBag);
 document.querySelectorAll('#auth .tabs button').forEach(b=>b.addEventListener('click',()=>{authTab=b.dataset.tab;renderAuthTab();}));
-$('authGo').addEventListener('click',authSubmit);$('authRsGo').addEventListener('click',pwResetSubmit);$('authFind').addEventListener('click',showPwFind);$('authFindId').addEventListener('click',showIdFind);$('authFiBack').addEventListener('click',()=>{hideIdFind();authTab='login';renderAuthTab();});$('authFiGo').addEventListener('click',idFindSubmit);['authFiNick','authFiPh'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();idFindSubmit();}}));$('authFdBack').addEventListener('click',()=>{hidePwFind();authTab='login';renderAuthTab();});$('authFdGo').addEventListener('click',pwFindSubmit);['authFdId','authFdPh','authFdMemo'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pwFindSubmit();}}));$('authRsBack').addEventListener('click',()=>{hidePwReset();$('authPw').value='';renderAuthTab();});['authNp','authNp2'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pwResetSubmit();}}));$('authGuest').addEventListener('click',authGuest);$('authQuickBtn').addEventListener('click',authQuick);
+$('authGo').addEventListener('click',authSubmit);$('authRsGo').addEventListener('click',pwResetSubmit);$('authFind').addEventListener('click',showPwFind);$('authFindId').addEventListener('click',showIdFind);$('authFiBack').addEventListener('click',()=>{hideIdFind();authTab='login';renderAuthTab();});$('authFiGo').addEventListener('click',idFindSubmit);$('authFiGo2').addEventListener('click',idFindSubmit2);$('authFiNick').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();idFindSubmit();}});$('authFiA').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();idFindSubmit2();}});$('authFdBack').addEventListener('click',()=>{hidePwFind();authTab='login';renderAuthTab();});$('authFdGo').addEventListener('click',pwFindSubmit);$('authFdGo2').addEventListener('click',pwFindSubmit2);['authFdId','authFdNick'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pwFindSubmit();}}));$('authFdA').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pwFindSubmit2();}});
+$('authAsk').addEventListener('click',showAsk);$('authAqGo').addEventListener('click',askSubmit);$('authAqBack').addEventListener('click',()=>{authCardMode('');authTab='login';renderAuthTab();});
+$('qSetGo').addEventListener('click',qSetSave);$('acctX').addEventListener('click',acctClose);$('qSetLater').addEventListener('click',qSetClose);$('qSetX').addEventListener('click',qSetClose);['qSetQ','qSetA','qSetEm'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();qSetSave();}e.stopPropagation();}));$('authRsBack').addEventListener('click',()=>{hidePwReset();$('authPw').value='';renderAuthTab();});['authNp','authNp2'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pwResetSubmit();}}));$('authGuest').addEventListener('click',authGuest);$('authQuickBtn').addEventListener('click',authQuick);
 ['authId','authPw','authPw2'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();authSubmit();}}));
 cv.addEventListener('pointerdown',e=>{tapD={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId};});
 cv.addEventListener('pointerup',e=>{const d0=tapD;tapD=null;if(!d0||d0.id!==e.pointerId)return;if(Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>9||performance.now()-d0.t>380)return;if(!entered||mode!=='walk'||modalOpen())return;onTap(e.clientX,e.clientY);});
