@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-04m">
+<meta name="amollang-build" content="2026-12-04n">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -2745,6 +2745,7 @@ function buildHouse(x,z,roof,wall='#fff4dc'){
  for(const s of[-1,1]){addMesh(new THREE.BoxGeometry(0.8,0.8,0.1),winM,s*1.35,1.85,1.82,g);addMesh(new THREE.BoxGeometry(0.95,0.1,0.16),stdMat('#ffffff',0.6),s*1.35,1.4,1.85,g);}
  addMesh(new THREE.BoxGeometry(0.5,1.1,0.5),stdMat('#b5654a',0.9),1.1,4.0,-0.6,g);
  const mb=new THREE.Group();mb.position.set(1.9,0,2.9);g.add(mb);addMesh(new THREE.CylinderGeometry(0.05,0.05,1.0,6),stdMat('#7a5236'),0,0.5,0,mb);addMesh(new THREE.BoxGeometry(0.42,0.32,0.6),stdMat(roof,0.6),0,1.12,0,mb);
+ if(SEASON_WINTER){try{xmasHouse(g,mb);}catch(e){console.error(e);}}
  OBST.push({x,z,r:3.0});
 }
 function buildLamp(x,z){const y=groundY(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
@@ -7084,7 +7085,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-04m';
+const BUILD='2026-12-04n';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -9777,7 +9778,7 @@ $('exitM').addEventListener('click',e=>{if(e.target.id==='exitM')exitStay();});
 let last=performance.now(),hudAcc=0,audAcc=0,uiAcc=0;
 function frame(now){if(window.__bye)return;
  const dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;t+=dt;
- updatePlayer(dt);updateFishing(dt);updateRemote(dt);updEffects(dt);updateCamera(dt);updFollow(dt);updateAnimals(dt);updHearts(dt);updV2(dt);updateEnv(dt);updV3(dt);updV7(dt);updHof(dt);updTrap(dt);exitTick();updV13(dt);updCrown(dt);if(entered&&!HOF.started){HOF.started=1;hofLoad().then(()=>setTimeout(()=>colSync(),4000));}if(entered&&HOF.started&&t-COL.lastT>60){COL.lastT=t;colSync();}if(entered&&netMode==='ws'&&HOF.ok&&performance.now()-HOF.lastLoad>180000)hofLoad();
+ updatePlayer(dt);updateFishing(dt);updateRemote(dt);updEffects(dt);updateCamera(dt);updFollow(dt);updateAnimals(dt);updHearts(dt);updV2(dt);updateEnv(dt);updV3(dt);updV7(dt);updHof(dt);updTrap(dt);exitTick();updV13(dt);xmasSkyUpd(dt);updCrown(dt);if(entered&&!HOF.started){HOF.started=1;hofLoad().then(()=>setTimeout(()=>colSync(),4000));}if(entered&&HOF.started&&t-COL.lastT>60){COL.lastT=t;colSync();}if(entered&&netMode==='ws'&&HOF.ok&&performance.now()-HOF.lastLoad>180000)hofLoad();
  if(mode==='closet')P.label.el.style.display='none';else placeLabel(P.label,P.pos.x,P.pos.y+P.jy+labelH(LOOK.hat)+(P.char&&P.char.crownG?0.62:0),P.pos.z);
  if(!tankOpen)renderer.render(scene,camera);flushPresence();
  uiAcc+=dt;if(uiAcc>0.15){uiAcc=0;refreshHint();refreshAct();}
@@ -9819,6 +9820,92 @@ function prlGive(sp){if(!sp)return 0;const n=starOf(sp);GS.stats=GS.stats||{};co
 function prlHud(){const t=`🦪 은혜 진주 ${fmtM(prlN())}개`;for(const id of['bagPrl','shopPrl','bossPrl']){const e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t;}}
 function prlMsg(sp,n){return`🌊 잘 가, ${sp.name}! · 🦪 은혜 진주 +${n} (모두 ${fmtM(prlN())}개)`;}
 function prlInfo(){toast('🦪 은혜 진주: 물고기를 놓아주면 ★ 하나에 1개씩 모여요 (★1 → 1개 · ★7 → 7개). 앞으로 나올 새 콘텐츠에서 쓸 수 있으니 미리 모아 두세요!',5200);}
+
+
+/* ========== v287: 🎄 겨울 밤 꾸미기 — 집 꼬마전구 · 굴뚝/우체통 눈 · 🛷 산타 썰매 ========== */
+const XL={pts:[],wire:[],built:false,mats:[],glows:[]};
+const XL_COLS=['#ffd27a','#ffcc6b','#ffdc94'];   /* 크리스마스 기본 전구색(따뜻한 노란빛) · 세 묶음이 살짝 엇갈려 반짝여요 */
+function xmasHouse(g,mb){const sm=stdMat('#f4f8fb',0.9);
+ /* 굴뚝 위 눈 (굴뚝 0.5×1.1×0.5 · 꼭대기 y 4.55) */
+ addMesh(new THREE.BoxGeometry(0.62,0.1,0.62),sm,1.1,4.6,-0.6,g);
+ {const c=addMesh(new THREE.SphereGeometry(0.32,14,8),sm,1.1,4.64,-0.6,g);c.scale.set(1,0.36,1);}
+ for(const[dx,dz,h]of[[0.29,0.12,0.16],[-0.12,0.29,0.11],[-0.29,-0.18,0.13]])addMesh(new THREE.BoxGeometry(dx?0.06:0.12,h,dz?0.06:0.12),sm,1.1+dx,4.56-h/2,-0.6+dz,g);
+ /* 우체통 위 눈 (상자 0.42×0.32×0.6 · 위 y 1.28) */
+ addMesh(new THREE.BoxGeometry(0.48,0.07,0.66),sm,0,1.31,0,mb);
+ {const c=addMesh(new THREE.SphereGeometry(0.25,12,8),sm,0,1.33,0,mb);c.scale.set(1,0.3,1.32);}
+ addMesh(new THREE.BoxGeometry(0.05,0.1,0.05),sm,0.22,1.25,0.2,mb);
+ /* 지붕 끝 꼬마전구 자리: 양쪽 처마 + 앞·뒤 박공 */
+ g.updateMatrixWorld(true);const W=(x,y,z)=>g.localToWorld(new THREE.Vector3(x,y,z));let k=0;
+ const line=(a,b,n,hang)=>{const A=W(...a),B=W(...b);XL.wire.push(A.clone().add(new THREE.Vector3(0,0.02,0)),B.clone().add(new THREE.Vector3(0,0.02,0)));
+  for(let i=0;i<=n;i++){const u=i/n;const p=A.clone().lerp(B,u);p.y-=hang*Math.sin(u*Math.PI)+0.035;XL.pts.push({p,c:(k++)%XL_COLS.length});}};
+ for(const sx of[-1,1])line([sx*2.36,2.8,-2.16],[sx*2.36,2.8,2.16],36,0.06);
+ for(const sz of[-1,1]){line([-2.3,2.82,sz*2.26],[0,4.42,sz*2.26],21,0.03);line([0,4.42,sz*2.26],[2.3,2.82,sz*2.26],21,0.03);}}
+function xmasLightsBuild(){if(XL.built||!XL.pts.length)return;XL.built=true;
+ const geo=new THREE.SphereGeometry(0.03,6,4);const M=new THREE.Matrix4();
+ XL_COLS.forEach((col,ci)=>{const list=XL.pts.filter(o=>o.c===ci);if(!list.length)return;
+  const mat=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.25,roughness:0.35});
+  const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((o,i)=>{M.makeTranslation(o.p.x,o.p.y,o.p.z);im.setMatrixAt(i,M);});im.instanceMatrix.needsUpdate=true;scene.add(im);XL.mats.push(mat);
+  /* 밤에 번지는 불빛 */
+  const pos=new Float32Array(list.length*3);list.forEach((o,i)=>{pos[i*3]=o.p.x;pos[i*3+1]=o.p.y;pos[i*3+2]=o.p.z;});
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pm=new THREE.PointsMaterial({map:GLOW_TEX,color:col,size:0.5,sizeAttenuation:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0});
+  const pts=new THREE.Points(pg,pm);pts.frustumCulled=false;pts.renderOrder=3;scene.add(pts);XL.glows.push(pm);});
+ const wg=new THREE.BufferGeometry().setFromPoints(XL.wire);scene.add(new THREE.LineSegments(wg,new THREE.LineBasicMaterial({color:'#2e3d2c'})));}
+function xmasLightsUpd(n){if(!XL.built)xmasLightsBuild();if(!XL.mats.length)return;const on=smooth(0.2,0.6,n);
+ XL.mats.forEach((m,i)=>{const tw=0.72+0.28*Math.max(0,Math.sin(t*2.2+i*2.1));m.emissiveIntensity=0.35+on*1.8*tw;if(XL.glows[i])XL.glows[i].opacity=on*0.95*tw;});}
+
+/* 🛷 산타 썰매 그림자 (오른쪽으로 가는 그림 · 왼쪽 그림은 좌우를 뒤집어요) */
+const SLEIGH={g:null,sp:null,texR:null,texL:null,trail:[],acc:0,a:0,R:240,Y:33,SPD:Math.PI*2/260,W:46};
+function sleighDraw(c,w,h){const ink='#0a0e1c';c.fillStyle=ink;c.strokeStyle=ink;c.lineCap='round';c.lineJoin='round';c.shadowColor='rgba(196,214,255,.75)';c.shadowBlur=7;
+ const deer=(cx,cy,sc,ph,nose)=>{c.save();c.translate(cx,cy);c.scale(sc,sc);
+  c.beginPath();c.ellipse(0,0,23,9,-0.08,0,7);c.fill();
+  c.beginPath();c.moveTo(12,-5);c.lineTo(22,-17);c.lineTo(30,-14);c.lineTo(20,3);c.closePath();c.fill();
+  c.beginPath();c.ellipse(30,-17,7.5,4.6,-0.25,0,7);c.fill();c.beginPath();c.ellipse(36,-15.5,4,3,-0.2,0,7);c.fill();
+  c.beginPath();c.moveTo(25,-20);c.lineTo(22,-25);c.lineTo(28,-21);c.fill();
+  c.lineWidth=2.2;c.beginPath();c.moveTo(27,-21);c.lineTo(24,-32);c.lineTo(19,-38);c.moveTo(24,-32);c.lineTo(27,-41);c.moveTo(25,-27);c.lineTo(31,-33);
+  c.moveTo(30,-21);c.lineTo(32,-31);c.lineTo(37,-36);c.moveTo(32,-31);c.lineTo(33,-39);c.stroke();
+  c.lineWidth=3.6;const k=Math.sin(ph)*3;c.beginPath();c.moveTo(14,3);c.lineTo(23,9+k);c.lineTo(32,6+k);c.moveTo(11,5);c.lineTo(19,13-k);c.lineTo(27,14-k);
+  c.moveTo(-15,3);c.lineTo(-27,9-k);c.lineTo(-37,6-k);c.moveTo(-13,5);c.lineTo(-23,13+k);c.lineTo(-33,15+k);c.stroke();
+  c.beginPath();c.moveTo(-22,-5);c.lineTo(-29,-11);c.lineTo(-23,-1);c.fill();
+  if(nose){const gr=c.createRadialGradient(40,-15,0,40,-15,9);gr.addColorStop(0,'rgba(255,80,70,1)');gr.addColorStop(0.35,'rgba(255,60,60,.65)');gr.addColorStop(1,'rgba(255,60,60,0)');c.fillStyle=gr;c.beginPath();c.arc(40,-15,9,0,7);c.fill();c.fillStyle='#ff3b3b';c.beginPath();c.arc(40,-15.5,2.6,0,7);c.fill();c.fillStyle=ink;}
+  c.restore();};
+ const x0=22,y0=112;
+ /* 고삐·끈 */
+ c.lineWidth=1.3;c.beginPath();for(const[dx,dy]of[[196,98],[288,86],[380,74]]){c.moveTo(x0+120,y0-2);c.lineTo(dx+14,dy-2);c.moveTo(x0+86,y0-34);c.lineTo(dx+24,dy-14);}c.stroke();
+ /* 썰매 */
+ c.lineWidth=3;c.beginPath();c.moveTo(x0+2,y0+24);c.lineTo(x0+122,y0+24);c.quadraticCurveTo(x0+140,y0+24,x0+139,y0+10);c.quadraticCurveTo(x0+138,y0+2,x0+131,y0+6);c.stroke();
+ c.beginPath();c.moveTo(x0+26,y0+15);c.lineTo(x0+26,y0+24);c.moveTo(x0+98,y0+15);c.lineTo(x0+98,y0+24);c.stroke();
+ c.beginPath();c.moveTo(x0+4,y0-22);c.lineTo(x0+14,y0+16);c.lineTo(x0+110,y0+16);c.quadraticCurveTo(x0+130,y0+12,x0+125,y0-6);c.quadraticCurveTo(x0+120,y0-15,x0+110,y0-8);c.lineTo(x0+97,y0-2);c.lineTo(x0+32,y0-2);c.lineTo(x0+26,y0-22);c.closePath();c.fill();
+ /* 선물 자루 */
+ c.beginPath();c.arc(x0+20,y0-30,16,0,7);c.fill();c.beginPath();c.moveTo(x0+14,y0-44);c.lineTo(x0+22,y0-54);c.lineTo(x0+27,y0-43);c.fill();
+ /* 산타 */
+ c.beginPath();c.ellipse(x0+62,y0-14,17,15,0,0,7);c.fill();c.beginPath();c.arc(x0+70,y0-35,8.5,0,7);c.fill();c.beginPath();c.arc(x0+76,y0-29,6.5,0,7);c.fill();
+ c.beginPath();c.moveTo(x0+61,y0-40);c.lineTo(x0+79,y0-42);c.lineTo(x0+55,y0-55);c.closePath();c.fill();c.beginPath();c.arc(x0+53,y0-55,3.8,0,7);c.fill();
+ c.lineWidth=4.2;c.beginPath();c.moveTo(x0+68,y0-20);c.lineTo(x0+86,y0-34);c.stroke();
+ /* 루돌프 셋 (맨 앞은 빨간 코) */
+ deer(196,98,1,0.3,false);deer(288,86,1,1.9,false);deer(380,74,1,3.4,true);}
+function sleighTex(flip){const cv=document.createElement('canvas');cv.width=512;cv.height=160;const c=cv.getContext('2d');if(flip){c.translate(512,0);c.scale(-1,1);}sleighDraw(c,512,160);
+ const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;return tx;}
+function sleighBuild(){SLEIGH.texR=sleighTex(false);SLEIGH.texL=sleighTex(true);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:SLEIGH.texR,transparent:true,depthWrite:false,fog:false,opacity:0}));sp.scale.set(SLEIGH.W,SLEIGH.W*160/512,1);sp.renderOrder=1;sp.visible=false;scene.add(sp);SLEIGH.sp=sp;
+ for(let i=0;i<42;i++){const g=glowSprite(i%3?'#ffe9a6':'#ffffff',1);g.visible=false;g.renderOrder=2;scene.add(g);SLEIGH.trail.push({s:g,life:0,max:1,v:new THREE.Vector3()});}
+ /* 시작 자리는 시간으로 정해서 모두에게 비슷한 곳에 보여요 */
+ SLEIGH.a=(Date.now()/1000*SLEIGH.SPD)%(Math.PI*2);}
+const _sv1=new THREE.Vector3(),_sv2=new THREE.Vector3(),_svT=new THREE.Vector3();
+function sleighUpd(dt,n){if(!SLEIGH.sp)sleighBuild();const sp=SLEIGH.sp;
+ const want=((typeof mode!=='undefined'&&mode==='boss')||phaseOf(hourNow())!=='night')?0:smooth(0.6,0.9,n);   /* 해질녘·새벽엔 안 보이고, 완전히 밤일 때만 */
+ {const nw=performance.now(),rd=Math.min(1,(nw-(SLEIGH.lt||nw))/1000);SLEIGH.lt=nw;const o=sp.material.opacity,tg=want*0.92,st=rd*0.35;sp.material.opacity=o<tg?Math.min(tg,o+st):Math.max(tg,o-st);}   /* 실제 시간 기준 약 3초에 걸쳐 나타나고 사라져요 */const vis=sp.material.opacity>0.02;sp.visible=vis;
+ SLEIGH.a=(SLEIGH.a+SLEIGH.SPD*dt)%(Math.PI*2);const a=SLEIGH.a,R=SLEIGH.R;
+ const y=SLEIGH.Y+Math.sin(t*0.7)*1.8+Math.sin(a*3)*2.5;sp.position.set(Math.cos(a)*R,y,Math.sin(a)*R);
+ _svT.set(-Math.sin(a),0,Math.cos(a));
+ if(vis){/* 화면에서 오른쪽으로 가면 오른쪽 그림, 왼쪽이면 뒤집은 그림 */
+  _sv1.copy(sp.position).project(camera);_sv2.copy(sp.position).addScaledVector(_svT,8).project(camera);const right=(_sv2.x-_sv1.x)*(_sv1.z<1?1:-1)>=0;const tx=right?SLEIGH.texR:SLEIGH.texL;if(sp.material.map!==tx){sp.material.map=tx;sp.material.needsUpdate=true;}
+  /* 금빛 반짝이 꼬리: 썰매 뒤쪽에서 생겨서 살짝 떨어지며 사라져요 */
+  SLEIGH.acc+=dt;while(SLEIGH.acc>0.07){SLEIGH.acc-=0.07;const p=SLEIGH.trail.find(o=>o.life<=0);if(!p)break;p.max=p.life=1.2+Math.random()*0.9;
+   p.s.position.copy(sp.position).addScaledVector(_svT,-SLEIGH.W*0.36).add(_sv1.set((Math.random()-0.5)*1.6,-2.2+(Math.random()-0.5)*1.6,(Math.random()-0.5)*1.6));p.v.set((Math.random()-0.5)*0.6,-0.9-Math.random()*0.8,(Math.random()-0.5)*0.6);p.sz=1.5+Math.random()*2.2;p.s.visible=true;}}
+ for(const p of SLEIGH.trail){if(p.life<=0){if(p.s.visible)p.s.visible=false;continue;}p.life-=dt;const k=p.life/p.max;p.s.position.addScaledVector(p.v,dt);
+  const tw=0.6+0.4*Math.sin(t*18+p.max*40);p.s.material.opacity=Math.max(0,k)*tw*sp.material.opacity;p.s.scale.setScalar(p.sz*(0.5+0.5*k));if(p.life<=0)p.s.visible=false;}}
+function xmasSkyUpd(dt){if(!SEASON_WINTER||!S)return;const n=S.night;try{xmasLightsUpd(n);}catch(e){}try{sleighUpd(dt,n);}catch(e){}}
 
 /* ---------- start ---------- */
 $('petBtn').addEventListener('click',()=>interact(0));$('folBtn').addEventListener('click',()=>toggleFollow(petShown));$('hugBtn').addEventListener('click',()=>interact(1));
