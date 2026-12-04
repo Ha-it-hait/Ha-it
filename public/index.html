@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-04t">
+<meta name="amollang-build" content="2026-12-04u">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -266,6 +266,7 @@ button{font-family:inherit}
 body.tmenu .btns{display:none!important}.lbtn.menu{left:auto;right:max(10px,env(safe-area-inset-right));top:calc(var(--vvt,0px) + max(10px,env(safe-area-inset-top)));bottom:auto;translate:none;background:#5e6f92;z-index:6}.lbtn.menu .mi{font-size:1em;font-weight:900;line-height:1}.lbtn.menu.on{background:#3f4f70}.lbtn.menu .ndot{top:-1px;right:-1px}.btns .inetc{display:none!important}
 .ic.etc .mi{font-size:1.05em;font-weight:900;line-height:1}
 .ic.etc{position:relative}
+@media (min-width:521px){.btns .ic.etc{width:99px;height:52px;padding:0;gap:7px;border-radius:17px;font-size:22px}.btns .ic.etc span{font-size:16px;font-weight:800}.btns .ic.etc .ndot{top:-3px;right:-3px;width:11px;height:11px}}
 .ic.etc.on{background:#5e6f92;color:#fff;border-color:#5e6f92}
 .pwac{max-width:420px;width:calc(100% - 20px);max-height:calc(100% - 16px);overflow:auto;text-align:left;padding:20px 16px 16px;word-break:keep-all;overflow-wrap:anywhere}
 .pwac .pwem{font-size:34px;text-align:center}
@@ -7095,7 +7096,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-04t';
+const BUILD='2026-12-04u';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
