@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-03zd">
+<meta name="amollang-build" content="2026-12-04b">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -5555,8 +5555,11 @@ const HARD_D=0.16;
 function starRangeTxt(){const R=GS.rod;if(R>=7)return`★7 물고기까지 모두`;const hi=Math.min(7,effStar()+1),lo=R+1;return`★${R} 물고기까지 편하게 · ★${lo===hi?lo:lo+'~★'+hi}는 어렵지만 도전 가능`;}
 function hardTxt(sp){const st=starOf(sp),R=GS.rod;return`🔥 ★${st} 물고기가 걸렸어요! 내 낚싯대(★${R})보다 ${st-R>1?'두':'한'} 단계 위라 난이도가 높아요${st<7?' · 잡으면 몰랑 3배':''}`;}
 function hardTag(sp){return`🔥 ★${starOf(sp)} 물고기 · ${starOf(sp)-GS.rod>1?'두':'한'} 단계 위${starOf(sp)<7?' · 잡으면 몰랑 3배':' · 난이도 최고'}`;}
-const NEWS_VER='2026-12-03f';
+const NEWS_VER='2026-12-04a';
 const NEWS=[
+ {d:'12월 4일',t:'🔍 구글에서 <span class="keep1">검색할 수 있어요</span>',n:true,i:[
+  '🔍 구글에서 <b>아몰랑아일랜드</b>를 검색하면 <span class="keep1">게임이 나와요.</span>',
+  '⏳ 네이버 검색은 <span class="keep1">추후 가능할 예정이에요.</span>']},
  {d:'12월 3일',t:'🏠 새 주소가 생겼어요: <span class="keep1">amollang.com</span>',n:true,i:[
   '🌐 이제 주소창에 <b>amollang.com</b>만 치면 돼요. 앞에 www를 붙여도 <span class="keep1">같은 곳으로 와요.</span>',
   '🚚 이전 주소로 들어와도 <b>자동으로 새 주소로 이사</b>해요. 이 기기에 있던 기록(손님 모드 기록 · 로그인)도 <span class="keep1">함께 옮겨져요.</span>',
@@ -6962,7 +6965,7 @@ function lcolTouch(){if(!isTouch)return;const R=document.documentElement;const i
  let y=y0;if(abOn){ab.style.top=Math.round(y)+'px';y+=hh+GAP;}
  for(const e of els){const v=Math.round(y)+'px';if(e.style.top!==v)e.style.top=v;if(e.style.bottom!=='auto')e.style.bottom='auto';y+=e.offsetHeight+GAP;}
  const left=(cb&&cb.offsetWidth?cb:els[els.length-1]).getBoundingClientRect().left;LCOL_EMO={top:Math.round(y),left:Math.round(left+(cw-sz)/2),sz};LCOL_UP=true;document.body.classList.add('lcolup');try{placeEmoBtn();}catch(e){}}
-setInterval(layoutTopStack,200);
+setInterval(()=>{layoutTopStack();if(fstate==='charging')try{chgPlace();}catch(e){}},200);
 /* v78: 자동 처리 버튼 자리 · 낚시 시작·끝에 맞춰 보였다 숨겼다 · 아래 이모티콘 줄과 겹치면 왼쪽 버튼들을 조금 위로 */
 function hudFit(){const B=document.body,t=document.querySelector('.hud #hudS'),bt=document.querySelector('.btns');if(!t||!bt)return;B.classList.remove('hudt1','hudt2');
  const rg=document.createRange();rg.selectNodeContents(t);const ov=()=>{const a=rg.getBoundingClientRect(),b=bt.getBoundingClientRect();return a.width>0&&b.width>0&&a.right+4>b.left&&a.top<b.bottom&&b.top<a.bottom;};
@@ -7026,7 +7029,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-03zd';
+const BUILD='2026-12-04b';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -8722,8 +8725,13 @@ function badgePlace(){if(!isTouch)return;const R=document.documentElement.style;
  if(!T){const hb=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hudB'))||0;T=BD_T||Math.round(Math.max(12+50,hb)+20);L=14;}
  R.setProperty('--bdL',L+'px');R.setProperty('--bdT',T+'px');}
 if(isTouch)setInterval(()=>{try{badgePlace();}catch(e){}},200);
-function chgPlace(){const ch=$('charge');if(!ch)return;if(!(isTouch&&H>W)){ch.style.top='';return;}const sb=document.querySelector('.actbtn.stand:not(.hidden) span');if(!sb){ch.style.top='';return;}const r=sb.getBoundingClientRect();if(!(r.height>0)){ch.style.top='';return;}
- const bar=ch.querySelector('.cbar');const off=bar&&bar.offsetTop>0?bar.offsetTop:26;ch.style.top=Math.round(Math.max(60,r.top-off+32))+'px';}
+function chgPlace(){const ch=$('charge');if(!ch)return;const cr=$('castRes');if(!(isTouch&&H>W)){ch.style.top='';if(cr)cr.style.top='';return;}
+ let top=0;const sb=document.querySelector('.actbtn.stand:not(.hidden) span');
+ if(sb){const r=sb.getBoundingClientRect();if(r.height>0){const bar=ch.querySelector('.cbar');const off=bar&&bar.offsetTop>0?bar.offsetTop:26;top=Math.max(60,r.top-off+32);}}
+ /* v276: 알림(토스트)이 뜨는 자리보다 아래로 — 알림이 떠 있지 않아도 그 자리(두 줄 높이까지)를 비워 둬서, 던지는 중에 알림이 떠도 가리지 않아요 */
+ const te=$('toast');if(te){const r=te.getBoundingClientRect();const tb=r.top+(te.classList.contains('on')?0:8)+Math.max(r.height,58);top=Math.max(top,tb+2);}
+ const hh=ch.offsetHeight>0?ch.offsetHeight:230;top=Math.max(60,Math.min(top,H-hh-150));
+ const v=Math.round(top)+'px';if(ch.style.top!==v)ch.style.top=v;if(cr){const v2=Math.round(top+20)+'px';if(cr.style.top!==v2)cr.style.top=v2;}}
 function setF(s){fstate=s;if(s==='charging')try{chgPlace();}catch(e){}markPresence();refreshHint();acStateHook(s);$('bang').classList.toggle('hidden',s!=='bite');}
 function refreshHint(){const h=$('hint');let txt='';
  if(!entered||mode==='closet')txt='';else if(mode==='fish')txt=HINTS[fstate]||'';else if(mode==='cook')txt='🍳 요리하는 중이에요… 잠깐만 기다려요';
