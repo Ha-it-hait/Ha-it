@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-04k">
+<meta name="amollang-build" content="2026-12-04m">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -899,6 +899,7 @@ body.cine .lgpop{opacity:0}
   <button class="ic" id="bBook" title="도감">📖<span>도감</span></button>
   <button class="ic hidden" id="bTank" title="내 수조">🐠<span>수조</span></button>
   <button class="ic inetc" id="bCloset" title="옷 갈아입기 (외형)">👕<span>외형</span></button>
+  <button class="ic inetc" id="bCalc" title="낚시 확률 계산기">🎲<span>확률 계산기</span></button>
   <button class="ic inetc" id="bAtt" title="출석 달력">📅<span>출석</span></button>
   <button class="ic inetc" id="bHelp" title="낚시하는 법">❓<span>도움말</span></button>
   <button class="ic inetc hidden" id="bShare" title="링크 복사">🔗<span>링크</span></button>
@@ -1185,12 +1186,16 @@ body.cine .lgpop{opacity:0}
 <div class="overlay hidden" id="book">
   <div class="card book">
     <div class="bhead"><b>도감</b><span id="bookCount"></span><button class="x" id="bookX">✕</button></div>
-    <div class="btabs"><button class="btab on" data-bt="book">📖 도감</button><button class="btab calc" data-bt="calc">🎲 낚시 확률 계산기</button></div>
     <div id="bookMain">
     <p class="bsub">바다·강·호수마다, 시간대와 던지는 거리마다 나오는 물고기가 달라요. ❓ 도움말에서 시간대를 바꿔볼 수 있어요.</p>
     <div id="legCard"></div>
     <div id="bookGuide"></div>
     <div id="grid"></div></div>
+  </div>
+</div>
+<div class="overlay hidden" id="pcalcM">
+  <div class="card book">
+    <div class="bhead"><b>🎲 낚시 확률 계산기</b><button class="x" id="pcalcX">✕</button></div>
     <div id="pcalc" class="hidden"></div>
   </div>
 </div>
@@ -7079,7 +7084,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-04k';
+const BUILD='2026-12-04m';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -8702,7 +8707,10 @@ function renderPCOp(){const el=$('pcOpList');if(!el)return;const o=PC.op,R=PC.R;
   return`<div class="pco"><div class="a"><b>${sp.name}</b> <span class="st">★${st}</span>${pcTags(sp)}<small>${sp.id}</small></div><div class="p">${pcFmt(pm[sp.id]||0)}</div><div class="b">${tags.map(t=>`<span>${t}</span>`).join('')}</div></div>`;}).join('');}
 function pcTab(t){PC.tab=t;document.querySelectorAll('#book .btab').forEach(b=>b.classList.toggle('on',b.dataset.bt===t));$('bookMain').classList.toggle('hidden',t!=='book');$('pcalc').classList.toggle('hidden',t!=='calc');
  if(t==='calc'){PC.s=pcNow();PC.cfg=false;PC.dead=false;PC.t=pcTrapNow();PC.tcfg=false;PC.tdead=false;renderPC();}const c=$('book').querySelector('.card');if(c)c.scrollTop=0;}
-function pcBookOpen(){pcTab(PC.tab);}
+function pcBookOpen(){}
+function openCalc(){if(!entered)return;try{closeEmoPanel();}catch(e){}PC.tab='calc';PC.s=pcNow();PC.cfg=false;PC.dead=false;PC.t=pcTrapNow();PC.tcfg=false;PC.tdead=false;$('pcalc').classList.remove('hidden');renderPC();$('pcalcM').classList.remove('hidden');const c=$('pcalcM').querySelector('.card');if(c)c.scrollTop=0;try{sfx.pop();}catch(e){}}
+function closeCalc(){$('pcalcM').classList.add('hidden');$('pcalc').classList.add('hidden');}
+$('pcalcX').addEventListener('click',closeCalc);$('pcalcM').addEventListener('click',e=>{if(e.target.id==='pcalcM')closeCalc();});
 document.querySelectorAll('#book .btab').forEach(b=>b.addEventListener('click',()=>{try{sfx.pop();}catch(e){}pcTab(b.dataset.bt);}));
 {const el=$('pcalc');
  el.addEventListener('click',e=>{const b=e.target.closest('button,[data-a],[data-fi]');if(!b||b.disabled)return;const S=PC.s;if(b.dataset.fi){PC.open=PC.open===b.dataset.fi?'':b.dataset.fi;renderPCList();return;}
@@ -8994,7 +9002,7 @@ function hudMoon(){if(timeMode!=='real')return'';const dy=cycleLeft().isDay;if(!
 var HUDC=false;function hudCompact(){if(W<520)return HUDC=true;const b=document.querySelector('.btns');if(!b)return HUDC=false;const r=b.getBoundingClientRect();return HUDC=r.width>0&&r.left<480;}
 function bagHud(){const n=GS.bag.length,cap=bagCap();return `🎒${n}/${cap}${n>=cap?' 가득!':''}`;}
 function hudEquip(){return [bagHud(),baitHud().replace(/^ · /,'')].filter(Boolean).join(' · ');}
-function modalOpen(){return tankOpen||!!profPeer||mapOpen||['shop','bag','cook','auth','boardM','newsM','hofM','attM','trapM','tpAskM','exitM','pwaM'].some(id=>!$(id).classList.contains('hidden'))||!$('catch').classList.contains('hidden')||!$('book').classList.contains('hidden')||!$('help').classList.contains('hidden');}
+function modalOpen(){return tankOpen||!!profPeer||mapOpen||['shop','bag','cook','auth','boardM','newsM','hofM','attM','trapM','tpAskM','exitM','pwaM','pcalcM'].some(id=>!$(id).classList.contains('hidden'))||!$('catch').classList.contains('hidden')||!$('book').classList.contains('hidden')||!$('help').classList.contains('hidden');}
 function sendEmote(e,remember=true){if(!EMOJI_SET.has(e))return;initAudio();sfx.pop();showBubble(P.label,e,true,2.8);P.hopT=t;ME.eid++;ME.e=e;markPresence();
  if(remember){recentEmoji=[e,...recentEmoji.filter(x=>x!==e)].slice(0,5);try{localStorage.setItem('monggeul-emoji',JSON.stringify(recentEmoji));}catch(_){}buildEmoteBar();}}
 function buildEmoteBar(){const bar=$('emotes');bar.innerHTML='';recentEmoji.forEach(e=>{const b=document.createElement('button');b.textContent=e;b.addEventListener('click',()=>{if(!entered)return;closeEmoPanel();sendEmote(e,false);});bar.appendChild(b);});
@@ -9047,7 +9055,7 @@ $('go').addEventListener('click',()=>{const first=!entered;entered=true;initAudi
 $('bCloset').addEventListener('click',()=>{if(!entered)return;if(BOAT.on){toast('⛵ 배 위에서는 옷을 갈아입을 수 없어요. 배 부두에 내린 뒤 갈아입어요',2800);return;}openCloset(false);});
 $('actBtn').addEventListener('click',()=>{initAudio();if(mode==='fish'){exitFish();sfx.fishOff();}else if(canFish){enterFish();if(mode==='fish')sfx.fishOn();}});
 $('release').addEventListener('click',()=>{if(fish&&fstate==='caught'){const _sp=fish.sp,_n=prlGive(_sp);toast(prlMsg(_sp,_n),2600);}$('catch').classList.add('hidden');fwdOf(P.yaw,_f);splash(P.pos.x+_f.x*2,P.pos.z+_f.z*2,0.7);sfx.splash(0.2);fish=null;setF('idle');});
-$('bBook').addEventListener('click',()=>{openBook();});
+$('bBook').addEventListener('click',()=>{openBook();});$('bCalc').addEventListener('click',()=>{openCalc();});
 $('keep').addEventListener('click',keepFish);
 $('tankBtn').addEventListener('click',()=>{initAudio();openTank();});$('tankX').addEventListener('click',closeTank);
 $('tank').addEventListener('click',e=>{if(e.target.id==='tank')closeTank();});$('tinfoRel').addEventListener('click',releaseFromTank);
@@ -9079,6 +9087,7 @@ function escClose(){const vis=id=>{const e=document.getElementById(id);return!!e
  {const l=document.getElementById('lotto');if(l&&l.classList.contains('on')){closeLotto();return true;}}
  if(vis('attM')){closeAtt();return true;}
  if(vis('help')){closeHelp();return true;}
+ if(vis('pcalcM')){closeCalc();return true;}
  if(vis('book')){$('book').classList.add('hidden');return true;}
  if(tankOpen){closeTank();return true;}
  if(vis('trapM')){closeTrap();return true;}
@@ -9107,10 +9116,10 @@ function vibUI(){const b=$('vibBtn');if(!b)return;b.classList.toggle('on',VIB_ON
 $('vibBtn').addEventListener('click',e=>{e.stopPropagation();VIB_ON=!VIB_ON;try{localStorage.setItem('monggeul-vib',VIB_ON?'1':'0');}catch(_){}vibUI();if(VIB_ON){buzz([120,60,120],true);toast('📳 입질 진동을 켰어요');}else toast('📳 입질 진동을 껐어요');});
 function closeSoundMenu(){const m=$('soundMenu');if(m.classList.contains('hidden'))return false;m.classList.add('hidden');return true;}
 /* ☰ 메뉴 (터치 화면) */
-const MENU_ITEMS=[['bNews','공지사항'],['bMap','섬 지도'],['bBook','도감'],['bTank','수조'],['bCloset','외형'],['bAtt','출석 달력'],['bHelp','도움말'],['bShare','링크 복사'],['bSound','소리 설정']];
+const MENU_ITEMS=[['bNews','공지사항'],['bMap','섬 지도'],['bBook','도감'],['bTank','수조'],['bCloset','외형'],['bCalc','낚시 확률 계산기'],['bAtt','출석 달력'],['bHelp','도움말'],['bShare','링크 복사'],['bSound','소리 설정']];
 function menuIcon(b){const c=b.firstChild;return (c&&c.nodeType===3?c.textContent:b.textContent).trim()||'•';}
 /* v279: PC '☰ 기타'에 들어가는 것 · 로그인했을 때만 보이는 계정 칸 */
-const ETC_ITEMS=[['bCloset','외형'],['bAtt','출석 달력'],['bHelp','도움말'],['bShare','링크 복사'],['bSound','소리 설정']];
+const ETC_ITEMS=[['bCloset','외형'],['bCalc','낚시 확률 계산기'],['bAtt','출석 달력'],['bHelp','도움말'],['bShare','링크 복사'],['bSound','소리 설정']];
 const ACCT_ITEMS=[['@acct','계정 찾기','🔐'],['@out','로그아웃','🚪']];
 let MENU_SRC='menuBtn';
 function menuOpen(){return !$('menuPanel').classList.contains('hidden');}
@@ -9192,7 +9201,7 @@ cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endP
 cv.addEventListener('wheel',e=>{e.preventDefault();if(mode==='walk')camDist=clamp(camDist*(1+Math.sign(e.deltaY)*0.1),4,20);},{passive:false});
 window.addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA')){if(e.code==='Escape'){closeChat();tg.blur();}return;}
  if(!$('catch').classList.contains('hidden')&&!e.repeat){const ck={Digit1:'release',Numpad1:'release',Digit2:'toBag',Numpad2:'toBag',Digit3:'keep',Numpad3:'keep'}[e.code];if(ck){e.preventDefault();$(ck).click();return;}}
- if(e.code==='Escape'){if(closeChat())return;if(escClose())return;for(const id of['shop','bag','cook','map','prof','boardM','newsM','hofM'])if(!$(id).classList.contains('hidden')){({shop:closeShop,bag:closeBag,cook:closeCook,map:closeMap,prof:closeProfile,boardM:closeBoard,newsM:closeNews,hofM:closeHof})[id]();return;}}
+ if(e.code==='Escape'){if(closeChat()||escClose()){e.preventDefault();return;}for(const id of['shop','bag','cook','map','prof','boardM','newsM','hofM'])if(!$(id).classList.contains('hidden')){({shop:closeShop,bag:closeBag,cook:closeCook,map:closeMap,prof:closeProfile,boardM:closeBoard,newsM:closeNews,hofM:closeHof})[id]();e.preventDefault();return;}}
  if(!entered||mode==='closet')return;
  if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();openChat();setTimeout(()=>$('chatIn').focus(),30);return;}
  if(!modalOpen()){if(e.code==='KeyC'&&!e.repeat){e.preventDefault();openChat();setTimeout(()=>$('chatIn').focus(),30);return;}if(e.code==='KeyB'){openBag();return;}if(e.code==='KeyM'){openMap();return;}if(e.code==='KeyT'){if(e.repeat)return;if(ctxKind==='trap'||ctxKind==='trapo')doCtx();return;}if(e.code==='KeyR'){if(e.repeat)return;if(mode==='fish'){exitFish();sfx.fishOff();}else if(ctxKind&&ctxKind!=='trap'&&ctxKind!=='trapo')doCtx();else if(false){initAudio();enterFish();}return;}}
@@ -9730,7 +9739,22 @@ function buyNote(msg){let el=document.getElementById('buyNote');if(!el){el=docum
 const EXQ={pushed:false,leaving:0,open:false,w:null,cw:false};
 function exitTop(){try{return window.top===window&&!!(history&&history.pushState);}catch(e){return false;}}
 function exitPush(){try{history.pushState({amx:1},'');}catch(e){}}
-function exitArm(){if(EXQ.cw){try{if(EXQ.w)return;const w=new CloseWatcher();w.onclose=()=>{if(EXQ.w===w)EXQ.w=null;if(window.__bye)return;if(!EXQ.open)openExit();};EXQ.w=w;return;}catch(e){EXQ.cw=false;}}exitPush();}
+
+/* v286: 뒤로가기로 닫을 창 (위에 떠 있는 것부터 하나씩) · 닫았으면 true */
+function backClose(){const vis=id=>{const e=document.getElementById(id);return!!e&&!e.classList.contains('hidden');};
+ try{const ta=document.getElementById('tankAsk');if(ta&&ta.classList.contains('on')){tankAskClose(false);return true;}}catch(e){}
+ try{if(closeMenuPanel())return true;}catch(e){}
+ try{if(closeChat())return true;}catch(e){}
+ if(vis('acctM')){acctClose();return true;}
+ if(vis('qSetM')){qSetClose();return true;}
+ if(escClose())return true;
+ for(const id of['shop','bag','cook','map','prof','boardM','newsM','hofM'])if(vis(id)){({shop:closeShop,bag:closeBag,cook:closeCook,map:closeMap,prof:closeProfile,boardM:closeBoard,newsM:closeNews,hofM:closeHof})[id]();return true;}
+ if(vis('catch')){toast('🐟 잡은 물고기를 먼저 골라 주세요 (놓아주기 · 가방에 · 수조에)',2400);return true;}
+ if(entered&&mode==='closet'&&vis('closet')){try{$('go').click();}catch(e){}return true;}
+ return false;}
+function exitArm(){if(EXQ.cw){try{if(EXQ.w)return;const w=new CloseWatcher();w.onclose=()=>{if(EXQ.w===w)EXQ.w=null;if(window.__bye)return;if(EXQ.open){exitStay();return;}if(backClose()){exitArm();return;}openExit();exitArm();};EXQ.w=w;return;}catch(e){EXQ.cw=false;}}exitPush();}
+/* 뒤로가기 감시가 풀려 있으면 다음 터치 때 다시 걸어 둬요 */
+document.addEventListener('pointerdown',()=>{if(EXQ.pushed&&EXQ.cw&&!EXQ.w&&!EXQ.open&&!EXQ.going&&!window.__bye)exitArm();},true);
 function exitTick(){if(EXQ.pushed||!entered||!exitTop())return;EXQ.pushed=true;EXQ.cw=isTouch&&typeof window.CloseWatcher==='function';exitArm();}
 function openExit(){EXQ.open=true;try{closeEmoPanel();closeChat();}catch(e){}$('exitM').classList.remove('hidden');try{sfx.pop();}catch(e){}}
 function exitStay(){EXQ.open=false;$('exitM').classList.add('hidden');exitArm();}
@@ -9745,7 +9769,7 @@ async function exitGo(){if(EXQ.going)return;EXQ.going=1;EXQ.open=false;$('exitM'
  try{window.close();}catch(e){}
  setTimeout(()=>{if(document.hidden)return;EXQ.leaving=1;try{history.back();}catch(e){}},250);
  setTimeout(()=>{if(document.hidden)return;try{location.replace('about:blank');}catch(e){}},1300);}
-addEventListener('popstate',()=>{if(!EXQ.pushed||EXQ.cw)return;if(EXQ.leaving){if(EXQ.leaving++<12)setTimeout(()=>{try{history.back();}catch(e){}},30);return;}if(EXQ.open||window.__bye)return;openExit();});
+addEventListener('popstate',()=>{if(!EXQ.pushed||EXQ.cw)return;if(EXQ.leaving){if(EXQ.leaving++<12)setTimeout(()=>{try{history.back();}catch(e){}},30);return;}if(window.__bye)return;if(EXQ.open){exitStay();return;}if(backClose()){exitPush();return;}openExit();});
 $('exitStay').addEventListener('click',exitStay);$('exitGo').addEventListener('click',exitGo);
 $('exitM').addEventListener('click',e=>{if(e.target.id==='exitM')exitStay();});
 
