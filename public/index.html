@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-04r">
+<meta name="amollang-build" content="2026-12-04s">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -265,6 +265,7 @@ button{font-family:inherit}
 .cell.locked .n{color:#a89d86}
 body.tmenu .btns{display:none!important}.lbtn.menu{left:auto;right:max(10px,env(safe-area-inset-right));top:calc(var(--vvt,0px) + max(10px,env(safe-area-inset-top)));bottom:auto;translate:none;background:#5e6f92;z-index:6}.lbtn.menu .mi{font-size:1em;font-weight:900;line-height:1}.lbtn.menu.on{background:#3f4f70}.lbtn.menu .ndot{top:-1px;right:-1px}.btns .inetc{display:none!important}
 .ic.etc .mi{font-size:1.05em;font-weight:900;line-height:1}
+.ic.etc{position:relative}
 .ic.etc.on{background:#5e6f92;color:#fff;border-color:#5e6f92}
 .pwac{max-width:420px;width:calc(100% - 20px);max-height:calc(100% - 16px);overflow:auto;text-align:left;padding:20px 16px 16px;word-break:keep-all;overflow-wrap:anywhere}
 .pwac .pwem{font-size:34px;text-align:center}
@@ -903,17 +904,17 @@ body.cine .lgpop{opacity:0}
 <div id="labels"></div>
 <div class="hud"><div class="s" id="hudS"></div><div class="s2 moon" id="hudM"></div><div class="s2 rb" id="hudR"></div><div class="s2" id="hudG"></div><div class="s2" id="hudE"></div><div class="s2 lg7" id="hudL"></div><div class="s2 buff" id="hudF"></div></div>
 <div class="btns">
-  <button class="ic news" id="bNews" title="업데이트 공지사항">📢<span>공지</span><i id="newsDot" class="ndot hidden"></i></button>
-  <button class="ic" id="bMap" title="섬 지도 (M)">🗺️<span>지도</span></button>
-  <button class="ic" id="bBook" title="도감">📖<span>도감</span></button>
-  <button class="ic hidden" id="bTank" title="내 수조">🐠<span>수조</span></button>
+  <button class="ic inetc news" id="bNews" title="업데이트 공지사항">📢<span>공지</span><i id="newsDot" class="ndot hidden"></i></button>
+  <button class="ic inetc" id="bMap" title="섬 지도 (M)">🗺️<span>지도</span></button>
+  <button class="ic inetc" id="bBook" title="도감">📖<span>도감</span></button>
+  <button class="ic inetc hidden" id="bTank" title="내 수조">🐠<span>수조</span></button>
   <button class="ic inetc" id="bCloset" title="옷/닉네임">👕<span>옷/닉네임</span></button>
   <button class="ic inetc" id="bCalc" title="낚시 확률 계산기">🎲<span>확률 계산기</span></button>
   <button class="ic inetc" id="bAtt" title="출석 달력">📅<span>출석</span></button>
   <button class="ic inetc" id="bHelp" title="낚시하는 법">❓<span>도움말</span></button>
   <button class="ic inetc hidden" id="bShare" title="링크 복사">🔗<span>링크</span></button>
   <button class="ic inetc" id="bSound" title="소리 설정">🔊</button>
-  <button class="ic etc" id="bEtc" title="메뉴" aria-label="메뉴" aria-expanded="false"><b class="mi">☰</b><span>메뉴</span></button>
+  <button class="ic etc" id="bEtc" title="메뉴" aria-label="메뉴" aria-expanded="false"><b class="mi">☰</b><span>메뉴</span><i id="etcDot" class="ndot hidden"></i></button>
 </div>
 <button id="menuBtn" class="lbtn menu hidden" title="메뉴" aria-label="메뉴" aria-expanded="false"><b class="mi">☰</b><span>메뉴</span><i id="menuDot" class="ndot hidden"></i></button>
 <div id="menuPanel" class="menupanel hidden" role="menu"></div>
@@ -1111,7 +1112,7 @@ body.cine .lgpop{opacity:0}
       <li><b>기다려요</b><span>찌가 톡톡 흔들리는 건 물고기가 간을 보는 거예요. 이때 누르면 도망가요.</span></li>
       <li><b>챔질!</b><span>방울 소리와 함께 찌가 <em>쑥 들어가고 ❗가 뜨면</em> 바로 탭하세요.</span></li>
       <li><b>끌어올려요</b><span><em>누르고 있으면 감겨요.</em> 줄 장력 막대가 빨개지거나 <em>‘저항!’</em>이 뜨면 잠깐 손을 떼요. 너무 오래 떼면 바늘이 빠져요. 물고기와 <em>3분 넘게</em> 싸우면 물고기가 지쳐서 힘이 빠져요(최대 -30%).</span></li>
-      <li><b>도감에 모으고 키워요</b><span>잡은 물고기는 📖 도감에 기록돼요(생물마다 📏 최소~최대 크기도 볼 수 있어요). 잡은 카드에서 <em>놓아주기</em> · <em>🎒 가방에</em> · <em>🐠 수조에</em> 중 하나를 골라요(PC는 키보드 <kbd>1</kbd> · <kbd>2</kbd> · <kbd>3</kbd>). 수조에 넣은 물고기는 오른쪽 위 🐠 수조(폰은 ☰ 메뉴 안)에서 헤엄치는 모습을 볼 수 있고, <em>구경 전용</em>이라 가방으로 옮기거나 팔 수 없어요.</span></li>
+      <li><b>도감에 모으고 키워요</b><span>잡은 물고기는 📖 도감에 기록돼요(생물마다 📏 최소~최대 크기도 볼 수 있어요). 잡은 카드에서 <em>놓아주기</em> · <em>🎒 가방에</em> · <em>🐠 수조에</em> 중 하나를 골라요(PC는 키보드 <kbd>1</kbd> · <kbd>2</kbd> · <kbd>3</kbd>). 수조에 넣은 물고기는 오른쪽 위 ☰ 메뉴의 🐠 수조에서 헤엄치는 모습을 볼 수 있고, <em>구경 전용</em>이라 가방으로 옮기거나 팔 수 없어요.</span></li>
     </ol>
     <div class="btitle">🎯 캐스팅 콤보 (게이지 90% 이상)</div>
     <ul class="tips">
@@ -2214,7 +2215,7 @@ function showTinfo(){const tx=$('tinfoTxt'),rb=$('tinfoRel');$('tinfoBag').class
 function tankToBag(){if(!tankSel)return;toast('수조에 있는 물고기는 가방으로 옮길 수 없어요. 구경하거나 놓아주기만 할 수 있어요',3200);return;if(GS.bag.length>=bagCap()){toast(`가방이 꽉 찼어요 (${bagCap()}마리)${bagFullTip()}`,3400);return;}const k=tankSel.key;const o=tankSel.o;tank=tank.filter(x=>x!==o);GS.bag.push({id:o.id,s:o.s,t:newT(),...(o.x===3?{x:3}:{})});saveTank();tankSel=null;buildTank();sfx.pop();toast(`🎒 ${SP_BY[o.id].name}을(를) 가방으로 옮겼어요`);}
 function releaseFromTank(){if(!tankSel)return;const k=tankSel.key;const sp=tankSel.sp;tank=tank.filter(o=>o!==tankSel.o);const _n=prlGive(sp);saveTank();tankSel=null;buildTank();sfx.splash(0.2);toast(`잘 가, ${sp.name}! ${sp.hab==='fresh'?'강':'바다'}로 돌려보냈어요 · 🦪 은혜 진주 +${_n} (모두 ${fmtM(prlN())}개)`,3000);}
 function keepFish0(){if(!fish)return;if(tank.length>=tankCap()){toast(`수조가 꽉 찼어요 (${tankCap()}마리). 🐠 수조에서 몇 마리 놓아주거나 🐉 상점에서 큰 수조로 바꿔 보세요`,3600);return;}
- tank.push({id:fish.sp.id,s:fish.size,t:newT(),...(fishBonus(fish)===3?{x:3}:{})});saveTank();$('catch').classList.add('hidden');sfx.pop();toast(`🐠 수조에 넣었어요 (${tank.length}/${tankCap()}) · ${isTouch?'오른쪽 위 ☰ 메뉴의 🐠 수조':'오른쪽 위 🐠 수조 버튼'}에서 볼 수 있어요`,3000);fish=null;setF('idle');}
+ tank.push({id:fish.sp.id,s:fish.size,t:newT(),...(fishBonus(fish)===3?{x:3}:{})});saveTank();$('catch').classList.add('hidden');sfx.pop();toast(`🐠 수조에 넣었어요 (${tank.length}/${tankCap()}) · 오른쪽 위 ☰ 메뉴의 🐠 수조에서 볼 수 있어요`,3000);fish=null;setF('idle');}
 function seaweed(c,w,h,back){const n=back?6:4;for(let i=0;i<n;i++){const x=w*(back?0.06+i*0.17:0.03+i*0.31)+hash(i+(back?0:20))*30;const hh=h*(back?0.3+hash(i+5)*0.25:0.16+hash(i+9)*0.12);
   c.strokeStyle=back?`rgba(${50+i*6},${140+i*5},90,.55)`:`rgba(${70+i*10},${175},${85},.95)`;c.lineWidth=back?9:11;c.lineCap='round';c.beginPath();c.moveTo(x,h*0.9);for(let k=1;k<=8;k++){c.lineTo(x+Math.sin(tankT*1.1+k*0.55+i)*9*k/8,h*0.9-hh*k/8);}c.stroke();}}
 function drawTankBg(c,w,h){const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#9be6f5');g.addColorStop(0.5,'#3fa6dc');g.addColorStop(1,'#1f6dab');c.fillStyle=g;c.fillRect(0,0,w,h);
@@ -7094,7 +7095,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-04r';
+const BUILD='2026-12-04s';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -8998,7 +8999,7 @@ const CTRL_TOUCH=`<div class="keys">
 <div>🎣 버튼</div><span>물가 · 좌대 · 배 위에서 오른쪽 아래 <b>🎣 낚시하기</b> 버튼이 떠요. 낚시 중에는 같은 자리 버튼으로 그만해요</span>
 <div>👆 꾹 누르기</div><span>낚시 중 화면을 <b>꾹 눌러 게이지를 채우고 떼면 던지기</b>, 물고기가 걸리면 <b>누르고 있으면 감기</b></span>
 <div>💬 상황 버튼</div><span>좌대 앉기/일어나기 · 배 타기/내리기 · 상점·게시판·요리·룰렛·명예의 전당 근처에서 버튼이 떠요</span>
-<div>😊 💬 🎒 🐠</div><span>왼쪽 버튼: 이모티콘 · 채팅 · 가방 · 🐠 수조는 오른쪽 위(폰은 ☰ 메뉴 안)에 있어요</span>
+<div>😊 💬 🎒 🐠</div><span>왼쪽 버튼: 이모티콘 · 채팅 · 가방 · 🐠 수조는 오른쪽 위 ☰ 메뉴 안에 있어요</span>
 </div>`;
 function hudBannerFit(){const hd=document.querySelector('.hud');if(!hd)return;const h=hd.getBoundingClientRect();for(const id of ['lgBanner','rbBadge']){const e=document.getElementById(id);if(!e)continue;e.style.marginTop='';if(e.classList.contains('hidden'))continue;const r=e.getBoundingClientRect();if(r.left<h.right+8&&r.top<h.bottom+4)e.style.marginTop=Math.ceil(h.bottom+6-r.top)+'px';}}
 function hudDay(){const ph=PHASES[phaseOf(hourNow())];const cl=cycleLeft();return `${ph.em} ${ph.ko}${timeMode==='real'?' '+cl.txt:''}`;}
@@ -9130,7 +9131,7 @@ function closeSoundMenu(){const m=$('soundMenu');if(m.classList.contains('hidden
 const MENU_ITEMS=[['bNews','공지사항'],['bMap','섬 지도'],['bBook','도감'],['bTank','수조'],['bCloset','옷/닉네임'],['bCalc','낚시 확률 계산기'],['bAtt','출석 달력'],['bHelp','도움말'],['bShare','링크 복사'],['bSound','소리 설정']];
 function menuIcon(b){const c=b.firstChild;return (c&&c.nodeType===3?c.textContent:b.textContent).trim()||'•';}
 /* v279: PC '☰ 기타'에 들어가는 것 · 로그인했을 때만 보이는 계정 칸 */
-const ETC_ITEMS=[['bCloset','옷/닉네임'],['bCalc','낚시 확률 계산기'],['bAtt','출석 달력'],['bHelp','도움말'],['bShare','링크 복사'],['bSound','소리 설정']];
+const ETC_ITEMS=MENU_ITEMS;
 const ACCT_ITEMS=[['@acct','계정 찾기','🔐'],['@out','로그아웃','🚪']];
 let MENU_SRC='menuBtn';
 function menuOpen(){return !$('menuPanel').classList.contains('hidden');}
@@ -9148,7 +9149,9 @@ $('menuPanel').addEventListener('click',e=>{const b=e.target.closest('[data-b]')
  if(id==='@acct'){setTimeout(acctHub,0);return;}if(id==='@pwa'){setTimeout(pwaOpen,0);return;}if(id==='@out'){setTimeout(logoutAsk,0);return;}const t=$(id);if(t)setTimeout(()=>t.click(),0);});
 document.addEventListener('pointerdown',e=>{if(!menuOpen())return;if($('menuPanel').contains(e.target)||$('menuBtn').contains(e.target)||$('bEtc').contains(e.target))return;closeMenuPanel();},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenuPanel();});
-function menuSync(){const on=isTouch;document.body.classList.toggle('tmenu',on);$('menuBtn').classList.toggle('hidden',!on);if(!on){if(MENU_SRC==='menuBtn')closeMenuPanel();return;}if(MENU_SRC==='bEtc')closeMenuPanel();$('menuDot').classList.toggle('hidden',$('newsDot').classList.contains('hidden'));}
+function menuDots(){const nd=!$('newsDot').classList.contains('hidden');for(const id of['menuDot','etcDot']){const e=$(id);if(e&&e.classList.contains('hidden')===nd)e.classList.toggle('hidden',!nd);}}
+try{new MutationObserver(menuDots).observe($('newsDot'),{attributes:true,attributeFilter:['class']});}catch(e){}
+function menuSync(){menuDots();const on=isTouch;document.body.classList.toggle('tmenu',on);$('menuBtn').classList.toggle('hidden',!on);if(!on){if(MENU_SRC==='menuBtn')closeMenuPanel();return;}if(MENU_SRC==='bEtc')closeMenuPanel();$('menuDot').classList.toggle('hidden',$('newsDot').classList.contains('hidden'));}
 function tankSync(){const t=$('tankBtn'),b=$('bTank');if(t&&b)b.classList.toggle('hidden',t.classList.contains('hidden'));}
 $('bTank').addEventListener('click',e=>{e.stopPropagation();$('tankBtn').click();});
 menuSync();tankSync();setInterval(()=>{menuSync();tankSync();},700);
