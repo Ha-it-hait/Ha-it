@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-04n">
+<meta name="amollang-build" content="2026-12-04o">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -7085,7 +7085,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-04n';
+const BUILD='2026-12-04o';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -9882,8 +9882,8 @@ function sleighDraw(c,w,h){const ink='#0a0e1c';c.fillStyle=ink;c.strokeStyle=ink
  c.beginPath();c.ellipse(x0+62,y0-14,17,15,0,0,7);c.fill();c.beginPath();c.arc(x0+70,y0-35,8.5,0,7);c.fill();c.beginPath();c.arc(x0+76,y0-29,6.5,0,7);c.fill();
  c.beginPath();c.moveTo(x0+61,y0-40);c.lineTo(x0+79,y0-42);c.lineTo(x0+55,y0-55);c.closePath();c.fill();c.beginPath();c.arc(x0+53,y0-55,3.8,0,7);c.fill();
  c.lineWidth=4.2;c.beginPath();c.moveTo(x0+68,y0-20);c.lineTo(x0+86,y0-34);c.stroke();
- /* 루돌프 셋 (맨 앞은 빨간 코) */
- deer(196,98,1,0.3,false);deer(288,86,1,1.9,false);deer(380,74,1,3.4,true);}
+ /* 루돌프 셋 */
+ deer(196,98,1,0.3,false);deer(288,86,1,1.9,false);deer(380,74,1,3.4,false);}
 function sleighTex(flip){const cv=document.createElement('canvas');cv.width=512;cv.height=160;const c=cv.getContext('2d');if(flip){c.translate(512,0);c.scale(-1,1);}sleighDraw(c,512,160);
  const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;return tx;}
 function sleighBuild(){SLEIGH.texR=sleighTex(false);SLEIGH.texL=sleighTex(true);
