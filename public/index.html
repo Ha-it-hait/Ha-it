@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-04s">
+<meta name="amollang-build" content="2026-12-04t">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -7095,7 +7095,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-04s';
+const BUILD='2026-12-04t';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -7853,13 +7853,13 @@ function acBanner(){let el=$('acBar');const on=acWant();if(!on)acOpen=false;
   el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-ac]');if(!b)return;const v=b.dataset.ac;
    if(v==='toggle'){acOpen=!acOpen;}
    else if(v==='off'||v==='show'){acSet('');acOnce=null;acOpen=false;toast('📋 자동 처리를 껐어요. 잡으면 정보창에서 직접 골라요 · 정보창의 \'다음부터 자동으로\'로 다시 켤 수 있어요',3600);}
-   else{acOnce=(v===acGet())?null:v;acOpen=false;if(v==='release')setTimeout(acxOpen,60);else toast(`이번 낚시만: ${AC_LBL[v]}`,1800);}
+   else{acSet(v);acOnce=null;acOpen=false;if(v==='release')setTimeout(acxOpen,60);else toast(`✅ 자동 처리를 ${AC_LBL[v]}(으)로 바꿨어요 · 다음부터 계속 이렇게 해요`,2600);}
    acBanner();});}
  el.classList.toggle('on',on);if(!on){layoutTopStack();return;}
  const base=acGet(),cur=acNow();
  const AIC={show:'📋',release:'🌊',bag:'🎒',tank:'🐠'},ASH={show:'직접',release:'놓아주기',bag:'가방에',tank:'수조에'};
- const head=`<button class="achead${acOnce?' once':''}${acOpen?' open':''}" data-ac="toggle" title="잡으면 자동으로 ${AC_LBL[cur]} · 눌러서 이번만 바꾸기"><b>${AIC[cur]}</b><span>${acOnce?'이번만':'자동'}</span><small>${ASH[cur]}</small></button>`;
- const body=acOpen?`<div class="acpop"><div class="acpt">잡으면 자동으로 · <b>이번 낚시만</b> 바꾸기</div><div class="acopts">${['show','release','bag','tank'].map(k=>`<button data-ac="${k}" class="${k===cur?'sel':''}">${AC_LBL[k]}${k===base?'<i>기본</i>':''}</button>`).join('')}</div><div class="acpt" style="margin-top:6px;opacity:.85">📋 직접 고르기를 누르면 자동 처리가 꺼져요</div></div>`:'';
+ const head=`<button class="achead${acOnce?' once':''}${acOpen?' open':''}" data-ac="toggle" title="잡으면 자동으로 ${AC_LBL[cur]} · 눌러서 바꾸기"><b>${AIC[cur]}</b><span>${acOnce?'이번만':'자동'}</span><small>${ASH[cur]}</small></button>`;
+ const body=acOpen?`<div class="acpop"><div class="acpt">잡으면 자동으로 · <b>바꾸면 계속</b> 그렇게 해요</div><div class="acopts">${['show','release','bag','tank'].map(k=>`<button data-ac="${k}" class="${k===cur?'sel':''}">${AC_LBL[k]}</button>`).join('')}</div><div class="acpt" style="margin-top:6px;opacity:.85">📋 직접 고르기를 누르면 자동 처리가 꺼져요</div></div>`:'';
  el.innerHTML=head+body;acLayout();}
 /* 정보창 체크박스: 다음부터 이 선택으로 자동 처리 */
 (function(){const card=$('catch');if(!card)return;const row=document.createElement('label');row.className='acchk';row.innerHTML='<input type="checkbox" id="acChk"><span><b>다음부터 자동으로</b> 이렇게 하기 · 이 창 안 띄움</span>';
@@ -7867,7 +7867,7 @@ function acBanner(){let el=$('acBar');const on=acWant();if(!on)acOpen=false;
  const note=document.createElement('div');note.className='acnote';note.id='acNote';row.after(note);
  const mark=k=>()=>{acPend=$('acChk').checked?k:null;};
  $('release').addEventListener('click',mark('release'),true);$('toBag').addEventListener('click',mark('bag'),true);$('keep').addEventListener('click',mark('tank'),true);
- new MutationObserver(()=>{if(card.classList.contains('hidden')){if(acPend&&!fish){acSet(acPend);if(acPend==='release')setTimeout(acxOpen,250);else toast(`✅ 다음부터 낚시에 성공하면 자동으로 ${AC_LBL[acPend]} · 찌를 던지면 위쪽에서 이번만 바꿀 수 있어요`,4200);}acPend=null;}else{const b=acGet();$('acNote').textContent=b?`지금 자동 처리: ${AC_LBL[b]} (이번엔 직접 고르는 중)`:'';}}).observe(card,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{if(card.classList.contains('hidden')){if(acPend&&!fish){acSet(acPend);if(acPend==='release')setTimeout(acxOpen,250);else toast(`✅ 다음부터 낚시에 성공하면 자동으로 ${AC_LBL[acPend]} · 낚시 중 자동 버튼을 눌러 바꿀 수 있어요`,4200);}acPend=null;}else{const b=acGet();$('acNote').textContent=b?`지금 자동 처리: ${AC_LBL[b]} (이번엔 직접 고르는 중)`:'';}}).observe(card,{attributes:true,attributeFilter:['class']});
 })();
 /* ---------- v60: 희귀종 그림 · 알림 ---------- */
 function rareTop(c,sp,L){const sd=sp.id.length*31+sp.name.length*7;const R=i=>hash(i*1.37+sd);
