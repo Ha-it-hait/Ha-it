@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-04b">
+<meta name="amollang-build" content="2026-12-04c">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -512,6 +512,7 @@ body.hudt1 .hud .t{font-size:13px;letter-spacing:0}body.hudt1 .btns{gap:3px}body
 .chatpanel .ch{cursor:ns-resize;touch-action:none;flex:none}.chatpanel .ch button{cursor:pointer}
 .chatpanel.sizing{user-select:none;-webkit-user-select:none}.chatpanel.sizing .chatlist{pointer-events:none}
 .chatpanel .chatin{flex:none}
+.chatin input{min-width:0}.chatin button{flex:none;white-space:nowrap}
 .tkask{position:fixed;inset:0;z-index:9500;background:rgba(18,28,44,.55);display:none;align-items:center;justify-content:center;padding:18px}.tkask.on{display:flex}
 .tkcard{max-width:360px;width:100%;background:#fffaf0;border-radius:18px;padding:20px 18px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);color:#3a2f22}
 .tkcard .tkem{font-size:34px}.tkcard b{display:block;font-size:17px;margin:4px 0 8px}.tkcard p{font-size:13.5px;line-height:1.6;margin:0 0 12px}.tkcard p em{font-style:normal;color:#c0392b;font-weight:800}
@@ -1137,7 +1138,7 @@ body.cine .lgpop{opacity:0}
     </ul>
     <div class="btitle">💬 채팅 · 🗺️ 지도 · 👀 구경</div>
     <ul class="tips">
-      <li>왼쪽의 💬 버튼으로 같은 섬 사람들과 채팅해요. 글은 머리 위에 10초 동안 떠요. 채팅은 <b>최근 100개</b>까지 보관하고, 100개 안이라도 <b>12시간이 지나면</b> <span class="keep1">자동으로 지워져요.</span> 📢 알림(★7·희귀종·최장 기록)은 <span class="keep1">12시간이 지나도 남아요.</span></li>
+      <li>왼쪽의 💬 버튼으로 같은 섬 사람들과 채팅해요. 글은 머리 위에 10초 동안 떠요. 채팅은 <b>최근 100개</b>까지 보관하고, 100개 안이라도 <b>2시간이 지나면</b> <span class="keep1">자동으로 지워져요.</span> 📢 알림(★7·희귀종·최장 기록)은 <span class="keep1">2시간이 지나도 남아요.</span></li>
       <li>다른 사람 캐릭터를 누르면 그 사람의 낚싯대와 수조를 구경할 수 있어요. 불편한 사람의 채팅은 <span class="keep1">거기서 숨길 수 있어요.</span></li>
       <li>모닥불 옆 📋 게시판을 누르면 게임 업데이트 요청사항을 남길 수 있어요.</li>
       <li>🗺️ 지도에서 섬 전체와 내 위치를 볼 수 있어요. (PC: C 또는 Enter 채팅 · B 가방 · M 지도 · R 낚시하기·일어나기(상점·요리·배 앞에서는 그 버튼) · F 낚시 · 채팅 중 게임 화면을 누르면 <span class="keep1">다시 움직여요)</span></li>
@@ -4878,8 +4879,8 @@ function updCook(dt){const c=cookSt;if(!c)return;animTable(c.table,c.stage,dt);
 
 
 /* ---------- 채팅 ---------- */
-const CHAT_KEEP=100,CHAT_LEN=60,CHAT_TTL=12*3600e3,CHAT_SYS_KEEP=100;
-/* 채팅 정리: 일반 채팅은 최근 100개 + 12시간 안의 것만 · 📢 알림 줄은 시간과 상관없이 최근 100개 */
+const CHAT_KEEP=100,CHAT_LEN=60,CHAT_TTL=2*3600e3,CHAT_SYS_KEEP=100;
+/* 채팅 정리: 일반 채팅은 최근 100개 + 2시간 안의 것만 · 📢 알림 줄은 시간과 상관없이 최근 100개 */
 function chatTrim(){const cut=Date.now()-CHAT_TTL;let u=0,y=0;const keep=[];for(let i=chatLog.length-1;i>=0;i--){const e=chatLog[i];if(e.sys){if(y<CHAT_SYS_KEEP){y++;keep.push(e);}}else if(e.ts>=cut&&u<CHAT_KEEP){u++;keep.push(e);}}if(keep.length===chatLog.length)return false;chatLog=keep.reverse();return true;}
 setInterval(()=>{if(chatTrim()&&chatOpen)renderChat();},60000);
 const BADW=['씨발','시발','씨빨','시빨','ㅅㅂ','ㅆㅂ','병신','븅신','ㅂㅅ','개새끼','개새','새끼','좆','존나','졸라','ㅈㄴ','지랄','ㅈㄹ','미친놈','미친년','닥쳐','꺼져','애미','에미','느금','니미','엠창','섹스','야동','자살','fuck','shit','bitch','sex','porn'];
@@ -4910,7 +4911,7 @@ function renderChat(){const box=$('chatList');const atBottom=box.scrollTop+box.c
  for(const e of vis){const d=document.createElement('div');d.className='cmsg'+(e.me?' me':'')+(e.sys?' sys':'')+(e.sub?' sub':'');const tm=new Date(e.ts);const hh=tm.getHours(),mm=String(tm.getMinutes()).padStart(2,'0');
   const nm=document.createElement('b');nm.textContent=e.name;if(!e.me&&!e.sys&&e.name&&e.name!=='누군가'){nm.className='cnm';nm.title='눌러서 이 사람 채팅 숨기기';nm.addEventListener('click',ev=>{ev.stopPropagation();muteAsk(e,ev);});}const tx=document.createElement('span');tx.textContent=e.text;const ti=document.createElement('i');ti.textContent=`${hh}:${mm}`;d.append(nm,tx,ti);box.appendChild(d);}
  if(atBottom||true)box.scrollTop=box.scrollHeight;}
-function openChat(){if(!entered)return;closeEmoPanel();chatOpen=true;chatUnread=0;updChatBtn(false);renderChat();$('chatPanel').classList.remove('hidden');chatSizeApply(false);{const b=$('chatList');b.scrollTop=b.scrollHeight;requestAnimationFrame(()=>{b.scrollTop=b.scrollHeight;});setTimeout(()=>{b.scrollTop=b.scrollHeight;},120);}$('chatHint').textContent=(netMode==='ws'?`${wsIsland}번 섬 사람들과 이야기해요 · 최근 ${CHAT_KEEP}개만 보관돼요`:`지금 이 섬에 있는 사람들과 이야기해요 · 최근 ${CHAT_KEEP}개만 보여요`)+(isTouch?'':' · 게임 화면을 누르면 다시 움직일 수 있어요');if(!isTouch)setTimeout(()=>$('chatIn').focus(),30);}
+function openChat(){if(!entered)return;closeEmoPanel();chatOpen=true;chatUnread=0;updChatBtn(false);renderChat();$('chatPanel').classList.remove('hidden');chatSizeApply(false);{const b=$('chatList');b.scrollTop=b.scrollHeight;requestAnimationFrame(()=>{b.scrollTop=b.scrollHeight;});setTimeout(()=>{b.scrollTop=b.scrollHeight;},120);}$('chatHint').innerHTML='<span class="keep1">2시간 후 삭제돼요</span> · '+(netMode==='ws'?`<span class="keep1">최근 ${CHAT_KEEP}개만 보관돼요</span>`:`<span class="keep1">최근 ${CHAT_KEEP}개만 보여요</span>`)+(isTouch?'':' · <span class="keep1">게임 화면을 누르면 다시 움직일 수 있어요</span>');if(!isTouch)setTimeout(()=>$('chatIn').focus(),30);}
 function closeChat(){if(!chatOpen)return false;chatOpen=false;$('chatPanel').classList.add('hidden');$('chatIn').blur();return true;}
 function sendChat(){const inp=$('chatIn');const raw=inp.value;const text=cleanChat(raw);if(!text)return;const now=Date.now();if(now-lastChatSend<1500){toast('조금 천천히 보내 주세요 🙂');return;}lastChatSend=now;inp.value='';
  showBubble(P.label,text,false,10);P.hopT=t;sfx.pop();
@@ -7029,7 +7030,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-04b';
+const BUILD='2026-12-04c';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관

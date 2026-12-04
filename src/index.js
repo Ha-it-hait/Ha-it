@@ -16,7 +16,7 @@ const TRAP_KEEP_MS = 14 * 24 * 3600 * 1000; // 🪤 주인이 14일 동안 오�
 const TRAP_MAX = 80;
 const TRAP_AUTO_MS = 7 * 24 * 3600 * 1000; // 🪤 친 뒤 7일 동안 주인이 걷지 않으면 자동 회수(물에서 사라짐)      // 🪤 한 섬에 보여 줄 통발 수
 const CHAT_KEEP = 100;   // 섬마다 보관하는 최근 채팅 수 (넘으면 오래된 것부터 삭제)
-const CHAT_TTL = 12 * 3600e3;   // 채팅은 100개 안이라도 12시간이 지나면 지워요
+const CHAT_TTL = 2 * 3600e3;   // 채팅은 100개 안이라도 2시간이 지나면 지워요
 const SYS_KEEP = 100;    // 📢 알림 줄(★7·희귀종·최장 기록)은 시간이 지나도 남기고, 따로 최근 100개까지 보관해요
 const CHAT_U = "(sj IS NULL OR sj = '')", CHAT_S = "(sj IS NOT NULL AND sj != '')";
 const CHAT_LEN = 60;     // 채팅 한 줄 최대 글자 수
@@ -212,13 +212,13 @@ export class Island extends DurableObject {
     return this.sql.exec('SELECT k, lv, x, z, a, b, nk, op, bt, fc FROM traps ORDER BY ts DESC LIMIT ?', TRAP_MAX).toArray()
       .map(r => ({ k: r.k, lv: r.lv, x: r.x, z: r.z, n: [r.a, r.b], nk: r.nk || '', op: r.op ? 1 : 0, b: (r.bt | 0) & 3, fc: r.fc || '' }));
   }
-  // 채팅 정리: 일반 채팅은 최근 CHAT_KEEP개 + CHAT_TTL(12시간) 안의 것만 · 알림 줄은 시간과 상관없이 최근 SYS_KEEP개
+  // 채팅 정리: 일반 채팅은 최근 CHAT_KEEP개 + CHAT_TTL(2시간) 안의 것만 · 알림 줄은 시간과 상관없이 최근 SYS_KEEP개
   chatPrune() {
     const now = Date.now();
     this.sql.exec(`DELETE FROM chat2 WHERE ${CHAT_U} AND (ts < ? OR id NOT IN (SELECT id FROM chat2 WHERE ${CHAT_U} ORDER BY id DESC LIMIT ?))`, now - CHAT_TTL, CHAT_KEEP);
     this.sql.exec(`DELETE FROM chat2 WHERE ${CHAT_S} AND id NOT IN (SELECT id FROM chat2 WHERE ${CHAT_S} ORDER BY id DESC LIMIT ?)`, SYS_KEEP);
   }
-  // 알림 줄을 채팅 기록에 넣어요 (12시간이 지나도 지우지 않고, 알림 줄끼리 최근 SYS_KEEP개까지)
+  // 알림 줄을 채팅 기록에 넣어요 (2시간이 지나도 지우지 않고, 알림 줄끼리 최근 SYS_KEEP개까지)
   addSys(o) {
     const sj = JSON.stringify(o);
     if (this.sql.exec('SELECT id FROM chat2 WHERE sj = ?', sj).toArray()[0]) return false;
@@ -450,6 +450,7 @@ export class Island extends DurableObject {
   leave(ws) {
     const a = ws.deserializeAttachment();
     if (a && a.id && !a.gone) { a.gone = true; try { ws.serializeAttachment(a); } catch {} this.broadcast({ t: 'leave', id: a.id }, ws); }
+    try { this.chatPrune(); } catch {}
   }
 
   broadcast(obj, except) {
