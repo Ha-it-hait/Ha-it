@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-04o">
+<meta name="amollang-build" content="2026-12-04r">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -282,6 +282,15 @@ body.tmenu .btns{display:none!important}.lbtn.menu{left:auto;right:max(10px,env(
 .pwac .pwgo{display:block;width:100%;margin-top:8px}
 .pwac .pwrow{display:flex;gap:8px;margin-top:8px}
 .pwac .pwrow>*{flex:1;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;margin:0}
+.acrel .arsub{text-align:center;font-size:13px;line-height:1.6;color:#6a604c;margin:2px 0 10px}
+.acrel .archips{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.acrel .archips button{border:1.5px solid #e6d9bd;background:#fff;border-radius:12px;padding:9px 4px;font:900 14px inherit;font-family:inherit;color:#5a5040;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.acrel .archips button small{font-size:10.5px;font-weight:800;color:#8a7a62}
+.acrel .archips button.on{background:#fff1dc;border-color:#f0a24a;color:#a3530f;box-shadow:0 0 0 2px rgba(240,162,74,.25)}
+.acrel .archips button.on small{color:#c06a1a}
+.acrel .archips button.rr{grid-column:auto}
+.acrel .arnote{font-size:12px;color:#6a604c;background:#f6efe0;border-radius:10px;padding:7px 10px;margin-top:10px;line-height:1.55}
+.acrel .arbtns{display:flex;gap:8px;margin-top:12px}.acrel .arbtns button{flex:1}
 .menupanel{position:fixed;right:max(10px,env(safe-area-inset-right));top:var(--mpT,60px);width:max-content;max-width:86vw;background:#fffaf0;color:#3a3326;border-radius:16px;padding:6px;z-index:9;box-shadow:0 14px 40px rgba(0,0,0,.28);transform-origin:top right;animation:mpop .18s cubic-bezier(.2,1.3,.4,1)}@keyframes mpop{from{opacity:0;transform:scale(.85) translateY(-6px)}}.menupanel button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;color:inherit;font:inherit;font-size:14px;font-weight:800;padding:9px 14px 9px 10px;border-radius:11px;cursor:pointer;text-align:left;position:relative;white-space:nowrap}.menupanel button:active{background:#f3e8d2}.menupanel button+button{margin-top:1px}.menupanel .me{width:24px;font-size:19px;text-align:center;line-height:1}.menupanel .msep{height:1px;background:#e8dcc4;margin:5px 8px}
 .menupanel .ndot{position:static;margin-left:2px;flex:none}.soundmenu{position:fixed;top:calc(var(--vvt,0px) + max(10px,env(safe-area-inset-top)) + 50px);right:max(10px,env(safe-area-inset-right));width:min(250px,86vw);background:#fffaf0;color:#3a3326;border-radius:18px;padding:8px;z-index:9;box-shadow:0 14px 40px rgba(0,0,0,.28);animation:pop .22s cubic-bezier(.2,1.4,.4,1)}
 .soundmenu .smt{font-size:12px;font-weight:900;color:#8a7f6a;padding:4px 8px 6px}
@@ -898,13 +907,13 @@ body.cine .lgpop{opacity:0}
   <button class="ic" id="bMap" title="섬 지도 (M)">🗺️<span>지도</span></button>
   <button class="ic" id="bBook" title="도감">📖<span>도감</span></button>
   <button class="ic hidden" id="bTank" title="내 수조">🐠<span>수조</span></button>
-  <button class="ic inetc" id="bCloset" title="옷 갈아입기 (외형)">👕<span>외형</span></button>
+  <button class="ic inetc" id="bCloset" title="옷/닉네임">👕<span>옷/닉네임</span></button>
   <button class="ic inetc" id="bCalc" title="낚시 확률 계산기">🎲<span>확률 계산기</span></button>
   <button class="ic inetc" id="bAtt" title="출석 달력">📅<span>출석</span></button>
   <button class="ic inetc" id="bHelp" title="낚시하는 법">❓<span>도움말</span></button>
   <button class="ic inetc hidden" id="bShare" title="링크 복사">🔗<span>링크</span></button>
   <button class="ic inetc" id="bSound" title="소리 설정">🔊</button>
-  <button class="ic etc" id="bEtc" title="기타" aria-label="기타" aria-expanded="false"><b class="mi">☰</b><span>기타</span></button>
+  <button class="ic etc" id="bEtc" title="메뉴" aria-label="메뉴" aria-expanded="false"><b class="mi">☰</b><span>메뉴</span></button>
 </div>
 <button id="menuBtn" class="lbtn menu hidden" title="메뉴" aria-label="메뉴" aria-expanded="false"><b class="mi">☰</b><span>메뉴</span><i id="menuDot" class="ndot hidden"></i></button>
 <div id="menuPanel" class="menupanel hidden" role="menu"></div>
@@ -1072,6 +1081,7 @@ body.cine .lgpop{opacity:0}
   <div class="aerr2" id="qSetErr"></div>
   <div class="qsbtns"><button class="primary ghost" id="qSetLater" type="button">나중에 할게요</button><button class="primary" id="qSetGo" type="button">저장하기</button></div></div></div>
 <div class="overlay hidden" id="pwaM"><div class="card pwac"><button class="x" id="pwaX" type="button">✕</button><div id="pwaBody"></div></div></div>
+<div class="overlay hidden" id="acRelM"><div class="card acrel"><div class="aem" style="font-size:32px;text-align:center">🌊</div><b class="atl">자동 놓아주기</b><div class="arsub"><b>자동으로 놓아주지 않을 물고기</b>를 골라 주세요.<br><span class="keep1">고른 물고기를 잡으면</span> <span class="keep1">정보창이 떠요.</span></div><div class="archips" id="acRelChips"></div><div class="arnote">📖 <b>처음 잡은 물고기</b>는 고른 것과 상관없이 <span class="keep1">항상 정보창이 떠요.</span><br>🔁 자동 놓아주기를 <span class="keep1">다시 고를 때마다 바꿀 수 있어요.</span></div><div class="arbtns"><button class="primary" id="acRelOk" type="button">확인</button></div></div></div>
 <div class="overlay hidden" id="acctM"><div class="card acard"><button class="x" id="acctX" type="button">✕</button><div id="acctBody"></div></div></div>
 <div class="overlay hidden" id="tank"><div class="tankbox"><div class="thead"><b>🐠 내 수조</b><span id="tankCount"></span><button class="x" id="tankX">✕</button></div>
 <div class="tankwrap"><canvas id="tankCv"></canvas><p class="tankempty" id="tankEmpty">아직 키우는 물고기가 없어요.<br>물고기를 잡은 뒤 <b>‘🐠 수조에 키우기’</b>를 눌러 보세요!</p></div>
@@ -1177,7 +1187,7 @@ body.cine .lgpop{opacity:0}
       <li>동물을 <b>직접 누르면</b> <em>🤚 쓰다듬기</em>, <em>🤗 껴안기</em> 버튼이 떠요. (몇 초 동안 아무것도 안 하면 버튼이 사라져요) 하트가 나오고, 같은 섬 친구들에게도 보여요.</li>
       <li>교감할 때마다 친밀도 💕+1. <b>친밀도 10 이상</b>이 되면 그 동물을 데리고 다닐 수 있어요! 🎒 가방 → 🐾 동물에서 <b>🐾 따라오게 하기 / 🏠 따라오지 않게 하기</b>로 1마리를 골라요. 다른 사람이 데리고 다니는 동물은 내 친밀도가 <b>더 높을 때만</b> 데려올 수 있어요(같으면 먼저 데려간 사람이 함께해요). 따라오는 동물은 <b>직접 눌러야</b> 쓰다듬기·껴안기 버튼이 떠요. 그때 <b>🏠 그만 따라오기</b>를 누르면 집으로 돌아가요.</li>
     </ul>
-    <p class="bsub" style="margin-top:12px"><span id="moveHelp" hidden></span>소리: ☰ 메뉴(PC는 오른쪽 위 ☰ 기타)의 🔊 소리 설정을 누르면 ‘모든 음악 끄기 · 배경음만 켜기 · 효과음만 켜기 · 모든 음악 켜기’ 중에서 고를 수 있어요.</p>
+    <p class="bsub" style="margin-top:12px"><span id="moveHelp" hidden></span>소리: ☰ 메뉴(PC는 오른쪽 위)의 🔊 소리 설정을 누르면 ‘모든 음악 끄기 · 배경음만 켜기 · 효과음만 켜기 · 모든 음악 켜기’ 중에서 고를 수 있어요.</p>
     <div id="helpAcct"></div>
     <button class="primary" id="helpOk">알겠어요!</button>
     <p style="margin:10px 0 0;font-size:10.5px;color:#a3957d;text-align:center">이모지 그림: Twemoji © Twitter, Inc. 외 · CC-BY 4.0</p>
@@ -1770,7 +1780,6 @@ function drawFishBase(c,sp,x,y,L,sil){if(sp.rare&&!c.__rr&&!sil){rareOverlay(c,s
 
 const HAB_KO={sea:'🌊 바다',river:'🏞️ 강',pond:'🪷 호수'};
 function showCatch(f,rec){if(acSkip)acSkip=false;else if(autoCatch(f,rec))return;
- $('release').innerHTML=`<kbd>1</kbd>놓아주기<span class="prlb">🦪+${starOf(f.sp)}</span>`;
  $('cName').textContent=f.sp.name;$('cSize').innerHTML=`${fmtSize(f.size)} ${sizeTopHTML(f.sp,f.size)}`;
  $('cStars').textContent=starStr(starOf(f.sp));$('cPrice').textContent=fishBonus(f)===3?`💰 상점 가격 ${fmtM(priceOf(f.sp.id,f.size)*3)}몰랑 · 🔥 한 단계 위 도전 성공! 몰랑 3배`:`💰 상점 가격 ${fmtM(priceOf(f.sp.id,f.size))}몰랑`;
  $('cFlavor').textContent=f.sp.flavor;const ph=PHASES[phaseOf(hourNow())];$('cMeta').textContent=`${ph.em} ${ph.ko} · ${HAB_KO[habitat]} · ${castMeters}m`+(f.bigC?` · 👑 대물 찬스! (🎯 ${COMBO.n}연속)`:'');
@@ -5634,7 +5643,7 @@ const NEWS=[
   '🔑 <b>질문과 답은 왜 정하나요?</b> 아이디나 비밀번호를 잊어버렸을 때 운영자를 기다리지 않고 <b>스스로 찾을 수 있게</b> 하려고요. 로그인 화면의 <b>[🆔 아이디 찾기]</b>는 캐릭터 이름과 답으로 <b>아이디</b>를, <b>[🔑 비밀번호 찾기]</b>는 아이디·캐릭터 이름과 답으로 <span class="keep1"><b>임시 비밀번호</b>를 바로 알려 줘요.</span>',
   '📧 <b>이메일은 왜 받나요?</b> 질문과 답마저 잊어버리면 남는 정보는 <b>누구나 볼 수 있는 캐릭터 이름</b>뿐이라, 운영자가 계정 주인이 맞는지 확인할 방법이 없어요. 그래서 <b>본인만 쓰는 연락 수단</b>인 이메일 주소를 받게 되었어요. 이럴 때 <b>[✉️ 계정 관련 문의]</b>를 보내 주시면, <b>가입할 때 적은 메일과 같은지</b> <span class="keep1">확인한 뒤 도와 드려요.</span>',
   '👤 <b>이미 가입한 분</b>은 섬에 들어오면 뜨는 창에서 질문·답과 이메일을 정해 주세요.<br><span class="keep1"><b>반드시 본인이 쓰는 메일 주소</b>를 적어 주세요.</span>',
-  '🛠️ 정한 내용은 <b>☰ 메뉴</b>(PC는 <b>☰ 기타</b>)의 <b>🔐 계정 찾기</b> → <b>[계정 찾기 질문 보기 / 변경하기]</b> · <b>[본인확인 이메일 변경하기]</b>에서 <span class="keep1">확인하고 바꿀 수 있어요.</span>',
+  '🛠️ 정한 내용은 <b>☰ 메뉴</b>의 <b>🔐 계정 찾기</b> → <b>[계정 찾기 질문 보기 / 변경하기]</b> · <b>[본인확인 이메일 변경하기]</b>에서 <span class="keep1">확인하고 바꿀 수 있어요.</span>',
   '🔒 답은 암호로 바꿔서 저장돼요. 답과 이메일은 <b>다른 유저에게 보이지 않고</b>, 운영자는 <span class="keep1">본인 확인을 할 때만 봐요.</span>',
   '📌 예전에 안내한 <b>이메일로 아이디·비밀번호 찾기 요청</b> 방식은 <span class="keep1">이 방식으로 바뀌었어요.</span>']},
  {d:'12월 3일',t:'💰 상점에서 되팔기 · 🎒 가방 칸 늘리기가 생겼어요',n:true,i:[
@@ -7085,7 +7094,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-04o';
+const BUILD='2026-12-04r';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -7828,28 +7837,28 @@ function autoCatch(f,rec){
  const want=acNow();acOnce=null;acOpen=false;acBanner();
  const ck=$('acChk');if(ck)ck.checked=false;acPend=null;
  if(want==='show')return false;
- if(want==='release'&&(rec&&rec.isNew||starOf(f.sp)>=6)){setTimeout(()=>toast(rec&&rec.isNew?'📖 처음 잡은 물고기라 자동으로 놓아주지 않았어요. 직접 골라 주세요':'✨ 귀한 물고기라 자동으로 놓아주지 않았어요. 직접 골라 주세요',3200),50);return false;}
+ if(want==='release'&&(rec&&rec.isNew||acxSkip(f.sp))){setTimeout(()=>toast(rec&&rec.isNew?'📖 처음 잡은 물고기라 자동으로 놓아주지 않았어요. 직접 골라 주세요':`🌊 자동 놓아주기에서 뺀 물고기(${f.sp.rare?'희귀종':'★'+starOf(f.sp)})라 직접 골라 주세요`,3200),50);return false;}
  const fishRef=f;
  setTimeout(()=>{if(fish!==fishRef||fstate!=='caught')return;
   if(want==='bag')$('toBag').click();else if(want==='tank')keepFish0();else $('release').click();
   if(fish===fishRef){acSkip=true;showCatch(fishRef,rec);}},380);
  return true;}
 var acSkip=false;
-function acStateHook(s){if(s==='charging'){acOnce=null;acOpen=false;}acBanner();}
+function acStateHook(s){if(s==='charging'){acOpen=false;}acBanner();}
 function acWant(){return entered&&mode==='fish'&&!!acGet()&&!document.body.classList.contains('cine');}
 function acBanner(){let el=$('acBar');const on=acWant();if(!on)acOpen=false;
  if(!el){if(!on)return;el=document.createElement('div');el.id='acBar';el.className='acbar';document.body.appendChild(el);
   el.addEventListener('pointerdown',e=>e.stopPropagation());
   el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-ac]');if(!b)return;const v=b.dataset.ac;
    if(v==='toggle'){acOpen=!acOpen;}
-   else if(v==='off'){acSet('');acOnce=null;acOpen=false;toast('자동 처리를 껐어요. 다음부터 다시 정보창에서 골라요',2600);}
-   else{acOnce=(v===acGet())?null:v;acOpen=false;toast(`이번 낚시만: ${AC_LBL[v]}`,1800);}
+   else if(v==='off'||v==='show'){acSet('');acOnce=null;acOpen=false;toast('📋 자동 처리를 껐어요. 잡으면 정보창에서 직접 골라요 · 정보창의 \'다음부터 자동으로\'로 다시 켤 수 있어요',3600);}
+   else{acOnce=(v===acGet())?null:v;acOpen=false;if(v==='release')setTimeout(acxOpen,60);else toast(`이번 낚시만: ${AC_LBL[v]}`,1800);}
    acBanner();});}
  el.classList.toggle('on',on);if(!on){layoutTopStack();return;}
  const base=acGet(),cur=acNow();
  const AIC={show:'📋',release:'🌊',bag:'🎒',tank:'🐠'},ASH={show:'직접',release:'놓아주기',bag:'가방에',tank:'수조에'};
  const head=`<button class="achead${acOnce?' once':''}${acOpen?' open':''}" data-ac="toggle" title="잡으면 자동으로 ${AC_LBL[cur]} · 눌러서 이번만 바꾸기"><b>${AIC[cur]}</b><span>${acOnce?'이번만':'자동'}</span><small>${ASH[cur]}</small></button>`;
- const body=acOpen?`<div class="acpop"><div class="acpt">잡으면 자동으로 · <b>이번 낚시만</b> 바꾸기</div><div class="acopts">${['show','release','bag','tank'].map(k=>`<button data-ac="${k}" class="${k===cur?'sel':''}">${AC_LBL[k]}${k===base?'<i>기본</i>':''}</button>`).join('')}</div><button class="acoff" data-ac="off">자동 처리 끄기 (매번 정보창 보기)</button></div>`:'';
+ const body=acOpen?`<div class="acpop"><div class="acpt">잡으면 자동으로 · <b>이번 낚시만</b> 바꾸기</div><div class="acopts">${['show','release','bag','tank'].map(k=>`<button data-ac="${k}" class="${k===cur?'sel':''}">${AC_LBL[k]}${k===base?'<i>기본</i>':''}</button>`).join('')}</div><div class="acpt" style="margin-top:6px;opacity:.85">📋 직접 고르기를 누르면 자동 처리가 꺼져요</div></div>`:'';
  el.innerHTML=head+body;acLayout();}
 /* 정보창 체크박스: 다음부터 이 선택으로 자동 처리 */
 (function(){const card=$('catch');if(!card)return;const row=document.createElement('label');row.className='acchk';row.innerHTML='<input type="checkbox" id="acChk"><span><b>다음부터 자동으로</b> 이렇게 하기 · 이 창 안 띄움</span>';
@@ -7857,7 +7866,7 @@ function acBanner(){let el=$('acBar');const on=acWant();if(!on)acOpen=false;
  const note=document.createElement('div');note.className='acnote';note.id='acNote';row.after(note);
  const mark=k=>()=>{acPend=$('acChk').checked?k:null;};
  $('release').addEventListener('click',mark('release'),true);$('toBag').addEventListener('click',mark('bag'),true);$('keep').addEventListener('click',mark('tank'),true);
- new MutationObserver(()=>{if(card.classList.contains('hidden')){if(acPend&&!fish){acSet(acPend);toast(`✅ 다음부터 낚시에 성공하면 자동으로 ${AC_LBL[acPend]} · 찌를 던지면 위쪽에서 이번만 바꿀 수 있어요`,4200);}acPend=null;}else{const b=acGet();$('acNote').textContent=b?`지금 자동 처리: ${AC_LBL[b]} (이번엔 직접 고르는 중)`:'';}}).observe(card,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{if(card.classList.contains('hidden')){if(acPend&&!fish){acSet(acPend);if(acPend==='release')setTimeout(acxOpen,250);else toast(`✅ 다음부터 낚시에 성공하면 자동으로 ${AC_LBL[acPend]} · 찌를 던지면 위쪽에서 이번만 바꿀 수 있어요`,4200);}acPend=null;}else{const b=acGet();$('acNote').textContent=b?`지금 자동 처리: ${AC_LBL[b]} (이번엔 직접 고르는 중)`:'';}}).observe(card,{attributes:true,attributeFilter:['class']});
 })();
 /* ---------- v60: 희귀종 그림 · 알림 ---------- */
 function rareTop(c,sp,L){const sd=sp.id.length*31+sp.name.length*7;const R=i=>hash(i*1.37+sd);
@@ -8246,11 +8255,11 @@ function attPend(){const A=attData(),tot=attSum(A);return ATT_TIERS.some(T=>T.d<
 function attGrant(T){const out={d:T.d,items:[]};
  if(T.lot){GS.freeLot=(GS.freeLot|0)+T.lot;out.items.push(`🎫 무료 복권 <b>${T.lot}장</b> <small>(하루 구매 제한과 별개)</small>`);}
  if(T.hat){const had=(GS.hats||[]).includes(T.hat);if(!had){GS.hats=[...new Set([...(GS.hats||[]),T.hat])];LOOK.hat=T.hat;saveMe();rebuildMe();markPresence();}
-  out.items.push(had?'🦀 꽃게 모자 <small>(이미 가지고 있어요)</small>':'🦀 <b>꽃게 모자</b> <small>(바로 써 봤어요! 👕 외형에서 바꿀 수 있어요)</small>');}
+  out.items.push(had?'🦀 꽃게 모자 <small>(이미 가지고 있어요)</small>':'🦀 <b>꽃게 모자</b> <small>(바로 써 봤어요! 👕 옷/닉네임에서 바꿀 수 있어요)</small>');}
  if(T.pack){const had=(GS.packs||[]).includes(T.pack);if(!had){GS.packs=[...new Set([...(GS.packs||[]),T.pack])].sort((a,b)=>a-b);if(GS.bag.length<=bagCap(T.pack))equipPack(T.pack,true);}
   out.items.push(had?'🐧 아기 펭귄 가방 <small>(이미 가지고 있어요)</small>':`🐧 <b>아기 펭귄 가방</b> · 물고기 <b>${bagCap(T.pack)}마리</b> <small>(바로 메었어요!)</small>`);}
  if(T.pet){const had=(GS.pets||[]).includes(T.pet);if(!had){GS.pets=[...new Set([...(GS.pets||[]),T.pet])];GS.pet=T.pet;if(!GS.petT)GS.petT=Date.now();markPresence();}
-  out.items.push(had?'🦦 아기 해달 <small>(이미 함께하고 있어요)</small>':'🦦 <b>아기 해달 친구</b>가 생겼어요! <b>가지고만 있어도 ★7 무지개 전설 확률 1.5배</b> <small>(데리고 다니지 않아도 돼요 · 희귀종 확률은 그대로 · 👕 외형에서 데리고 다닐지 정해요)</small>');}
+  out.items.push(had?'🦦 아기 해달 <small>(이미 함께하고 있어요)</small>':'🦦 <b>아기 해달 친구</b>가 생겼어요! <b>가지고만 있어도 ★7 무지개 전설 확률 1.5배</b> <small>(데리고 다니지 않아도 돼요 · 희귀종 확률은 그대로 · 👕 옷/닉네임에서 데리고 다닐지 정해요)</small>');}
  markSave();return out;}
 /* 하루 중 처음 들어오면(또는 자정을 넘기면) 자동으로 도장 */
 function attTick(dt){ATT.chk-=dt;if(ATT.chk>0)return;ATT.chk=1;
@@ -9003,7 +9012,7 @@ function hudMoon(){if(timeMode!=='real')return'';const dy=cycleLeft().isDay;if(!
 var HUDC=false;function hudCompact(){if(W<520)return HUDC=true;const b=document.querySelector('.btns');if(!b)return HUDC=false;const r=b.getBoundingClientRect();return HUDC=r.width>0&&r.left<480;}
 function bagHud(){const n=GS.bag.length,cap=bagCap();return `🎒${n}/${cap}${n>=cap?' 가득!':''}`;}
 function hudEquip(){return [bagHud(),baitHud().replace(/^ · /,'')].filter(Boolean).join(' · ');}
-function modalOpen(){return tankOpen||!!profPeer||mapOpen||['shop','bag','cook','auth','boardM','newsM','hofM','attM','trapM','tpAskM','exitM','pwaM','pcalcM'].some(id=>!$(id).classList.contains('hidden'))||!$('catch').classList.contains('hidden')||!$('book').classList.contains('hidden')||!$('help').classList.contains('hidden');}
+function modalOpen(){return tankOpen||!!profPeer||mapOpen||['shop','bag','cook','auth','boardM','newsM','hofM','attM','trapM','tpAskM','exitM','pwaM','pcalcM','acRelM'].some(id=>!$(id).classList.contains('hidden'))||!$('catch').classList.contains('hidden')||!$('book').classList.contains('hidden')||!$('help').classList.contains('hidden');}
 function sendEmote(e,remember=true){if(!EMOJI_SET.has(e))return;initAudio();sfx.pop();showBubble(P.label,e,true,2.8);P.hopT=t;ME.eid++;ME.e=e;markPresence();
  if(remember){recentEmoji=[e,...recentEmoji.filter(x=>x!==e)].slice(0,5);try{localStorage.setItem('monggeul-emoji',JSON.stringify(recentEmoji));}catch(_){}buildEmoteBar();}}
 function buildEmoteBar(){const bar=$('emotes');bar.innerHTML='';recentEmoji.forEach(e=>{const b=document.createElement('button');b.textContent=e;b.addEventListener('click',()=>{if(!entered)return;closeEmoPanel();sendEmote(e,false);});bar.appendChild(b);});
@@ -9088,6 +9097,7 @@ function escClose(){const vis=id=>{const e=document.getElementById(id);return!!e
  {const l=document.getElementById('lotto');if(l&&l.classList.contains('on')){closeLotto();return true;}}
  if(vis('attM')){closeAtt();return true;}
  if(vis('help')){closeHelp();return true;}
+ if(vis('acRelM')){acxClose();return true;}
  if(vis('pcalcM')){closeCalc();return true;}
  if(vis('book')){$('book').classList.add('hidden');return true;}
  if(tankOpen){closeTank();return true;}
@@ -9117,10 +9127,10 @@ function vibUI(){const b=$('vibBtn');if(!b)return;b.classList.toggle('on',VIB_ON
 $('vibBtn').addEventListener('click',e=>{e.stopPropagation();VIB_ON=!VIB_ON;try{localStorage.setItem('monggeul-vib',VIB_ON?'1':'0');}catch(_){}vibUI();if(VIB_ON){buzz([120,60,120],true);toast('📳 입질 진동을 켰어요');}else toast('📳 입질 진동을 껐어요');});
 function closeSoundMenu(){const m=$('soundMenu');if(m.classList.contains('hidden'))return false;m.classList.add('hidden');return true;}
 /* ☰ 메뉴 (터치 화면) */
-const MENU_ITEMS=[['bNews','공지사항'],['bMap','섬 지도'],['bBook','도감'],['bTank','수조'],['bCloset','외형'],['bCalc','낚시 확률 계산기'],['bAtt','출석 달력'],['bHelp','도움말'],['bShare','링크 복사'],['bSound','소리 설정']];
+const MENU_ITEMS=[['bNews','공지사항'],['bMap','섬 지도'],['bBook','도감'],['bTank','수조'],['bCloset','옷/닉네임'],['bCalc','낚시 확률 계산기'],['bAtt','출석 달력'],['bHelp','도움말'],['bShare','링크 복사'],['bSound','소리 설정']];
 function menuIcon(b){const c=b.firstChild;return (c&&c.nodeType===3?c.textContent:b.textContent).trim()||'•';}
 /* v279: PC '☰ 기타'에 들어가는 것 · 로그인했을 때만 보이는 계정 칸 */
-const ETC_ITEMS=[['bCloset','외형'],['bCalc','낚시 확률 계산기'],['bAtt','출석 달력'],['bHelp','도움말'],['bShare','링크 복사'],['bSound','소리 설정']];
+const ETC_ITEMS=[['bCloset','옷/닉네임'],['bCalc','낚시 확률 계산기'],['bAtt','출석 달력'],['bHelp','도움말'],['bShare','링크 복사'],['bSound','소리 설정']];
 const ACCT_ITEMS=[['@acct','계정 찾기','🔐'],['@out','로그아웃','🚪']];
 let MENU_SRC='menuBtn';
 function menuOpen(){return !$('menuPanel').classList.contains('hidden');}
@@ -9906,6 +9916,21 @@ function sleighUpd(dt,n){if(!SLEIGH.sp)sleighBuild();const sp=SLEIGH.sp;
  for(const p of SLEIGH.trail){if(p.life<=0){if(p.s.visible)p.s.visible=false;continue;}p.life-=dt;const k=p.life/p.max;p.s.position.addScaledVector(p.v,dt);
   const tw=0.6+0.4*Math.sin(t*18+p.max*40);p.s.material.opacity=Math.max(0,k)*tw*sp.material.opacity;p.s.scale.setScalar(p.sz*(0.5+0.5*k));if(p.life<=0)p.s.visible=false;}}
 function xmasSkyUpd(dt){if(!SEASON_WINTER||!S)return;const n=S.night;try{xmasLightsUpd(n);}catch(e){}try{sleighUpd(dt,n);}catch(e){}}
+
+
+/* ---------- v289: 🌊 자동 놓아주기에서 뺄 물고기 (★1~★7 · 희귀종) ---------- */
+const ACX_KEY='monggeul-ac-relex',ACX_ALL=['1','2','3','4','5','6','7','rare'];
+function acxGet(){try{const v=localStorage.getItem(ACX_KEY);if(v===null)return new Set(['6','7','rare']);const a=JSON.parse(v);return new Set(Array.isArray(a)?a.filter(x=>ACX_ALL.includes(String(x))).map(String):[]);}catch(e){return new Set(['6','7','rare']);}}
+function acxSave(st){try{localStorage.setItem(ACX_KEY,JSON.stringify([...st]));}catch(e){}}
+function acxKey(sp){return sp&&sp.rare?'rare':String(starOf(sp));}
+function acxSkip(sp){return acxGet().has(acxKey(sp));}
+let ACX_SEL=null;
+function acxRender(){const el=$('acRelChips');if(!el)return;el.innerHTML=ACX_ALL.map(k=>`<button type="button" data-k="${k}" class="${k==='rare'?'rr ':''}${ACX_SEL.has(k)?'on':''}">${k==='rare'?'✨ 희귀종':'★'+k}<small>${ACX_SEL.has(k)?'정보창 보기':'자동 놓아주기'}</small></button>`).join('');}
+function acxOpen(){ACX_SEL=acxGet();acxRender();$('acRelM').classList.remove('hidden');try{sfx.pop();}catch(e){}}
+function acxClose(){if(ACX_SEL)acxSave(ACX_SEL);$('acRelM').classList.add('hidden');const st=acxGet();const keep=ACX_ALL.filter(k=>st.has(k)).map(k=>k==='rare'?'희귀종':'★'+k);
+ toast(keep.length?`🌊 자동 놓아주기 · ${keep.join('·')}는 정보창으로 보여 줄게요`:'🌊 자동 놓아주기 · 처음 잡은 물고기 말고는 모두 자동으로 놓아줘요',3600);}
+$('acRelChips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!ACX_SEL)return;const k=b.dataset.k;if(ACX_SEL.has(k))ACX_SEL.delete(k);else ACX_SEL.add(k);try{sfx.pop();}catch(_){}acxRender();});
+$('acRelOk').addEventListener('click',acxClose);$('acRelM').addEventListener('click',e=>{if(e.target.id==='acRelM')acxClose();});
 
 /* ---------- start ---------- */
 $('petBtn').addEventListener('click',()=>interact(0));$('folBtn').addEventListener('click',()=>toggleFollow(petShown));$('hugBtn').addEventListener('click',()=>interact(1));
