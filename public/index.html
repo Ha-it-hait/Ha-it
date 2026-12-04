@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-04g">
+<meta name="amollang-build" content="2026-12-04h">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -7068,7 +7068,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-04g';
+const BUILD='2026-12-04h';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
@@ -9148,17 +9148,17 @@ function pwaOpen(){const E=pwaEnv();const K=t=>`<span class="keep1">${t}</span>`
  const secs=[];
  if(E.and||!E.ios){
   if(E.app||E.other){const intent=`intent://${location.host}/#Intent;scheme=https;package=com.android.chrome;end`;
-   h+=`<div class="pww">⚠️ 지금은 <b>${E.app||'다른 앱이나 브라우저'}</b> 안에서 열려 있어서 ${K('여기서는 설치할 수 없어요.')} ${K('크롬으로 연 다음 설치해 주세요.')}<br>${K('크롬이 안 열리면')} ${K('주소를 복사해서')} ${K('크롬 주소창에 붙여 넣어 주세요.')}</div><div class="pwrow"><a class="primary small" href="${intent}">🌐 크롬으로 열기</a><button class="primary small ghost" type="button" data-pw="copy">🔗 주소 복사</button></div>`;}
+   h+=`<div class="pww">⚠️ 지금은 <b>${E.app||'다른 앱이나 브라우저'}</b> 안에서 열려 있어서 ${K('여기서는 설치할 수 없어요.')} ${K('크롬으로 연 다음 설치해 주세요.')}<br>${K('아래 <b>크롬으로 열기</b>를 누르거나')} ${E.app==='카카오톡'?K('화면 아래 <b>⋮</b> → <b>다른 브라우저로 열기</b>를'):K('메뉴에서 <b>다른 브라우저로 열기</b>를')} ${K('눌러 주세요.')}<br>${K('크롬이 안 열리면')} ${K('주소를 복사해서')} ${K('크롬 주소창에 붙여 넣어 주세요.')}</div><div class="pwrow"><a class="primary small" href="${intent}">🌐 크롬으로 열기</a><button class="primary small ghost" type="button" data-pw="copy">🔗 주소 복사</button></div>`;}
   if(PWA_BIP)h+=`<button class="primary pwgo" type="button" data-pw="install">📲 지금 바로 설치하기</button><div class="pwsub" style="margin-top:4px"><small>누르면 뜨는 창에서 <b>설치</b>를 누르면 끝이에요</small></div>`;
-  secs.push([E.chrome,pwaSec(E.chrome,'🌐 안드로이드 · 구글 크롬',[`오른쪽 위 <b>⋮</b>(점 세 개)를 눌러요`,`<b>앱 설치</b>를 눌러요 <small>(안 보이면 <b>홈 화면에 추가</b>)</small>`,`<b>설치</b>를 누르면 ${K('홈 화면에 🏝️ 아이콘이 생겨요')}`])]);
+  secs.push([E.chrome,pwaSec(E.chrome,'🌐 안드로이드 · 구글 크롬',[`오른쪽 위 <b>⋮</b>(점 세 개)를 눌러요`,`<b>설치</b> ${K('<small>(또는 <b>앱 설치</b>)</small>를')} 눌러요`,`뜨는 창에서 <b>설치</b>를 누르면 ${K('홈 화면에 🏝️ 아이콘이 생겨요')}`],`<div class="pww" style="margin-top:6px">⚠️ <b>홈 화면에 추가</b>나 <b>바로가기</b>로 만들면 ${K('주소창이 그대로 남아요.')} ${K('꼭 <b>설치</b>를 눌러 주세요.')}<br><small>${K('메뉴에 설치가 없으면')} ${K('<b>홈 화면에 추가</b>를 누른 뒤')} ${K('뜨는 창에서 <b>설치</b>를 골라요')}</small></div>`)]);
   secs.push([E.sam,pwaSec(E.sam,'🪐 안드로이드 · 삼성 인터넷',[`주소창 오른쪽에 <b>설치 아이콘</b>이 보이면 눌러요 → <b>설치</b>`,`아이콘이 안 보이면 아래쪽 <b>≡</b>(줄 세 개) → <b>페이지 추가</b> ${K('<small>(또는 현재 페이지 추가)</small>')} → <b>홈 화면</b> → <b>추가</b>`,`홈 화면에 생긴 ${K('🏝️ 아이콘으로 들어와요')}`])]);}
  if(E.ios||!E.and){
-  if(E.app||E.other)h+=`<div class="pww">⚠️ 지금은 <b>${E.app||'다른 앱이나 브라우저'}</b> 안에서 열려 있어서 ${K('홈 화면에 추가할 수 없어요.')} ${K('메뉴(<b>⋯</b>)에서')} ${K('<b>Safari로 열기</b>')} ${K('<small>(또는 다른 브라우저로 열기)</small>를')} 누르거나, ${K('주소를 복사해 사파리에 붙여 넣어 주세요.')}</div><div class="pwrow"><button class="primary small ghost" type="button" data-pw="copy">🔗 주소 복사</button></div>`;
+  if(E.app||E.other)h+=`<div class="pww">⚠️ 지금은 <b>${E.app||'다른 앱이나 브라우저'}</b> 안에서 열려 있어서 ${K('홈 화면에 추가할 수 없어요.')} ${E.app==='카카오톡'?K('<b>공유 버튼</b> → <b>Safari</b>를'):K('메뉴에서 <b>Safari로 열기</b>')+' '+K('<small>(또는 다른 브라우저로 열기)</small>를')} 누르거나, ${K('주소를 복사해 사파리에 붙여 넣어 주세요.')}</div><div class="pwrow"><button class="primary small ghost" type="button" data-pw="copy">🔗 주소 복사</button></div>`;
   const s26=E.safari&&E.ver>=26,sOld=E.safari&&E.ver<26;
   secs.push([s26,pwaSec(s26,'🧭 아이폰 · 사파리 (iOS 26 이상)',[`주소창 오른쪽 <b>⋯</b>(점 세 개)를 눌러요`,`<b>공유</b>를 눌러요`,`목록을 아래로 내려 <b>홈 화면에 추가</b>를 눌러요`,`<b>웹 앱으로 열기</b>가 켜져 있는지 확인하고 <b>추가</b>`])]);
   secs.push([sOld,pwaSec(sOld,'🧭 아이폰 · 사파리 (iOS 18 이하)',[`화면 아래 가운데 <b>공유 버튼</b>(네모에 ↑)을 눌러요 ${K('<small>(아이패드는 주소창 오른쪽)</small>')}`,`목록을 아래로 내려 <b>홈 화면에 추가</b>를 눌러요`,`오른쪽 위 <b>추가</b>를 눌러요`])]);
   secs.push([E.crios,pwaSec(E.crios,'🌐 아이폰 · 구글 크롬',[`주소창 오른쪽 <b>공유 버튼</b>(네모에 ↑)을 눌러요 ${K('<small>(안 보이면 ⋯ → 공유)</small>')}`,`<b>홈 화면에 추가</b>를 눌러요`,`<b>추가</b>를 눌러요 ${K('<small>(iOS 16.4 이상에서 돼요)</small>')}`])]);
-  secs.push([!!(E.ios&&(E.app||E.other)),pwaSec(!!(E.ios&&(E.app||E.other)),'💬 아이폰 · 카카오톡·네이버 앱 등',[`이 안에서는 ${K('홈 화면에 추가할 수 없어요')}`,`메뉴(<b>⋯</b>)에서 <b>Safari로 열기</b>를 눌러요`,`사파리에서 위 방법대로 추가해요`])]);}
+  secs.push([!!(E.ios&&(E.app||E.other)),pwaSec(!!(E.ios&&(E.app||E.other)),'💬 아이폰 · 카카오톡·네이버 앱 등',[`이 안에서는 ${K('홈 화면에 추가할 수 없어요')}`,`카카오톡: <b>공유 버튼</b> → <b>Safari</b>를 눌러요`,`네이버 앱 등: 메뉴에서 <b>Safari로 열기</b> ${K('<small>(또는 다른 브라우저로 열기)</small>')}`,`사파리에서 위 방법대로 추가해요`])]);}
  secs.sort((a,b)=>(b[0]?1:0)-(a[0]?1:0));h+=secs.map(x=>x[1]).join('');
  h+=`<div class="pwn">🏝️ 홈 화면에 생긴 <b>아몰랑아일랜드</b> 아이콘으로 들어오면 ${K('주소창 없이 플레이할 수 있어요.')}<br><small>메뉴 이름은 브라우저 버전에 따라 조금 다를 수 있어요.</small></div>`;
  if(E.ios||!E.and)h+=`<div class="pww">🍎 아이폰은 홈 화면 앱이 ${K('사파리와 따로 저장돼요.')} 처음 열 때 ${K('<b>한 번 다시 로그인</b>해야 할 수 있어요.')} <small>${K('로그인 없이 둘러보기로 모은 기록은')} ${K('옮겨지지 않아요.')}</small></div>`;
