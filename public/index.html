@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="amollang-build" content="2026-12-04i">
+<meta name="amollang-build" content="2026-12-04j">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아몰랑아일랜드</title>
 <meta name="naver-site-verification" content="4400c7990b732252af5aeda7ebbd118948a6596c" />
@@ -5027,7 +5027,7 @@ function mapItems(){const L=[];const add=(x,z,em,label,sz,pri)=>L.push({x,z,em,l
  add(PLAZA.x,PLAZA.z,'🔥','',1,1);add(SHOP.x,SHOP.z,'🐉','상점',1,1);if(BOARD_G)add(BOARD_G.position.x,BOARD_G.position.z,'📋','',0.85,2);
  add(RW_POS.x,RW_POS.z,'🎰','룰렛',0.95,2);add(LH.x,LH.z,'🗼','등대 전망대',1.15,1);add(WFALL.x,WFALL.z+2,'💦','폭포',0.95,2);
  add(RES.x,RES.z-6,'🪷','호수',1.05,1);
- const rv=RIVER[7];add(rv[0]+5,rv[1]+2,'🏞️','강',0.9,3);add(-12,-86,'⛰️','',1,3);if(XMAS.g)add(XMAS.x,XMAS.z,'🎄','크리스마스 트리',1.15,1);
+ const rv=RIVER[7];add(rv[0]+5,rv[1]+2,'🏞️','강',0.9,3);add(-12,-86,'⛰️','',1,3);if(XMAS.g)add(XMAS.x,XMAS.z,'🎄','',1.15,1);
  add(0,DOCK.z1-2,'⚓','부두',0.8,3);for(const d of DOCKS)if(!d.main)add(d.ux*(d.s1-2),d.uz*(d.s1-2),d.boat?'🚤':'⚓',d.boat?'배 타는 부두':'부두',d.boat?1:0.8,2);
  for(const h of[[-25.7,0.2],[16,-8],[-4.5,-21.4]])add(h[0],h[1],'🏠','',0.7,9);
  return L;}
@@ -7068,7 +7068,7 @@ renderer.domElement.addEventListener('pointermove',e=>{const p=PINCH.pts.get(e.p
  if(PINCH.on&&PINCH.pts.size>=2&&mode==='walk'){const nd=pinchDist();if(PINCH.d>10&&nd>10){camDist=clamp(camDist*PINCH.d/nd,4,28);}PINCH.d=nd;drag.id=null;}});
 const pinchEnd=e=>{PINCH.pts.delete(e.pointerId);if(PINCH.pts.size<2){PINCH.on=false;}};
 renderer.domElement.addEventListener('pointerup',pinchEnd);renderer.domElement.addEventListener('pointercancel',pinchEnd);
-const BUILD='2026-12-04i';
+const BUILD='2026-12-04j';
 /* ---------- v34: 기록 지키기 (여러 기기·창 저장 합치기 · 예전 버전 보호 · 명예의 전당 자동 복구) ---------- */
 var SYNC={rev:null,base:null,baseSid:'',own:'',pend:[],busy:false,again:false,frozen:false,conflicts:0,lastPull:0,pullWant:false};
 var UNK={book:{},tank:[],bag:[],food:[],gs:{},top:{}};   // 이 화면이 아직 모르는 생물(새 버전에서 추가된 것) — 지우지 않고 그대로 보관
